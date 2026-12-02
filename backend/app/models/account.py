@@ -1,4 +1,5 @@
-"""Conta e acesso: tabelas de referência, Roles, Users, tokens e consentimento parental.
+"""Conta e acesso: tabelas de referência, Roles, Users, tokens, consentimento parental,
+textos legais e registo de auditoria.
 
 Os nomes seguem o glossário (docs/uml/glossario.md) e o dicionário de dados
 (docs/base-de-dados/dicionario-dados.md). As restrições (CHECK, índices) estão
@@ -6,8 +7,21 @@ no schema.sql e não se repetem aqui.
 """
 
 from datetime import date, datetime
+from typing import Any
 
-from sqlalchemy import BigInteger, Column, ForeignKey, SmallInteger, String, Table, text
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    Column,
+    ForeignKey,
+    Integer,
+    SmallInteger,
+    String,
+    Table,
+    Text,
+    text,
+)
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
@@ -75,6 +89,22 @@ class Role(Base):
     permissions: Mapped[list[Permission]] = relationship(secondary=role_permissions)
 
 
+class LegalDocument(Base):
+    """Versão da política de privacidade ou do texto do pedido de consentimento (RNF35).
+
+    Uma versão publicada não se altera: um texto novo é uma versão nova.
+    """
+
+    __tablename__ = "legal_documents"
+
+    id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(30))
+    version: Mapped[str] = mapped_column(String(20))
+    language_code: Mapped[str] = mapped_column(String(5), ForeignKey("languages.code"))
+    content: Mapped[str] = mapped_column(Text)
+    published_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -93,8 +123,13 @@ class User(Base):
     account_status_id: Mapped[int] = mapped_column(SmallInteger, ForeignKey("account_statuses.id"))
     status_changed_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
     privacy_accepted_at: Mapped[datetime | None]
+    privacy_policy_id: Mapped[int | None] = mapped_column(
+        SmallInteger, ForeignKey("legal_documents.id")
+    )
     email_verified_at: Mapped[datetime | None]
     last_login_at: Mapped[datetime | None]
+    # Incrementa-se ao alterar a palavra-passe, para terminar as outras sessões (RNF33).
+    session_version: Mapped[int] = mapped_column(Integer, server_default=text("1"))
     created_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
     updated_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
 
@@ -125,6 +160,7 @@ class ParentalConsent(Base):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id", ondelete="CASCADE"))
     guardian_email: Mapped[str] = mapped_column(String(254))
+    consent_document_id: Mapped[int] = mapped_column(SmallInteger, ForeignKey("legal_documents.id"))
     token_hash: Mapped[str] = mapped_column(String(255), unique=True)
     revocation_token_hash: Mapped[str | None] = mapped_column(String(255), unique=True)
     status: Mapped[str] = mapped_column(String(20), server_default=text("'pending'"))
@@ -132,3 +168,24 @@ class ParentalConsent(Base):
     expires_at: Mapped[datetime]
     decided_at: Mapped[datetime | None]
     revoked_at: Mapped[datetime | None]
+
+
+class AuditEvent(Base):
+    """Registo de auditoria das ações sensíveis (RNF34).
+
+    Nunca guarda palavras-passe, tokens nem respostas. Só o Administrator o lê.
+    """
+
+    __tablename__ = "audit_events"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    occurred_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
+    actor_type: Mapped[str] = mapped_column(String(20))
+    actor_user_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("users.id", ondelete="SET NULL")
+    )
+    action: Mapped[str] = mapped_column(String(50))
+    target_type: Mapped[str | None] = mapped_column(String(50))
+    target_id: Mapped[int | None] = mapped_column(BigInteger)
+    succeeded: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    details: Mapped[dict[str, Any] | None] = mapped_column(JSONB)

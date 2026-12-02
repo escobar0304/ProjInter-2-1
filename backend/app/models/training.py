@@ -263,6 +263,8 @@ class Attempt(Base):
     enrollment_id: Mapped[int] = mapped_column(BigInteger)
     questionnaire_id: Mapped[int] = mapped_column(BigInteger)
     training_resource_id: Mapped[int] = mapped_column(BigInteger)
+    # Ano de escolaridade do User no momento da submissão (métricas por ano, RF39).
+    school_year_id: Mapped[int | None] = mapped_column(SmallInteger, ForeignKey("school_years.id"))
     attempt_number: Mapped[int] = mapped_column(SmallInteger)
     score: Mapped[Decimal] = mapped_column(Numeric(5, 2))
     submitted_at: Mapped[datetime] = mapped_column(server_default=text("now()"))

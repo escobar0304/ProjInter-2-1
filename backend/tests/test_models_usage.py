@@ -21,6 +21,7 @@ from app.models import (
     Questionnaire,
     ResourceType,
     Role,
+    SchoolYear,
     TrainingResource,
     User,
 )
@@ -132,3 +133,20 @@ def test_two_correct_options_are_rejected(session):
     question.options[1].is_correct = True
     with pytest.raises(IntegrityError):
         session.flush()
+
+
+def test_attempt_keeps_the_school_year_of_the_submission(session):
+    resource, questionnaire = _resource(session, "Alimentação")
+    enrollment = _enrollment(session, resource)
+    ninth = session.scalar(select(SchoolYear.id).where(SchoolYear.year == 9))
+    attempt = Attempt(
+        enrollment_id=enrollment.id,
+        questionnaire_id=questionnaire.id,
+        training_resource_id=resource.id,
+        school_year_id=ninth,
+        attempt_number=1,
+        score=Decimal("70.00"),
+    )
+    session.add(attempt)
+    session.flush()
+    assert session.get(Attempt, attempt.id).school_year_id == ninth

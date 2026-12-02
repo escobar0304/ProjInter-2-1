@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Plataforma de Literacia em Saúde para Jovens
--- Modelo relacional v1.1 (US_A003), PostgreSQL 16 ou superior
+-- Modelo relacional v1.2 (US_A003, US_B009), PostgreSQL 16 ou superior
 --
 -- Os nomes seguem o glossário (docs/uml/glossario.md). As regras que a base de
 -- dados não consegue garantir sozinha estão em docs/base-de-dados/modelo-relacional.md.
@@ -64,6 +64,19 @@ CREATE TABLE role_permissions (
     PRIMARY KEY (role_id, permission_id)
 );
 
+-- Versões dos textos legais (RNF35): a política de privacidade e o texto informativo
+-- do pedido de consentimento. Uma versão publicada não se altera: um texto novo é uma
+-- versão nova, para se saber sempre o que cada pessoa leu e aceitou.
+CREATE TABLE legal_documents (
+    id            smallint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    kind          varchar(30)  NOT NULL CHECK (kind IN ('privacy_policy', 'parental_consent')),
+    version       varchar(20)  NOT NULL,
+    language_code varchar(5)   NOT NULL REFERENCES languages (code),
+    content       text         NOT NULL,
+    published_at  timestamptz  NOT NULL DEFAULT now(),
+    UNIQUE (kind, version, language_code)
+);
+
 -- Cada User tem um só Role (RF33), por isso role_user da v1.0 deixa de existir.
 CREATE TABLE users (
     id                 bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -79,11 +92,15 @@ CREATE TABLE users (
     account_status_id  smallint     NOT NULL REFERENCES account_statuses (id),
     status_changed_at  timestamptz  NOT NULL DEFAULT now(),       -- prazos de eliminação (RNF22)
     privacy_accepted_at timestamptz,                              -- aceitação da política de privacidade (RNF22)
+    privacy_policy_id  smallint     REFERENCES legal_documents (id), -- versão aceite (RNF35)
     email_verified_at  timestamptz,
     last_login_at      timestamptz,                               -- User ativo: últimos 30 dias (D06)
+    session_version    integer      NOT NULL DEFAULT 1,           -- muda para terminar as outras sessões (RNF33)
     created_at         timestamptz  NOT NULL DEFAULT now(),
     updated_at         timestamptz  NOT NULL DEFAULT now(),
-    CHECK (birth_date <= CURRENT_DATE)
+    CHECK (birth_date <= CURRENT_DATE),
+    CHECK (privacy_policy_id IS NULL OR privacy_accepted_at IS NOT NULL),
+    CHECK (session_version >= 1)
 );
 
 -- Links de uso único enviados por email: verificação do email (RF02) e
@@ -105,6 +122,7 @@ CREATE TABLE parental_consents (
     id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id        bigint       NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     guardian_email varchar(254) NOT NULL,
+    consent_document_id smallint NOT NULL REFERENCES legal_documents (id), -- texto lido pelo Guardian (RNF35)
     token_hash     varchar(255) NOT NULL UNIQUE,                  -- link do pedido (UC05), expira
     revocation_token_hash varchar(255) UNIQUE,                    -- link de revogação (UC06), criado ao aceitar
     status         varchar(20)  NOT NULL DEFAULT 'pending'
@@ -122,6 +140,25 @@ CREATE TABLE parental_consents (
 -- Só pode haver um pedido pendente ou aceite de cada vez por User.
 CREATE UNIQUE INDEX parental_consents_one_open
     ON parental_consents (user_id) WHERE status IN ('pending', 'accepted');
+
+-- Registo de auditoria (RNF34): autor, ação, alvo e data das ações sensíveis
+-- (inícios de sessão, decisões de consentimento, estados de conta e de conteúdo,
+-- permissões, exportações e pedidos de eliminação). Não guarda palavras-passe,
+-- tokens nem respostas. Só o Administrator o lê; é conservado 1 ano (S5, RNF43).
+-- Apagar um User mantém o registo, sem o autor (ON DELETE SET NULL).
+CREATE TABLE audit_events (
+    id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    occurred_at   timestamptz NOT NULL DEFAULT now(),
+    actor_type    varchar(20) NOT NULL CHECK (actor_type IN ('user', 'guardian', 'system')),
+    actor_user_id bigint      REFERENCES users (id) ON DELETE SET NULL,
+    action        varchar(50) NOT NULL,
+    target_type   varchar(50),
+    target_id     bigint,
+    succeeded     boolean     NOT NULL DEFAULT true,
+    details       jsonb,
+    CHECK (actor_type = 'user' OR actor_user_id IS NULL),
+    CHECK ((target_type IS NULL) = (target_id IS NULL))
+);
 
 -- -----------------------------------------------------------------------------
 -- 3. Formação
@@ -292,6 +329,7 @@ CREATE TABLE attempts (
     enrollment_id        bigint       NOT NULL,
     questionnaire_id     bigint       NOT NULL,
     training_resource_id bigint       NOT NULL,
+    school_year_id       smallint     REFERENCES school_years (id),   -- ano do User na submissão (métricas por ano)
     attempt_number       smallint     NOT NULL CHECK (attempt_number >= 1),
     score                numeric(5,2) NOT NULL CHECK (score BETWEEN 0 AND 100),
     submitted_at         timestamptz  NOT NULL DEFAULT now(),
@@ -441,6 +479,9 @@ CREATE INDEX publications_health_area_idx      ON publications (health_area_id);
 CREATE INDEX news_items_date_idx               ON news_items (news_date DESC);
 CREATE INDEX activities_starts_at_idx          ON activities (starts_at);
 CREATE INDEX weekly_highlights_period_idx      ON weekly_highlights (start_date, end_date);
+CREATE INDEX attempts_school_year_idx         ON attempts (school_year_id);
+CREATE INDEX audit_events_occurred_at_idx     ON audit_events (occurred_at);
+CREATE INDEX audit_events_target_idx         ON audit_events (target_type, target_id);
 
 -- -----------------------------------------------------------------------------
 -- 8. Dados de referência

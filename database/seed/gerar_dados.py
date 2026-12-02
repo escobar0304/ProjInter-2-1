@@ -18,6 +18,7 @@ SEED = 2026
 USER_COUNT = 144
 QUESTIONS_PER_QUESTIONNAIRE = 10
 BASE_DATE = date(2026, 10, 1)
+LEGAL_VERSION = "a016-demo"
 UTC = timezone.utc
 
 HEALTH_AREAS = (
@@ -62,6 +63,7 @@ def insert_attempt(
     enrollment_id: int,
     questionnaire_id: int,
     training_resource_id: int,
+    school_year_id: int,
     attempt_number: int,
     correct_count: int,
     submitted_at: datetime,
@@ -74,15 +76,16 @@ def insert_attempt(
         """
         INSERT INTO attempts (
             enrollment_id, questionnaire_id, training_resource_id,
-            attempt_number, score, submitted_at
+            school_year_id, attempt_number, score, submitted_at
         )
-        VALUES (%s, %s, %s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s, %s, %s)
         RETURNING id
         """,
         (
             enrollment_id,
             questionnaire_id,
             training_resource_id,
+            school_year_id,
             attempt_number,
             score,
             submitted_at,
@@ -203,6 +206,28 @@ def create_reference_data(cursor) -> tuple[dict, dict, dict, dict]:
     return content_statuses, resource_types, school_years, account_statuses | roles
 
 
+def create_legal_documents(cursor) -> dict[str, int]:
+    """Versões fictícias dos textos legais (RNF35), reutilizadas em cada carga."""
+    texts = {
+        "privacy_policy": "Política de privacidade fictícia, usada só nos dados sintéticos.",
+        "parental_consent": "Texto do pedido de consentimento fictício, usado só nos dados sintéticos.",
+    }
+    for kind, content in texts.items():
+        cursor.execute(
+            """
+            INSERT INTO legal_documents (kind, version, language_code, content)
+            VALUES (%s, %s, 'pt', %s)
+            ON CONFLICT (kind, version, language_code) DO NOTHING
+            """,
+            (kind, LEGAL_VERSION, content),
+        )
+    cursor.execute(
+        "SELECT kind, id FROM legal_documents WHERE version = %s AND language_code = 'pt'",
+        (LEGAL_VERSION,),
+    )
+    return {row[0]: row[1] for row in cursor.fetchall()}
+
+
 def load_seed(dsn: str) -> dict[str, int]:
     rng = np.random.default_rng(SEED)
     fake = Faker("pt_PT")
@@ -219,6 +244,7 @@ def load_seed(dsn: str) -> dict[str, int]:
                     school_years,
                     account_statuses_and_roles,
                 ) = create_reference_data(cursor)
+                legal_documents = create_legal_documents(cursor)
                 account_status_id = account_statuses_and_roles["active"]
                 role_id = account_statuses_and_roles["registered_user"]
                 published_status_id = content_statuses["published"]
@@ -399,11 +425,11 @@ def load_seed(dsn: str) -> dict[str, int]:
                         INSERT INTO users (
                             name, email, password_hash, birth_date, school_year_id,
                             preferred_language, role_id, account_status_id,
-                            status_changed_at, privacy_accepted_at, email_verified_at,
-                            last_login_at, created_at, updated_at
+                            status_changed_at, privacy_accepted_at, privacy_policy_id,
+                            email_verified_at, last_login_at, created_at, updated_at
                         ) VALUES (
                             %s, %s, %s, %s, %s, 'pt', %s, %s,
-                            %s, %s, %s, %s, %s, %s
+                            %s, %s, %s, %s, %s, %s, %s
                         )
                         RETURNING id
                         """,
@@ -417,6 +443,7 @@ def load_seed(dsn: str) -> dict[str, int]:
                             account_status_id,
                             created_at + timedelta(days=1),
                             created_at,
+                            legal_documents["privacy_policy"],
                             email_verified_at,
                             last_login_at,
                             created_at,
@@ -427,13 +454,15 @@ def load_seed(dsn: str) -> dict[str, int]:
                     cursor.execute(
                         """
                         INSERT INTO parental_consents (
-                            user_id, guardian_email, token_hash, revocation_token_hash,
-                            status, requested_at, expires_at, decided_at
-                        ) VALUES (%s, %s, %s, %s, 'accepted', %s, %s, %s)
+                            user_id, guardian_email, consent_document_id, token_hash,
+                            revocation_token_hash, status, requested_at, expires_at,
+                            decided_at
+                        ) VALUES (%s, %s, %s, %s, %s, 'accepted', %s, %s, %s)
                         """,
                         (
                             user_id,
                             f"responsavel-{user_number + 1:03d}@dados.invalid",
+                            legal_documents["parental_consent"],
                             fixed_hash(f"a016-consent-{user_number + 1}"),
                             fixed_hash(f"a016-revocation-{user_number + 1}"),
                             created_at,
@@ -547,6 +576,7 @@ def load_seed(dsn: str) -> dict[str, int]:
                             enrollment_id=enrollment_id,
                             questionnaire_id=diagnostic_id,
                             training_resource_id=resource_id,
+                            school_year_id=school_years[school_year],
                             attempt_number=1,
                             correct_count=diagnostic_correct,
                             submitted_at=diagnostic_at,
@@ -569,6 +599,7 @@ def load_seed(dsn: str) -> dict[str, int]:
                                 enrollment_id=enrollment_id,
                                 questionnaire_id=diagnostic_id,
                                 training_resource_id=resource_id,
+                                school_year_id=school_years[school_year],
                                 attempt_number=2,
                                 correct_count=repeat_correct,
                                 submitted_at=diagnostic_at + timedelta(days=1),
@@ -608,6 +639,7 @@ def load_seed(dsn: str) -> dict[str, int]:
                             enrollment_id=enrollment_id,
                             questionnaire_id=final_id,
                             training_resource_id=resource_id,
+                            school_year_id=school_years[school_year],
                             attempt_number=1,
                             correct_count=final_correct,
                             submitted_at=final_at,
