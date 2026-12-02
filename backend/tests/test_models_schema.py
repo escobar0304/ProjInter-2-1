@@ -28,3 +28,9 @@ def test_model_matches_schema(app, table_name):
 
         db_pk = inspector.get_pk_constraint(table_name)["constrained_columns"]
         assert sorted(column.name for column in model_table.primary_key) == sorted(db_pk)
+
+
+def test_every_table_is_mapped(app):
+    """Uma tabela nova no schema.sql obriga a criar o modelo correspondente."""
+    with app.app_context():
+        assert set(inspect(db.engine).get_table_names()) == set(Base.metadata.tables)
