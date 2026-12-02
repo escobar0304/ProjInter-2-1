@@ -36,7 +36,7 @@
 | US_B018 | Apresentação da Sprint Review B | P2 | [#57](https://github.com/escobar0304/ProjInter-2-1/issues/57) | Pedro Vale | — |
 | US_B019 | Relatório técnico da Sprint B | P3 | [#58](https://github.com/escobar0304/ProjInter-2-1/issues/58) | João Crasto | — |
 | US_B020 (extra) | Ambiente de execução com Docker Compose | P2 | [#59](https://github.com/escobar0304/ProjInter-2-1/issues/59) | Diogo Escobar | — |
-| US_B021 (extra) | Estrutura do backend Flask e ADR da organização interna | P1 | [#60](https://github.com/escobar0304/ProjInter-2-1/issues/60) | Diogo Escobar | — |
+| US_B021 (extra) | Estrutura do backend Flask e ADR da organização interna | P1 | [#60](https://github.com/escobar0304/ProjInter-2-1/issues/60) | Diogo Escobar | [B021-Estrutura-Backend](B021-Estrutura-Backend.md) |
 | US_B022 (extra) | CI do backend e do frontend | P3 | [#61](https://github.com/escobar0304/ProjInter-2-1/issues/61) | Diogo Escobar | — |
 
 Cada feature concluída fica documentada nesta pasta, num ficheiro com o nome da branch sem o prefixo `feature/`.

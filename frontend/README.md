@@ -58,7 +58,7 @@ src/
 ## Regras
 
 - **Componentes shadcn/ui:** acrescentam-se com `npx shadcn@latest add <componente>`, que os copia para `src/components/ui/`. Podem ser alterados, porque passam a ser código do projeto.
-- **Pedidos à API:** sempre através de `apiFetch` (`src/lib/api.ts`) e de um hook com `useQuery` ou `useMutation`, com um schema zod para a resposta. Os erros chegam como `ApiError`, com o código, a mensagem e o campo em causa (ADR-0005).
+- **Pedidos à API:** sempre através de `apiFetch` (`src/lib/api.ts`) e de um hook com `useQuery` ou `useMutation`, com um schema zod para a resposta. Os erros chegam como `ApiError`, com o código, a mensagem e o campo em causa (ADR-0005). Nos pedidos que alteram dados, o `apiFetch` envia o token CSRF automaticamente.
 - **Export estático:** não há servidor Node.js em produção. Não se usam Server Actions, Route Handlers, `cookies()` nem rotas dinâmicas sem `generateStaticParams`. Os dados vêm da API, do lado do cliente. Para páginas de detalhe, usa-se um parâmetro no endereço (ex.: `/recursos/detalhe?id=12`).
 - **Tema:** as cores, a tipografia e os raios estão em `src/app/globals.css`. O guia de estilo (US_B003) altera-os só aí.
 - **Acessibilidade:** `lang="pt-PT"`, ligação «Saltar para o conteúdo», `aria-current` na navegação e navegação por teclado (RNF04).

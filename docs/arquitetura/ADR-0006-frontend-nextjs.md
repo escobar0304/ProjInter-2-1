@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Estado | Proposta |
+| Estado | Aceite |
 | Data | Sprint B (dezembro de 2026) |
 | Requisitos | RNF01, RNF04, RNF17, RNF18 |
 
