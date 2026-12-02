@@ -18,7 +18,7 @@
 |---|---|---|---|---|---|
 | US_B001 | Protótipo de alta fidelidade dos ecrãs-chave | P1 | [#40](https://github.com/escobar0304/ProjInter-2-1/issues/40) | João Crasto | — |
 | US_B002 | Personas dos utilizadores | P3 | [#41](https://github.com/escobar0304/ProjInter-2-1/issues/41) | João Crasto | — |
-| US_B003 | Guia de estilo web | P4 | [#42](https://github.com/escobar0304/ProjInter-2-1/issues/42) | Pedro Vale | — |
+| US_B003 | Guia de estilo web | P4 | [#42](https://github.com/escobar0304/ProjInter-2-1/issues/42) | Pedro Vale | [B003-Guia-Estilo](B003-Guia-Estilo.md) |
 | US_B004 | Ambiente React e estrutura base do frontend | P1 | [#43](https://github.com/escobar0304/ProjInter-2-1/issues/43) | Diogo Escobar | [B004-Estrutura-Frontend](B004-Estrutura-Frontend.md) |
 | US_B005 | Página de registo com consentimento parental | P1 | [#44](https://github.com/escobar0304/ProjInter-2-1/issues/44) | João Crasto | — |
 | US_B006 | Página de login | P1 | [#45](https://github.com/escobar0304/ProjInter-2-1/issues/45) | João Crasto | — |
