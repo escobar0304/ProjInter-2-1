@@ -1,0 +1,292 @@
+{
+  "content_statuses": [
+    {
+      "id": 1,
+      "code": "draft"
+    },
+    {
+      "id": 2,
+      "code": "published"
+    },
+    {
+      "id": 3,
+      "code": "archived"
+    }
+  ],
+  "health_areas": [
+    {
+      "id": 1,
+      "icon_url": null,
+      "image_url": null,
+      "video_url": null,
+      "content_status_id": 2,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "icon_url": null,
+      "image_url": null,
+      "video_url": null,
+      "content_status_id": 2,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "id": 3,
+      "icon_url": null,
+      "image_url": null,
+      "video_url": null,
+      "content_status_id": 2,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "id": 4,
+      "icon_url": null,
+      "image_url": null,
+      "video_url": null,
+      "content_status_id": 1,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z"
+    }
+  ],
+  "health_area_translations": [
+    {
+      "health_area_id": 1,
+      "language_code": "pt",
+      "title": "Alimentação",
+      "subtitle": "Explora a alimentação no dia a dia",
+      "description": "Um espaço para conhecer os temas de alimentação abordados nas atividades da plataforma."
+    },
+    {
+      "health_area_id": 1,
+      "language_code": "en",
+      "title": "Food and nutrition",
+      "subtitle": "Explore everyday food choices",
+      "description": "Explore the food and nutrition topics covered by the platform's activities."
+    },
+    {
+      "health_area_id": 2,
+      "language_code": "pt",
+      "title": "Saúde mental",
+      "subtitle": "Conversar, compreender e pedir apoio",
+      "description": "Descobre os temas das sessões sobre bem-estar, relações e apoio na escola."
+    },
+    {
+      "health_area_id": 2,
+      "language_code": "en",
+      "title": "Mental health",
+      "subtitle": "Talk, understand and find support",
+      "description": "Discover sessions about wellbeing, relationships and support at school."
+    },
+    {
+      "health_area_id": 3,
+      "language_code": "pt",
+      "title": "Atividade física",
+      "subtitle": "Movimento dentro e fora da escola",
+      "description": "Conhece as atividades dedicadas ao movimento e à participação dos jovens."
+    },
+    {
+      "health_area_id": 3,
+      "language_code": "en",
+      "title": "Physical activity",
+      "subtitle": "Movement at school and beyond",
+      "description": "Explore activities about movement and young people's participation."
+    },
+    {
+      "health_area_id": 4,
+      "language_code": "pt",
+      "title": "Área em preparação",
+      "subtitle": "Rascunho",
+      "description": "Conteúdo por publicar."
+    },
+    {
+      "health_area_id": 4,
+      "language_code": "en",
+      "title": "Area in preparation",
+      "subtitle": "Draft",
+      "description": "Unpublished content."
+    }
+  ],
+  "news_items": [
+    {
+      "id": 1,
+      "health_area_id": 1,
+      "author": "Equipa do projeto",
+      "news_date": "2026-12-01",
+      "image_url": null,
+      "content_status_id": 2,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "health_area_id": 2,
+      "author": "Equipa do projeto",
+      "news_date": "2026-12-02",
+      "image_url": null,
+      "content_status_id": 2,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "id": 3,
+      "health_area_id": 3,
+      "author": "Equipa do projeto",
+      "news_date": "2026-12-03",
+      "image_url": null,
+      "content_status_id": 2,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "id": 4,
+      "health_area_id": null,
+      "author": "Equipa do projeto",
+      "news_date": "2026-12-04",
+      "image_url": null,
+      "content_status_id": 1,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z"
+    }
+  ],
+  "news_item_translations": [
+    {
+      "news_item_id": 1,
+      "language_code": "pt",
+      "title": "Biblioteca aberta à comunidade",
+      "body": "A biblioteca reúne áreas de saúde, notícias e uma agenda que podes consultar sem criar conta.\n\nEsta notícia faz parte dos conteúdos de demonstração da plataforma."
+    },
+    {
+      "news_item_id": 1,
+      "language_code": "en",
+      "title": "Library open to the community",
+      "body": "Browse health areas, news and upcoming activities without creating an account.\n\nThis article is part of the platform's demonstration content."
+    },
+    {
+      "news_item_id": 2,
+      "language_code": "pt",
+      "title": "Uma conversa sobre bem-estar na escola",
+      "body": "A agenda de demonstração inclui uma sessão para conhecer o espaço de conversa sobre bem-estar na escola.\n\nConsulta a agenda para veres a data e os detalhes da atividade."
+    },
+    {
+      "news_item_id": 2,
+      "language_code": "en",
+      "title": "A conversation about wellbeing at school",
+      "body": "The demonstration agenda includes a conversation about wellbeing at school.\n\nCheck the agenda for the date and activity details."
+    },
+    {
+      "news_item_id": 3,
+      "language_code": "pt",
+      "title": "Novas atividades para explorar",
+      "body": "Os cartões da biblioteca ajudam-te a descobrir os temas e as próximas atividades.\n\nOs conteúdos apresentados são exemplos para demonstrar a navegação."
+    },
+    {
+      "news_item_id": 3,
+      "language_code": "en",
+      "title": "New activities to explore",
+      "body": "Library cards help you discover topics and upcoming activities.\n\nThese examples demonstrate how to browse the platform."
+    },
+    {
+      "news_item_id": 4,
+      "language_code": "pt",
+      "title": "Notícia em preparação",
+      "body": "Rascunho por publicar."
+    },
+    {
+      "news_item_id": 4,
+      "language_code": "en",
+      "title": "News in preparation",
+      "body": "Unpublished draft."
+    }
+  ],
+  "activities": [
+    {
+      "id": 1,
+      "health_area_id": 1,
+      "starts_at": "2026-12-12T17:00:00Z",
+      "url": null,
+      "content_status_id": 2,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "health_area_id": 2,
+      "starts_at": "2026-12-16T17:00:00Z",
+      "url": "https://example.org/atividade-demonstracao",
+      "content_status_id": 2,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "id": 3,
+      "health_area_id": 3,
+      "starts_at": "2026-11-20T15:00:00Z",
+      "url": null,
+      "content_status_id": 2,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "id": 4,
+      "health_area_id": null,
+      "starts_at": "2026-12-18T17:00:00Z",
+      "url": null,
+      "content_status_id": 1,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z"
+    }
+  ],
+  "activity_translations": [
+    {
+      "activity_id": 1,
+      "language_code": "pt",
+      "title": "À descoberta da alimentação",
+      "description": "Atividade de demonstração. Local: biblioteca da escola. Uma sessão para conhecer os temas da plataforma."
+    },
+    {
+      "activity_id": 1,
+      "language_code": "en",
+      "title": "Exploring food and nutrition",
+      "description": "Demonstration activity. Location: school library. An introduction to the platform's topics."
+    },
+    {
+      "activity_id": 2,
+      "language_code": "pt",
+      "title": "Conversas sobre bem-estar",
+      "description": "Atividade online de demonstração. O endereço apresentado é um exemplo."
+    },
+    {
+      "activity_id": 2,
+      "language_code": "en",
+      "title": "Conversations about wellbeing",
+      "description": "Online demonstration activity. The activity address is an example."
+    },
+    {
+      "activity_id": 3,
+      "language_code": "pt",
+      "title": "Movimento na escola",
+      "description": "Atividade de demonstração já realizada. Local: recinto da escola."
+    },
+    {
+      "activity_id": 3,
+      "language_code": "en",
+      "title": "Movement at school",
+      "description": "Past demonstration activity. Location: school grounds."
+    },
+    {
+      "activity_id": 4,
+      "language_code": "pt",
+      "title": "Atividade em preparação",
+      "description": "Rascunho por publicar."
+    },
+    {
+      "activity_id": 4,
+      "language_code": "en",
+      "title": "Activity in preparation",
+      "description": "Unpublished draft."
+    }
+  ]
+}
