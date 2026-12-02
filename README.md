@@ -125,4 +125,5 @@ O uso de IA generativa é declarado nesta secção e sujeito à revisão e valid
 
 | Ferramenta | Utilização |
 |---|---|
+| Codex (OpenAI) | Apoio na implementação das páginas públicas da biblioteca (US_B007), nos dados de demonstração e na verificação da navegação, dos idiomas, dos filtros e da apresentação em desktop e telemóvel. |
 | Claude (Anthropic) | Apoio à organização do projeto: descrição das User Stories e configuração do repositório (README, `.gitignore`, template de Pull Request e pipeline de CI). Apoio na revisão do relatório da Sprint A (US_A013) e do cronograma, a partir dos documentos de cada User Story, com revisão de toda a equipa. Configuração inicial do frontend (US_B004): estrutura do projeto Next.js, layout e documentação, com revisão da equipa. |
