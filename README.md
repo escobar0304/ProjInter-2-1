@@ -42,7 +42,7 @@ Cada recurso formativo é acompanhado por um questionário de diagnóstico, resp
 | Sprint | Período | Peso | Objetivos |
 |---|---|---|---|
 | [A](sprints/SprintA/README.md) | 31/10/2026 – 28/11/2026 | 25% | Engenharia de requisitos, modelos UML e planeamento do projeto |
-| B | 21/11/2026 – 19/12/2026 | 25% | Estudo de UI/UX, estrutura base do frontend e implementação da base de dados |
+| [B](sprints/SprintB/README.md) | 21/11/2026 – 18/12/2026 | 25% | Estudo de UI/UX, estrutura base do frontend e implementação da base de dados |
 | C | 19/12/2026 – 16/01/2027 | 50% | Funcionalidades gerais da plataforma, validação e testes |
 
 O planeamento e o estado de cada User Story estão no [quadro do GitHub Projects](https://github.com/users/escobar0304/projects/2/views/1). Cada User Story é uma issue, com prioridade (P1 a P4), estimativa (S, M, L), sprint e área.
@@ -131,5 +131,5 @@ O uso de IA generativa é declarado nesta secção e sujeito à revisão e valid
 | Ferramenta | Utilização |
 |---|---|
 | Codex (OpenAI) | Apoio na elaboração do guia de estilo (US_B003), no cálculo dos rácios de contraste e na aplicação do tema. Apoio na implementação das páginas públicas da biblioteca (US_B007), nos mocks do contrato da API e na verificação da navegação e da apresentação em desktop e telemóvel. |
-| Claude (Anthropic) | Apoio à organização do projeto: descrição das User Stories e configuração do repositório (README, `.gitignore`, template de Pull Request e pipeline de CI). Apoio na revisão do relatório da Sprint A (US_A013) e do cronograma, a partir dos documentos de cada User Story, com revisão de toda a equipa. Configuração inicial do frontend (US_B004) e do backend (US_B021), modelos ORM e schema v1.2 (US_B009) e CI do código (US_B022): estrutura dos projetos Next.js e Flask, layout, modelos, alterações ao schema, testes, pipeline e documentação, com revisão da equipa. |
+| Claude (Anthropic) | Apoio à organização do projeto: descrição das User Stories e configuração do repositório (README, `.gitignore`, template de Pull Request e pipeline de CI). Apoio na revisão do relatório da Sprint A (US_A013) e do cronograma, a partir dos documentos de cada User Story, com revisão de toda a equipa. Configuração inicial do frontend (US_B004) e do backend (US_B021), modelos ORM e schema v1.2 (US_B009) e CI do código (US_B022): estrutura dos projetos Next.js e Flask, layout, modelos, alterações ao schema, testes, pipeline e documentação, com revisão da equipa. Mapa de Gantt da Sprint B (US_B017), a partir das datas dos Pull Requests e do planeamento da equipa. |
 | Claude (Anthropic) · João Crasto | Apoio na redação das personas (US_B002), na construção do protótipo no Figma a partir do guia de estilo (US_B001) e na implementação e verificação das páginas de registo e de login e do estado da sessão (US_B005, US_B006), com revisão da equipa. |

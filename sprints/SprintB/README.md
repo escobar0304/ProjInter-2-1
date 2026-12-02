@@ -2,6 +2,7 @@
 
 | | |
 |---|---|
+| Período | 21/11/2026 – 18/12/2026 |
 | Entrega no Moodle | 18/12/2026, até às 23h59 (relatório em PDF e ZIP) |
 | Apresentação (sprint review) | 19/12/2026, presencial, pitch de 10 minutos |
 | Peso na avaliação | 25% |
@@ -11,6 +12,12 @@
 - Desenvolver o estudo de UI/UX.
 - Criar a estrutura base do frontend.
 - Implementar a estrutura da base de dados.
+
+## Planeamento
+
+O plano está no [quadro do GitHub Projects](https://github.com/users/escobar0304/projects/2/views/1), na iteração da Sprint B, e no mapa de Gantt:
+
+![Mapa de Gantt da Sprint B](../../docs/planeamento/gantt-sprint-b.svg)
 
 ## User Stories
 
@@ -32,7 +39,7 @@
 | US_B014 | Query e endpoint: recursos publicados e inscrições | P2 | [#53](https://github.com/escobar0304/ProjInter-2-1/issues/53) | Pedro Vale | — |
 | US_B015 | Query e endpoint: recursos concluídos por utilizador | P2 | [#54](https://github.com/escobar0304/ProjInter-2-1/issues/54) | Pedro Vale | — |
 | US_B016 | Dados de exemplo na base de dados | P4 | [#55](https://github.com/escobar0304/ProjInter-2-1/issues/55) | Diogo Escobar | — |
-| US_B017 | Plano de trabalho no GitHub Projects | P2 | [#56](https://github.com/escobar0304/ProjInter-2-1/issues/56) | Diogo Escobar | — |
+| US_B017 | Plano de trabalho no GitHub Projects | P2 | [#56](https://github.com/escobar0304/ProjInter-2-1/issues/56) | Diogo Escobar | [B017-Plano-Sprint-B](B017-Plano-Sprint-B.md) |
 | US_B018 | Apresentação da Sprint Review B | P2 | [#57](https://github.com/escobar0304/ProjInter-2-1/issues/57) | Pedro Vale | — |
 | US_B019 | Relatório técnico da Sprint B | P3 | [#58](https://github.com/escobar0304/ProjInter-2-1/issues/58) | João Crasto | — |
 | US_B020 (extra) | Ambiente de execução com Docker Compose | P2 | [#59](https://github.com/escobar0304/ProjInter-2-1/issues/59) | Diogo Escobar | — |
