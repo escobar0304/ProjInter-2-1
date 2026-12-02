@@ -18,7 +18,7 @@ Cada recurso formativo é acompanhado por um questionário de diagnóstico, resp
 
 | Camada | Tecnologia |
 |---|---|
-| Frontend | React |
+| Frontend | React, com Next.js (export estático), Tailwind CSS e shadcn/ui |
 | Backend | Python com Flask |
 | Base de dados | PostgreSQL |
 | Contentores | Docker e Docker Compose (a partir da Sprint B) |
@@ -61,7 +61,7 @@ docs/                  # ficheiros dos artefactos (.drawio, imagens, Gantt, PDFs
   planeamento/         #   mapas de Gantt
   entregas/            #   relatórios e apresentações de cada sprint
 sprints/               # um README por sprint e um .md por feature
-frontend/              # aplicação React
+frontend/              # aplicação React (Next.js)
 backend/               # API em Python/Flask
 database/              # scripts SQL (PostgreSQL) e dados de teste
 .github/               # template de Pull Request e workflows
@@ -125,4 +125,4 @@ O uso de IA generativa é declarado nesta secção e sujeito à revisão e valid
 
 | Ferramenta | Utilização |
 |---|---|
-| Claude (Anthropic) | Apoio à organização do projeto: descrição das User Stories e configuração do repositório (README, `.gitignore`, template de Pull Request e pipeline de CI). Apoio na revisão do relatório da Sprint A (US_A013) e do cronograma, a partir dos documentos de cada User Story, com revisão de toda a equipa. |
+| Claude (Anthropic) | Apoio à organização do projeto: descrição das User Stories e configuração do repositório (README, `.gitignore`, template de Pull Request e pipeline de CI). Apoio na revisão do relatório da Sprint A (US_A013) e do cronograma, a partir dos documentos de cada User Story, com revisão de toda a equipa. Configuração inicial do frontend (US_B004): estrutura do projeto Next.js, layout e documentação, com revisão da equipa. |
