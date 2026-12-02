@@ -1,0 +1,20 @@
+fase;us;tarefa;responsavel;inicio;fim;estado
+Planeamento e repositório;US_A011;GitHub Projects, User Stories e issues;Diogo;2026-10-31;2026-10-31;feito
+Planeamento e repositório;US_A006;Configuração do repositório;Diogo;2026-11-06;2026-11-10;feito
+Planeamento e repositório;US_A012;Pipeline de CI;Diogo;2026-11-10;2026-11-10;feito
+Requisitos e modelação;US_A001;Levantamento de requisitos (FURPS+);Diogo;2026-11-12;2026-11-17;feito
+Requisitos e modelação;US_A004;Glossário;Crasto;2026-11-14;2026-11-14;feito
+Requisitos e modelação;US_A002;Diagrama de use cases;Crasto;2026-11-14;2026-11-17;feito
+Requisitos e modelação;US_A003;Modelo relacional;Diogo;2026-11-17;2026-11-24;feito
+Requisitos e modelação;US_A007;Dicionário de dados;Diogo;2026-11-17;2026-11-17;feito
+Requisitos e modelação;US_A008;Fluxograma do registo (BPMN);Crasto;2026-11-17;2026-11-21;feito
+Requisitos e modelação;US_A004;Modelo de domínio;Crasto;2026-11-24;2026-11-24;feito
+Requisitos e modelação;US_A005;Descrição do UC27;Pedro;2026-11-21;2026-11-25;feito
+Métricas e trabalho extra;US_A009;Métricas de aprendizagem;Pedro;2026-11-21;2026-11-25;feito
+Métricas e trabalho extra;US_A014;ADR e modelo C4;Diogo;2026-11-20;2026-11-25;feito
+Métricas e trabalho extra;US_A015;Privacidade e segurança;Crasto;2026-11-25;2026-11-25;feito
+Métricas e trabalho extra;US_A016;Dados sintéticos e protótipo;Pedro;2026-11-25;2026-11-25;feito
+Entrega;US_A010;Apresentação da Sprint Review;Pedro;2026-11-21;2026-11-27;em curso
+Entrega;US_A013;Relatório técnico;Crasto;2026-11-25;2026-11-27;em curso
+Entrega;—;Revisão e merge do relatório e da apresentação;Equipa;2026-11-27;2026-11-27;planeado
+Entrega;—;Entrega no Moodle (tag sprint-a e ZIP);Diogo;2026-11-28;2026-11-28;marco
