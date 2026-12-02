@@ -1,15 +1,20 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
-import { PagePlaceholder } from "@/components/layout/page-placeholder"
+import { LibraryView } from "@/components/library/library-view"
 
 export const metadata: Metadata = { title: "Agenda" }
 
 export default function Page() {
   return (
-    <PagePlaceholder
-      title="Agenda"
-      description="Próximos workshops e webinars."
-      userStory="US_B007"
-    />
+    <Suspense
+      fallback={
+        <p role="status" className="mx-auto w-full max-w-6xl px-4 py-12">
+          A carregar…
+        </p>
+      }
+    >
+      <LibraryView kind="agenda" />
+    </Suspense>
   )
 }

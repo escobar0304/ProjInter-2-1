@@ -14,25 +14,42 @@ const optionalUrl = z.url().nullable()
 
 export const librarySchema = z.object({
   content_statuses: z.array(z.object({ id, code: z.enum(["draft", "published", "archived"]) })),
-  health_areas: z.array(recordSchema.extend({
-    icon_url: z.string().nullable(),
-    image_url: z.string().nullable(),
-    video_url: optionalUrl,
-  })),
-  health_area_translations: z.array(translationSchema.extend({
-    health_area_id: id, subtitle: z.string().nullable(), description: z.string().nullable(),
-  })),
-  news_items: z.array(recordSchema.extend({
-    health_area_id: id.nullable(), author: z.string(), news_date: z.iso.date(),
-    image_url: z.string().nullable(),
-  })),
+  health_areas: z.array(
+    recordSchema.extend({
+      icon_url: z.string().nullable(),
+      image_url: z.string().nullable(),
+      video_url: optionalUrl,
+    }),
+  ),
+  health_area_translations: z.array(
+    translationSchema.extend({
+      health_area_id: id,
+      subtitle: z.string().nullable(),
+      description: z.string().nullable(),
+    }),
+  ),
+  news_items: z.array(
+    recordSchema.extend({
+      health_area_id: id.nullable(),
+      author: z.string(),
+      news_date: z.iso.date(),
+      image_url: z.string().nullable(),
+    }),
+  ),
   news_item_translations: z.array(translationSchema.extend({ news_item_id: id, body: z.string() })),
-  activities: z.array(recordSchema.extend({
-    health_area_id: id.nullable(), starts_at: z.iso.datetime(), url: optionalUrl,
-  })),
-  activity_translations: z.array(translationSchema.extend({
-    activity_id: id, description: z.string().nullable(),
-  })),
+  activities: z.array(
+    recordSchema.extend({
+      health_area_id: id.nullable(),
+      starts_at: z.iso.datetime(),
+      url: optionalUrl,
+    }),
+  ),
+  activity_translations: z.array(
+    translationSchema.extend({
+      activity_id: id,
+      description: z.string().nullable(),
+    }),
+  ),
 })
 
 export type Library = z.infer<typeof librarySchema>

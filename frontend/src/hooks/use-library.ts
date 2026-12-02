@@ -9,6 +9,7 @@ export function useLibrary() {
     queryKey: ["library"],
     queryFn: loadLibrary,
     staleTime: Infinity,
+    refetchInterval: 60_000,
     retry: false,
   })
 }
