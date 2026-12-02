@@ -1,11 +1,6 @@
 import { ApiError } from "@/lib/api"
-import {
-  LOGIN_ERROR_CODES,
-  isMinor,
-  parseDate,
-  type LoginRequest,
-  type RegisterRequest,
-} from "@/lib/auth"
+import { LOGIN_ERROR_CODES } from "@/lib/auth-codes"
+import { isMinor, parseDate, type LoginRequest, type RegisterRequest } from "@/lib/auth"
 
 import seedUsers from "./users.json"
 

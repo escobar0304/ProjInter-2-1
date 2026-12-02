@@ -229,19 +229,7 @@ export const loginFormSchema = z.object({
 export type LoginFormValues = z.input<typeof loginFormSchema>
 export type LoginRequest = z.output<typeof loginFormSchema>
 
-/**
- * Códigos de erro do login (US_B011). As credenciais erradas têm sempre a mesma
- * resposta, para não revelar se o email existe. O motivo de uma conta não ativa
- * só é dado quando a palavra-passe está certa.
- */
-export const LOGIN_ERROR_CODES = {
-  invalidCredentials: "invalid_credentials",
-  emailNotVerified: "email_not_verified",
-  consentPending: "consent_pending",
-  accountSuspended: "account_suspended",
-  accountDeactivated: "account_deactivated",
-  tooManyAttempts: "too_many_attempts",
-} as const
+export { LOGIN_ERROR_CODES } from "@/lib/auth-codes"
 
 /** POST /api/v1/auth/login: cria a sessão e devolve o User. */
 export async function login(body: LoginRequest): Promise<SessionUser> {
