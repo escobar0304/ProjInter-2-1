@@ -7,10 +7,13 @@ import * as mockAuth from "@/mocks/auth"
  * Registo e sessão (serviço de domínio Registration, ADR-0003).
  *
  * Enquanto os endpoints da API não existirem (US_B010 e US_B011), os pedidos vão
- * para o serviço simulado em src/mocks/auth/. Para usar a API Flask, definir
- * NEXT_PUBLIC_AUTH_MOCK=false.
+ * para o serviço simulado em src/mocks/auth/, mas só em desenvolvimento: um build
+ * de produção usa sempre a API, a não ser que NEXT_PUBLIC_AUTH_MOCK=true.
+ * Em desenvolvimento, NEXT_PUBLIC_AUTH_MOCK=false passa a usar a API Flask.
  */
-export const USE_AUTH_MOCK = process.env.NEXT_PUBLIC_AUTH_MOCK !== "false"
+export const USE_AUTH_MOCK =
+  process.env.NEXT_PUBLIC_AUTH_MOCK === "true" ||
+  (process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_AUTH_MOCK !== "false")
 
 /** Idade a partir da qual não é preciso consentimento parental (pressuposto D02). */
 export const ADULT_AGE = 18

@@ -38,7 +38,7 @@ Implementar o UC01 Register User no frontend, com o pedido de consentimento pare
 ## Decisões
 
 - **Contrato do endpoint.** `POST /api/v1/auth/register`, na base `/api/v1` do ADR-0005. Resposta 201 com `email`, `account_status`, `is_minor` e `guardian_email`. Erros no formato comum: `409 email_in_use` no campo `email` e `422` com o campo em causa. A US_B010 segue este contrato.
-- **Serviço simulado ligado por omissão.** `NEXT_PUBLIC_AUTH_MOCK=false` passa a usar a API. As respostas simuladas passam pelos mesmos schemas zod da API.
+- **Serviço simulado só em desenvolvimento.** No `npm run dev` está ligado por omissão e `NEXT_PUBLIC_AUTH_MOCK=false` passa a usar a API. Um build de produção usa sempre a API, para nunca registar contas falsas por engano, a não ser que se defina `NEXT_PUBLIC_AUTH_MOCK=true` (ex.: uma demonstração sem backend). As respostas simuladas passam pelos mesmos schemas zod da API.
 - **Sem biblioteca de formulários.** O formulário usa estado do React e o schema zod. Os erros aparecem depois da primeira tentativa de envio e atualizam-se enquanto a pessoa corrige; o foco vai para o primeiro campo com erro.
 - **Lista de seleção nativa** para o ano, o género e o idioma: abre o seletor do sistema no telemóvel e funciona com teclado e leitores de ecrã sem código extra.
 - **Ano de escolaridade obrigatório**, porque o RF01 o inclui e os indicadores comparam grupos por ano (RF39, RF41). As contas de Manager e de Administrator são criadas no backoffice.
