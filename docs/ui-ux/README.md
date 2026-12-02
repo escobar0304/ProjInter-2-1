@@ -5,7 +5,7 @@ Documentos e imagens do estudo de UI/UX da Sprint B.
 | Documento | User Story |
 |---|---|
 | [Guia de estilo](guia-estilo.md) | US_B003 |
-| Personas ([issue #41](https://github.com/escobar0304/ProjInter-2-1/issues/41)) | US_B002 |
+| [Personas](personas.md) | US_B002 |
 | Protótipo de alta fidelidade (esta página) | US_B001 |
 
 ## Protótipo de alta fidelidade
