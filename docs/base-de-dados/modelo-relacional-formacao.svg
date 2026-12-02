@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2740" height="1212" viewBox="0 0 2740 1212" font-family="Helvetica, Arial, sans-serif" font-size="12">
-<title>Modelo relacional v1.1: Formação e questionários</title>
+<title>Modelo relacional v1.2: Formação e questionários</title>
 <style>.h{font-weight:bold;text-anchor:middle}.k{font-weight:bold;font-size:11px;text-anchor:middle}.p{font-weight:bold;text-decoration:underline}.y{fill:#666}.s{fill:#999}</style>
 <rect width="2740" height="1212" fill="#ffffff"/>
 <g fill="none" stroke="#444444" stroke-width="1.2">
@@ -43,12 +43,12 @@
 <path d="M1840,152.0L1830,159.0L1840,166.0"/><circle cx="1825" cy="159.0" r="4" fill="#fff"/><path d="M1728,226.0L1728,240.0"/><path d="M1733,226.0L1733,240.0"/>
 <polyline points="2170,185.0 2184,185.0 2184,133.0 2290,133.0"/>
 <path d="M2170,178.0L2180,185.0L2170,192.0"/><circle cx="2185" cy="185.0" r="4" fill="#fff"/><path d="M2282,126.0L2282,140.0"/><path d="M2277,126.0L2277,140.0"/>
-<polyline points="2170,389.0 2193,389.0 2193,133.0 2170,133.0"/>
-<path d="M2170,382.0L2180,389.0L2170,396.0"/><circle cx="2185" cy="389.0" r="4" fill="#fff"/><path d="M2178,126.0L2178,140.0"/><path d="M2183,126.0L2183,140.0"/>
-<polyline points="2170,415.0 2202,415.0 2202,515.0 2290,515.0"/>
-<path d="M2170,408.0L2180,415.0L2170,422.0"/><circle cx="2185" cy="415.0" r="4" fill="#fff"/><path d="M2282,508.0L2282,522.0"/><path d="M2277,508.0L2277,522.0"/>
-<polyline points="2170,441.0 2211,441.0 2211,819.0 2290,819.0"/>
-<path d="M2170,434.0L2180,441.0L2170,448.0"/><circle cx="2185" cy="441.0" r="4" fill="#fff"/><path d="M2282,812.0L2282,826.0"/><path d="M2277,812.0L2277,826.0"/>
+<polyline points="2170,415.0 2193,415.0 2193,133.0 2170,133.0"/>
+<path d="M2170,408.0L2180,415.0L2170,422.0"/><circle cx="2185" cy="415.0" r="4" fill="#fff"/><path d="M2178,126.0L2178,140.0"/><path d="M2183,126.0L2183,140.0"/>
+<polyline points="2170,441.0 2202,441.0 2202,515.0 2290,515.0"/>
+<path d="M2170,434.0L2180,441.0L2170,448.0"/><circle cx="2185" cy="441.0" r="4" fill="#fff"/><path d="M2282,508.0L2282,522.0"/><path d="M2277,508.0L2277,522.0"/>
+<polyline points="2170,467.0 2211,467.0 2211,819.0 2290,819.0"/>
+<path d="M2170,460.0L2180,467.0L2170,474.0"/><circle cx="2185" cy="467.0" r="4" fill="#fff"/><path d="M2282,812.0L2282,826.0"/><path d="M2277,812.0L2277,826.0"/>
 <polyline points="1720,515.0 1752,515.0 1752,233.0 1720,233.0"/>
 <path d="M1728,508.0L1728,522.0"/><circle cx="1737" cy="515.0" r="4" fill="#fff"/><path d="M1728,226.0L1728,240.0"/><path d="M1733,226.0L1733,240.0"/>
 <polyline points="1720,541.0 1761,541.0 1761,133.0 1840,133.0"/>
@@ -269,7 +269,7 @@
 <text x="1606" y="749" class="y">varchar(40) NN</text>
 <text x="1440" y="775">issued_at</text>
 <text x="1606" y="775" class="y">timestamptz NN</text>
-<rect x="1840" y="90" width="330" height="212" fill="#ffffff" stroke="#d6b656"/>
+<rect x="1840" y="90" width="330" height="238" fill="#ffffff" stroke="#d6b656"/>
 <rect x="1840" y="90" width="330" height="30" fill="#fff2cc" stroke="#d6b656"/>
 <text x="2005.0" y="109" class="h">attempts</text>
 <line x1="1840" y1="146" x2="2170" y2="146" stroke="#d6b656"/>
@@ -285,25 +285,28 @@
 <text x="1862" y="215" class="k">FK</text>
 <text x="1890" y="215">training_resource_id</text>
 <text x="2056" y="215" class="y">bigint NN</text>
-<text x="1890" y="241">attempt_number</text>
-<text x="2056" y="241" class="y">smallint NN</text>
-<text x="1890" y="267">score</text>
-<text x="2056" y="267" class="y">numeric(5,2) NN</text>
-<text x="1890" y="293">submitted_at</text>
-<text x="2056" y="293" class="y">timestamptz NN</text>
-<rect x="1840" y="346" width="330" height="108" fill="#ffffff" stroke="#d6b656"/>
-<rect x="1840" y="346" width="330" height="30" fill="#fff2cc" stroke="#d6b656"/>
-<text x="2005.0" y="365" class="h">attempt_answers</text>
-<text x="1862" y="393" class="k">PK,FK</text>
-<text x="1890" y="393" class="p">attempt_id</text>
-<text x="2056" y="393" class="y">bigint</text>
-<line x1="1840" y1="428" x2="2170" y2="428" stroke="#d6b656"/>
+<text x="1862" y="241" class="k">FK</text>
+<text x="1890" y="241">school_year_id</text>
+<text x="2056" y="241" class="y">smallint</text>
+<text x="1890" y="267">attempt_number</text>
+<text x="2056" y="267" class="y">smallint NN</text>
+<text x="1890" y="293">score</text>
+<text x="2056" y="293" class="y">numeric(5,2) NN</text>
+<text x="1890" y="319">submitted_at</text>
+<text x="2056" y="319" class="y">timestamptz NN</text>
+<rect x="1840" y="372" width="330" height="108" fill="#ffffff" stroke="#d6b656"/>
+<rect x="1840" y="372" width="330" height="30" fill="#fff2cc" stroke="#d6b656"/>
+<text x="2005.0" y="391" class="h">attempt_answers</text>
 <text x="1862" y="419" class="k">PK,FK</text>
-<text x="1890" y="419" class="p">question_id</text>
+<text x="1890" y="419" class="p">attempt_id</text>
 <text x="2056" y="419" class="y">bigint</text>
-<text x="1862" y="445" class="k">FK</text>
-<text x="1890" y="445">answer_option_id</text>
-<text x="2056" y="445" class="y">bigint NN</text>
+<line x1="1840" y1="454" x2="2170" y2="454" stroke="#d6b656"/>
+<text x="1862" y="445" class="k">PK,FK</text>
+<text x="1890" y="445" class="p">question_id</text>
+<text x="2056" y="445" class="y">bigint</text>
+<text x="1862" y="471" class="k">FK</text>
+<text x="1890" y="471">answer_option_id</text>
+<text x="2056" y="471" class="y">bigint NN</text>
 <rect x="2290" y="90" width="330" height="160" fill="#ffffff" stroke="#d6b656"/>
 <rect x="2290" y="90" width="330" height="30" fill="#fff2cc" stroke="#d6b656"/>
 <text x="2455.0" y="109" class="h">questionnaires</text>
