@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { LibraryView } from "@/components/library/library-view"
+import { NewsView } from "@/components/library/news-view"
 
 export const metadata: Metadata = { title: "Notícias" }
 
@@ -14,7 +14,7 @@ export default function Page() {
         </p>
       }
     >
-      <LibraryView kind="news" />
+      <NewsView />
     </Suspense>
   )
 }

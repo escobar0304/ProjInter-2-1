@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "title": "À descoberta da alimentação",
+    "description": "Atividade de demonstração. Local: biblioteca da escola. Uma sessão para conhecer os temas da plataforma.",
+    "starts_at": "2027-01-12T17:00:00Z",
+    "url": null
+  },
+  {
+    "id": 2,
+    "title": "Conversas sobre bem-estar",
+    "description": "Atividade online de demonstração. O endereço apresentado é um exemplo.",
+    "starts_at": "2027-01-16T17:00:00Z",
+    "url": "https://example.org/atividade-demonstracao"
+  }
+]

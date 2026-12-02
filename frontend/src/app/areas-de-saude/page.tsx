@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { LibraryView } from "@/components/library/library-view"
+import { HealthAreasView } from "@/components/library/health-areas-view"
 
 export const metadata: Metadata = { title: "Áreas de saúde" }
 
@@ -14,7 +14,7 @@ export default function Page() {
         </p>
       }
     >
-      <LibraryView kind="areas" />
+      <HealthAreasView />
     </Suspense>
   )
 }

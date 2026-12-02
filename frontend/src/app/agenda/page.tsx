@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { LibraryView } from "@/components/library/library-view"
+import { ActivitiesView } from "@/components/library/activities-view"
 
 export const metadata: Metadata = { title: "Agenda" }
 
@@ -14,7 +14,7 @@ export default function Page() {
         </p>
       }
     >
-      <LibraryView kind="agenda" />
+      <ActivitiesView />
     </Suspense>
   )
 }

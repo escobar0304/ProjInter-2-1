@@ -1,71 +1,57 @@
 import { z } from "zod"
 
-import mockLibrary from "@/mocks/biblioteca/biblioteca.json"
+import { ApiError } from "@/lib/api"
+import healthAreas from "@/mocks/biblioteca/health-areas.json"
+import news from "@/mocks/biblioteca/news.json"
+import activities from "@/mocks/biblioteca/activities.json"
 
 const id = z.number().int().positive()
-const recordSchema = z.object({
+
+export const healthAreaSchema = z.object({
   id,
-  content_status_id: id,
-  created_at: z.iso.datetime(),
-  updated_at: z.iso.datetime(),
+  title: z.string(),
+  subtitle: z.string().nullable(),
+  description: z.string().nullable(),
 })
-const translationSchema = z.object({ language_code: z.enum(["pt", "en"]), title: z.string() })
-const optionalUrl = z.url().nullable()
-
-export const librarySchema = z.object({
-  content_statuses: z.array(z.object({ id, code: z.enum(["draft", "published", "archived"]) })),
-  health_areas: z.array(
-    recordSchema.extend({
-      icon_url: z.string().nullable(),
-      image_url: z.string().nullable(),
-      video_url: optionalUrl,
-    }),
-  ),
-  health_area_translations: z.array(
-    translationSchema.extend({
-      health_area_id: id,
-      subtitle: z.string().nullable(),
-      description: z.string().nullable(),
-    }),
-  ),
-  news_items: z.array(
-    recordSchema.extend({
-      health_area_id: id.nullable(),
-      author: z.string(),
-      news_date: z.iso.date(),
-      image_url: z.string().nullable(),
-    }),
-  ),
-  news_item_translations: z.array(translationSchema.extend({ news_item_id: id, body: z.string() })),
-  activities: z.array(
-    recordSchema.extend({
-      health_area_id: id.nullable(),
-      starts_at: z.iso.datetime(),
-      url: optionalUrl,
-    }),
-  ),
-  activity_translations: z.array(
-    translationSchema.extend({
-      activity_id: id,
-      description: z.string().nullable(),
-    }),
-  ),
+export const newsItemSchema = z.object({
+  id,
+  title: z.string(),
+  body: z.string(),
+  news_date: z.iso.date(),
+  author: z.string(),
 })
+export const activitySchema = z.object({
+  id,
+  title: z.string(),
+  description: z.string().nullable(),
+  starts_at: z.iso.datetime({ offset: true }),
+  url: z.url().nullable(),
+})
+export const healthAreasSchema = z.array(healthAreaSchema)
+export const newsSchema = z.array(newsItemSchema)
+export const activitiesSchema = z.array(activitySchema)
 
-export type Library = z.infer<typeof librarySchema>
-export type LibraryLanguage = "pt" | "en"
-
-/** Fonte temporária até ser acordado o contrato dos endpoints públicos. */
-export async function loadLibrary(): Promise<Library> {
-  return librarySchema.parse(mockLibrary)
+// Respostas mock dos endpoints públicos, já publicadas, traduzidas e ordenadas pela API.
+export async function loadHealthAreas() {
+  return healthAreasSchema.parse(healthAreas)
+}
+export async function loadNews() {
+  return newsSchema.parse(news)
+}
+export async function loadActivities() {
+  return activitiesSchema.parse(activities)
 }
 
-export function publishedStatusId(library: Library) {
-  return library.content_statuses.find((status) => status.code === "published")?.id
+export async function loadNewsItem(value: string | null) {
+  const item = news.find((item) => String(item.id) === value)
+  if (!item) {
+    throw new ApiError(404, { code: "not_found", message: "Notícia não encontrada." })
+  }
+  return newsItemSchema.parse(item)
 }
 
-export function formatLibraryDate(value: string, language: LibraryLanguage, withTime = false) {
-  return new Intl.DateTimeFormat(language === "pt" ? "pt-PT" : "en-GB", {
+export function formatLibraryDate(value: string, withTime = false) {
+  return new Intl.DateTimeFormat("pt-PT", {
     dateStyle: "long",
     ...(withTime ? { timeStyle: "short" as const } : {}),
     timeZone: "Europe/Lisbon",
