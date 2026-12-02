@@ -1,15 +1,15 @@
-# Dicionário de dados (modelo relacional v1.1)
+# Dicionário de dados (modelo relacional v1.2)
 
 | | |
 |---|---|
-| User Story | US_A007 ([issue #7](https://github.com/escobar0304/ProjInter-2-1/issues/7)) |
-| Versão | 1.1 (Sprint A) |
+| User Stories | US_A007 ([issue #7](https://github.com/escobar0304/ProjInter-2-1/issues/7)) e US_B009 ([issue #48](https://github.com/escobar0304/ProjInter-2-1/issues/48)) |
+| Versão | 1.2 (Sprint B) |
 | Estado | Em revisão pela equipa |
 | Modelo | [Modelo relacional](modelo-relacional.md) e [`database/schema.sql`](../../database/schema.sql) (US_A003) |
 
 ## 1. Âmbito
 
-Este documento descreve cada tabela e cada coluna do modelo relacional v1.1. Os tipos, a obrigatoriedade, os valores por omissão, as chaves e as restrições correspondem ao `schema.sql`; as descrições e os exemplos explicam o significado de cada dado. Os nomes seguem o [glossário](../uml/glossario.md).
+Este documento descreve cada tabela e cada coluna do modelo relacional v1.2. Os tipos, a obrigatoriedade, os valores por omissão, as chaves e as restrições correspondem ao `schema.sql`; as descrições e os exemplos explicam o significado de cada dado. Os nomes seguem o [glossário](../uml/glossario.md).
 
 ### Como ler
 
@@ -109,6 +109,23 @@ Permissões de cada Role (associação N:N). Chave primária: `role_id`, `permis
 | `role_id` | smallint | — | Não | — | PK<br>FK → roles.id (ON DELETE CASCADE) | — | Role que tem a permissão. | `2` |
 | `permission_id` | smallint | — | Não | — | PK<br>FK → permissions.id (ON DELETE CASCADE) | — | Permissão atribuída ao Role. | `1` |
 
+#### `legal_documents`
+
+Versões da política de privacidade e do texto informativo do pedido de consentimento (RNF35). Uma versão publicada não se altera: um texto novo é uma versão nova. Chave primária: `id`.
+
+| Coluna | Tipo | Tamanho | Nulo? | Valor por omissão | Chave | Restrições | Descrição | Exemplo |
+|---|---|---|---|---|---|---|---|---|
+| `id` | smallint | — | Não | gerado (identity) | PK | — | Identificador gerado pela base de dados. | `1` |
+| `kind` | varchar | 30 | Não | — | — | CHECK: `privacy_policy`, `parental_consent` | Tipo de texto. | `parental_consent` |
+| `version` | varchar | 20 | Não | — | — | — | Versão do texto, definida por quem o publica. | `1.0` |
+| `language_code` | varchar | 5 | Não | — | FK → languages.code | — | Idioma do texto. | `pt` |
+| `content` | text | — | Não | — | — | — | Texto integral, tal como foi apresentado. | `Os teus dados são usados para...` |
+| `published_at` | timestamptz | — | Não | `now()` | — | — | Data e hora a partir da qual a versão está em vigor. | `2026-12-10 09:00:00+00` |
+
+Restrições da tabela:
+
+- `UNIQUE (kind, version, language_code)`
+
 #### `users`
 
 Pessoas com conta na plataforma, de qualquer Role (glossário: User). Inclui menores. Chave primária: `id`.
@@ -128,10 +145,17 @@ Pessoas com conta na plataforma, de qualquer Role (glossário: User). Inclui men
 | `account_status_id` | smallint | — | Não | — | FK → account_statuses.id | — | Estado da conta. Só uma conta `active` inicia sessão. | `3` |
 | `status_changed_at` | timestamptz | — | Não | `now()` | — | — | Data e hora da última mudança de estado da conta. Conta os prazos de eliminação (RNF22). | `2026-11-17 18:30:00+00` |
 | `privacy_accepted_at` | timestamptz | — | Sim | — | — | — | Data e hora em que o User aceitou a política de privacidade (RNF22). | `2026-11-17 18:25:12+00` |
+| `privacy_policy_id` | smallint | — | Sim | — | FK → legal_documents.id | — | Versão da política de privacidade aceite (RNF35). | `1` |
 | `email_verified_at` | timestamptz | — | Sim | — | — | — | Data e hora da verificação do email (RF02). Vazia enquanto não for verificado. | `2026-11-17 18:40:03+00` |
 | `last_login_at` | timestamptz | — | Sim | — | — | — | **DP** Data e hora do último início de sessão. Define os Users ativos (D06). | `2026-11-20 09:12:44+00` |
+| `session_version` | integer | — | Não | `1` | — | — | Versão das sessões do User, guardada também no cookie da sessão. Incrementa-se ao alterar ou recuperar a palavra-passe, o que termina as outras sessões (RNF33). | `1` |
 | `created_at` | timestamptz | — | Não | `now()` | — | — | Data e hora de criação do registo. | `2026-11-17 18:25:12+00` |
 | `updated_at` | timestamptz | — | Não | `now()` | — | — | Data e hora da última alteração do registo. | `2026-11-17 18:25:12+00` |
+
+Restrições da tabela:
+
+- `privacy_policy_id` só preenchida se `privacy_accepted_at` também estiver
+- `session_version` ≥ 1
 
 #### `user_tokens`
 
@@ -160,6 +184,7 @@ Pedidos de consentimento ao encarregado de educação de um Minor e respetiva de
 | `id` | bigint | — | Não | gerado (identity) | PK | — | Identificador gerado pela base de dados. | `1` |
 | `user_id` | bigint | — | Não | — | FK → users.id (ON DELETE CASCADE) | — | **DP-M** Minor a que o pedido diz respeito. | `42` |
 | `guardian_email` | varchar | 254 | Não | — | — | — | **DP** Email do encarregado de educação (dado pessoal de um terceiro, que não tem conta, D11). | `pai.silva@exemplo.pt` |
+| `consent_document_id` | smallint | — | Não | — | FK → legal_documents.id | — | Versão do texto informativo apresentado ao encarregado de educação (RNF35). | `2` |
 | `token_hash` | varchar | 255 | Não | — | — | UNIQUE | Hash do token do link enviado ao encarregado de educação para decidir (UC05). Expira. | `2c26b46b68ffc68f...` |
 | `revocation_token_hash` | varchar | 255 | Sim | — | — | UNIQUE | Hash do token do link de revogação (UC06), criado quando o pedido é aceite. | `fcde2b2edba56bf4...` |
 | `status` | varchar | 20 | Não | `'pending'` | — | CHECK: `pending`, `accepted`, `refused`, `revoked`, `expired`<br>Um só pedido `pending` ou `accepted` por User (índice único parcial `parental_consents_one_open`) | Estado do pedido. | `accepted` |
@@ -174,6 +199,27 @@ Restrições da tabela:
 - `decided_at` vazia se e só se `status` = `pending` (exceto `expired`)
 - `revoked_at` preenchida se e só se `status` = `revoked`
 - `revocation_token_hash` preenchido quando `status` é `accepted` ou `revoked`
+
+#### `audit_events`
+
+Registo de auditoria das ações sensíveis (RNF34): inícios de sessão, decisões e revogações de consentimento, alterações de estado de conta, de Role, de permissões e de conteúdo, exportações CSV e pedidos de exportação e de eliminação de dados. Só o Administrator o lê; é conservado 1 ano. Chave primária: `id`.
+
+| Coluna | Tipo | Tamanho | Nulo? | Valor por omissão | Chave | Restrições | Descrição | Exemplo |
+|---|---|---|---|---|---|---|---|---|
+| `id` | bigint | — | Não | gerado (identity) | PK | — | Identificador gerado pela base de dados. | `1` |
+| `occurred_at` | timestamptz | — | Não | `now()` | — | — | Data e hora da ação. | `2026-12-10 18:02:51+00` |
+| `actor_type` | varchar | 20 | Não | — | — | CHECK: `user`, `guardian`, `system` | Quem fez a ação: um User, o encarregado de educação (pelo link, sem conta) ou o sistema (ex.: uma tarefa agendada). | `guardian` |
+| `actor_user_id` | bigint | — | Sim | — | FK → users.id (ON DELETE SET NULL) | — | **DP** User que fez a ação. Vazio para o encarregado de educação e o sistema, num início de sessão falhado com um email desconhecido, ou depois de o User ser eliminado. | `7` |
+| `action` | varchar | 50 | Não | — | — | — | Ação registada. | `consent.decided` |
+| `target_type` | varchar | 50 | Sim | — | — | — | Tipo do alvo da ação (nome da tabela). | `parental_consents` |
+| `target_id` | bigint | — | Sim | — | — | — | Identificador do alvo. Não é chave estrangeira, para o registo sobreviver à eliminação do alvo. | `12` |
+| `succeeded` | boolean | — | Não | `true` | — | — | Se a ação teve sucesso (ex.: início de sessão falhado). | `true` |
+| `details` | jsonb | — | Sim | — | — | — | **DP** Pormenores da ação (ex.: estado anterior e novo). Nunca contém palavras-passe, tokens nem respostas. | `{"status": "accepted"}` |
+
+Restrições da tabela:
+
+- `actor_user_id` só preenchido quando `actor_type` = `user`
+- `target_type` e `target_id` preenchidos os dois ou nenhum
 
 ### Formação
 
@@ -392,6 +438,7 @@ Cada submissão completa de um Questionnaire (glossário: Attempt, RF19, RF21). 
 | `enrollment_id` | bigint | — | Não | — | FK composta (enrollment_id, training_resource_id) → enrollments(id, training_resource_id) (ON DELETE CASCADE) | — | **DP-M** Inscrição de quem respondeu (identifica o User). | `7` |
 | `questionnaire_id` | bigint | — | Não | — | FK composta (questionnaire_id, training_resource_id) → questionnaires(id, training_resource_id) | — | Questionário respondido. | `5` |
 | `training_resource_id` | bigint | — | Não | — | FK composta → enrollments(id, training_resource_id)<br>FK composta → questionnaires(id, training_resource_id) | — | Recurso da inscrição e do questionário. Repete um valor que já existe noutras tabelas, para as duas chaves compostas garantirem que o questionário é do recurso em que o User está inscrito. | `12` |
+| `school_year_id` | smallint | — | Sim | — | FK → school_years.id | — | **DP-M** Ano de escolaridade do User no momento da submissão, copiado de `users.school_year_id`. Permite analisar os resultados pelo ano em que o User estava quando respondeu (RF39). | `3` (9.º ano) |
 | `attempt_number` | smallint | — | Não | — | — | CHECK ≥ 1 | Número da tentativa, a começar em 1. Único por inscrição e questionário. | `1` |
 | `score` | numeric | 5,2 | Não | — | — | CHECK entre 0 e 100 | **DP-M** Score em percentagem de respostas corretas, calculado no servidor (RF21). | `70.00` |
 | `submitted_at` | timestamptz | — | Não | `now()` | — | — | Data e hora da submissão. | `2026-11-18 21:30:00+00` |
@@ -568,6 +615,7 @@ A plataforma destina-se a jovens do 3.º ciclo e do ensino secundário, por isso
 | `attempts`, `attempt_answers`, `badges`, `certificates` | Todas, através de `enrollment_id` | User | Desempenho do User. Os indicadores (RF36 a RF44) usam valores agregados; o conteúdo da exportação em CSV (RF44) fica definido na US_A015. |
 | `user_tokens` | `user_id` | User | Tokens guardados como hash, com validade e uso único. |
 | `weekly_highlights` | `created_by` | Manager | Fica vazio se a conta do Manager for eliminada. |
+| `audit_events` | `actor_user_id`, `details` | User, Manager, Administrator ou encarregado de educação | Só o Administrator lê. Conservado 1 ano (RNF34, RNF43). Fica sem autor se o User for eliminado. |
 
 Regras que decorrem destes dados (detalhadas na US_A015):
 
@@ -590,3 +638,5 @@ O `schema.sql` cria os valores iniciais das tabelas de referência:
 | `roles` | `registered_user`, `manager`, `administrator` |
 | `permissions` | `content.manage`, `questionnaire.manage`, `indicator.view`, `result.export`, `user.manage`, `role.manage` |
 | `role_permissions` | Manager: `content.manage`, `questionnaire.manage`, `indicator.view`, `result.export`. Administrator: todas. |
+
+A tabela `legal_documents` não tem valores iniciais: os textos legais são publicados antes da abertura da plataforma.
