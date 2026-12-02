@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "name": "Ana Silva",
+    "email": "ana.silva@exemplo.pt",
+    "birth_date": "2008-03-02",
+    "school_year": 12,
+    "preferred_language": "pt",
+    "role": "registered_user",
+    "account_status": "active"
+  },
+  {
+    "id": 2,
+    "name": "Beatriz Lopes",
+    "email": "beatriz.lopes@exemplo.pt",
+    "birth_date": "2010-05-14",
+    "school_year": 11,
+    "preferred_language": "pt",
+    "role": "registered_user",
+    "account_status": "pending_consent"
+  },
+  {
+    "id": 3,
+    "name": "Tiago Martins",
+    "email": "tiago.martins@exemplo.pt",
+    "birth_date": "2013-09-21",
+    "school_year": 8,
+    "preferred_language": "pt",
+    "role": "registered_user",
+    "account_status": "pending_verification"
+  },
+  {
+    "id": 4,
+    "name": "Marta Ferreira",
+    "email": "marta.ferreira@exemplo.pt",
+    "birth_date": "1984-11-08",
+    "school_year": null,
+    "preferred_language": "pt",
+    "role": "manager",
+    "account_status": "active"
+  },
+  {
+    "id": 5,
+    "name": "Rui Costa",
+    "email": "rui.costa@exemplo.pt",
+    "birth_date": "2011-01-30",
+    "school_year": 10,
+    "preferred_language": "pt",
+    "role": "registered_user",
+    "account_status": "suspended"
+  }
+]
