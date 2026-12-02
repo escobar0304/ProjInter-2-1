@@ -10,8 +10,10 @@ Todos mapeiam tabelas do database/schema.sql (ADR-0007).
 
 from app.models.account import (
     AccountStatus,
+    AuditEvent,
     Gender,
     Language,
+    LegalDocument,
     ParentalConsent,
     Permission,
     Role,
@@ -64,6 +66,7 @@ __all__ = [
     "AnswerOptionTranslation",
     "Attempt",
     "AttemptAnswer",
+    "AuditEvent",
     "Badge",
     "Base",
     "Category",
@@ -75,6 +78,7 @@ __all__ = [
     "HealthArea",
     "HealthAreaTranslation",
     "Language",
+    "LegalDocument",
     "Level",
     "LevelProgress",
     "LevelTranslation",
