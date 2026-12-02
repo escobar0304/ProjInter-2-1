@@ -12,7 +12,7 @@ NEXT_PUBLIC_AUTH_MOCK=false npm run dev
 
 ## Contas de demonstração
 
-As contas estão em [`users.json`](users.json). Os dados são fictícios.
+As contas estão em [`users.json`](users.json). Os dados são fictícios e todas usam a palavra-passe de demonstração `Literacia2026` (`DEMO_PASSWORD` em `index.ts`). Ao fim de 5 tentativas erradas para o mesmo email, o login fica bloqueado durante um minuto (RNF29).
 
 | Email                       | Estado da conta        | Para testar                     |
 | --------------------------- | ---------------------- | ------------------------------- |
