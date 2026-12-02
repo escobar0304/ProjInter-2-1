@@ -1,0 +1,64 @@
+# Frontend
+
+Aplicação web da Plataforma de Literacia em Saúde para Jovens, em React com [Next.js](https://nextjs.org). A escolha está no [ADR-0006](../docs/arquitetura/ADR-0006-frontend-nextjs.md).
+
+## Stack
+
+| Peça                                         | Para quê                                                     |
+| -------------------------------------------- | ------------------------------------------------------------ |
+| Next.js 16 (App Router), com export estático | Rotas, build e páginas em HTML estático, servidas pelo Nginx |
+| Tailwind CSS 4                               | Estilos                                                      |
+| shadcn/ui (Radix)                            | Componentes de interface, copiados para `src/components/ui/` |
+| lucide-react                                 | Ícones                                                       |
+| TanStack Query                               | Pedidos à API, cache e estados de carregamento               |
+| zod                                          | Validação das respostas da API e dos formulários             |
+
+## Arrancar
+
+Precisa de Node.js 20.9 ou superior.
+
+```bash
+npm install
+npm run dev
+```
+
+Abre em <http://localhost:3000>. Em desenvolvimento, os pedidos a `/api` são encaminhados para a API Flask em `http://localhost:5000`. Para usar outro endereço:
+
+```bash
+API_URL=http://localhost:8000 npm run dev
+```
+
+## Comandos
+
+| Comando             | O que faz                                |
+| ------------------- | ---------------------------------------- |
+| `npm run dev`       | Servidor de desenvolvimento              |
+| `npm run build`     | Gera o site estático em `out/`           |
+| `npm run preview`   | Serve a pasta `out/` para testar o build |
+| `npm run lint`      | ESLint                                   |
+| `npm run typecheck` | Verificação de tipos (TypeScript)        |
+| `npm run format`    | Formata o código com o Prettier          |
+
+## Estrutura
+
+```
+src/
+  app/                  # rotas (uma pasta por página)
+  components/
+    ui/                 # componentes shadcn/ui
+    layout/             # cabeçalho, rodapé e outros blocos do layout
+    providers.tsx       # TanStack Query
+  hooks/                # hooks com queries (ex.: use-api-health.ts)
+  lib/
+    api.ts              # cliente da API, com validação zod
+    navigation.ts       # links da navegação
+    utils.ts            # cn() para juntar classes Tailwind
+```
+
+## Regras
+
+- **Componentes shadcn/ui:** acrescentam-se com `npx shadcn@latest add <componente>`, que os copia para `src/components/ui/`. Podem ser alterados, porque passam a ser código do projeto.
+- **Pedidos à API:** sempre através de `apiFetch` (`src/lib/api.ts`) e de um hook com `useQuery` ou `useMutation`, com um schema zod para a resposta. Os erros chegam como `ApiError`, com o código, a mensagem e o campo em causa (ADR-0005).
+- **Export estático:** não há servidor Node.js em produção. Não se usam Server Actions, Route Handlers, `cookies()` nem rotas dinâmicas sem `generateStaticParams`. Os dados vêm da API, do lado do cliente. Para páginas de detalhe, usa-se um parâmetro no endereço (ex.: `/recursos/detalhe?id=12`).
+- **Tema:** as cores, a tipografia e os raios estão em `src/app/globals.css`. O guia de estilo (US_B003) altera-os só aí.
+- **Acessibilidade:** `lang="pt-PT"`, ligação «Saltar para o conteúdo», `aria-current` na navegação e navegação por teclado (RNF04).
