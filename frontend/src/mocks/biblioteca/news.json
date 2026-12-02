@@ -1,0 +1,23 @@
+[
+  {
+    "id": 3,
+    "title": "Novas atividades para explorar",
+    "body": "Os cartões da biblioteca ajudam-te a descobrir os temas e as próximas atividades.\n\nOs conteúdos apresentados são exemplos para demonstrar a navegação.",
+    "news_date": "2026-12-03",
+    "author": "Equipa do projeto"
+  },
+  {
+    "id": 2,
+    "title": "Uma conversa sobre bem-estar na escola",
+    "body": "A agenda de demonstração inclui uma sessão para conhecer o espaço de conversa sobre bem-estar na escola.\n\nConsulta a agenda para veres a data e os detalhes da atividade.",
+    "news_date": "2026-12-02",
+    "author": "Equipa do projeto"
+  },
+  {
+    "id": 1,
+    "title": "Biblioteca aberta à comunidade",
+    "body": "A biblioteca reúne áreas de saúde, notícias e uma agenda que podes consultar sem criar conta.\n\nEsta notícia faz parte dos conteúdos de demonstração da plataforma.",
+    "news_date": "2026-12-01",
+    "author": "Equipa do projeto"
+  }
+]

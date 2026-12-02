@@ -19,7 +19,7 @@ Cada recurso formativo é acompanhado por um questionário de diagnóstico, resp
 | Camada | Tecnologia |
 |---|---|
 | Frontend | React, com Next.js (export estático), Tailwind CSS e shadcn/ui |
-| Backend | Python com Flask |
+| Backend | Python com Flask e SQLAlchemy |
 | Base de dados | PostgreSQL |
 | Contentores | Docker e Docker Compose (a partir da Sprint B) |
 
@@ -110,6 +110,11 @@ Cada Pull Request para o `main` é verificado automaticamente pelo workflow [`.g
 | Lint de Markdown | A formatação dos ficheiros `.md`, com a configuração em [`.markdownlint-cli2.jsonc`](.markdownlint-cli2.jsonc) |
 | Links internos | Os links entre ficheiros e para secções |
 | Schema PostgreSQL | Que o `database/schema.sql` cria a base de dados sem erros (só corre quando o ficheiro existir) |
+| Dados sintéticos e métricas | Que o gerador de dados sintéticos e o protótipo das métricas correm sobre o schema |
+| Backend (lint e testes) | ruff e pytest da API, contra um PostgreSQL criado a partir do schema |
+| Frontend (lint, tipos e build) | ESLint, TypeScript, Prettier e o build do Next.js |
+
+Os jobs do backend e do frontend só correm num Pull Request quando há alterações nessas pastas (ou no schema e no workflow, no caso do backend). No `main` correm sempre.
 
 Para correr o lint localmente, na raiz do repositório:
 
@@ -117,7 +122,7 @@ Para correr o lint localmente, na raiz do repositório:
 npx markdownlint-cli2@0.24.0
 ```
 
-Os detalhes e as decisões estão em [`sprints/SprintA/A012-CI.md`](sprints/SprintA/A012-CI.md).
+Os comandos do backend e do frontend estão nos READMEs de [`backend/`](backend/README.md) e de [`frontend/`](frontend/README.md). Os detalhes e as decisões estão em [`sprints/SprintA/A012-CI.md`](sprints/SprintA/A012-CI.md) e em [`sprints/SprintB/B022-CI-Testes.md`](sprints/SprintB/B022-CI-Testes.md).
 
 ## Uso de IA generativa
 
@@ -125,5 +130,5 @@ O uso de IA generativa é declarado nesta secção e sujeito à revisão e valid
 
 | Ferramenta | Utilização |
 |---|---|
-| Claude (Anthropic) | Apoio à organização do projeto: descrição das User Stories e configuração do repositório (README, `.gitignore`, template de Pull Request e pipeline de CI). Apoio na revisão do relatório da Sprint A (US_A013) e do cronograma, a partir dos documentos de cada User Story, com revisão de toda a equipa. Configuração inicial do frontend (US_B004): estrutura do projeto Next.js, layout e documentação, com revisão da equipa. |
-| Codex (OpenAI) | Apoio na elaboração do guia de estilo da US_B003, no cálculo dos rácios de contraste, na aplicação das cores ao tema e na verificação do frontend em ecrãs de várias larguras. |
+| Codex (OpenAI) | Apoio na elaboração do guia de estilo (US_B003), no cálculo dos rácios de contraste e na aplicação do tema. Apoio na implementação das páginas públicas da biblioteca (US_B007), nos mocks do contrato da API e na verificação da navegação e da apresentação em desktop e telemóvel. |
+| Claude (Anthropic) | Apoio à organização do projeto: descrição das User Stories e configuração do repositório (README, `.gitignore`, template de Pull Request e pipeline de CI). Apoio na revisão do relatório da Sprint A (US_A013) e do cronograma, a partir dos documentos de cada User Story, com revisão de toda a equipa. Configuração inicial do frontend (US_B004) e do backend (US_B021), modelos ORM (US_B009) e CI do código (US_B022): estrutura dos projetos Next.js e Flask, layout, modelos, testes, pipeline e documentação, com revisão da equipa. |

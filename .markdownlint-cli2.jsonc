@@ -17,5 +17,5 @@
     "MD024": { "siblings_only": true }
   },
   "globs": ["**/*.md"],
-  "ignores": ["**/node_modules/**"]
+  "ignores": ["**/node_modules/**", "**/.venv/**"]
 }

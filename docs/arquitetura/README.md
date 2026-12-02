@@ -33,7 +33,8 @@ Regras:
 | [ADR-0003](ADR-0003-autenticacao-sessao-cookie.md) | Autenticação com sessão em cookie no backend Flask | Aceite | RF05, RNF23, RNF24, RNF25 |
 | [ADR-0004](ADR-0004-armazenamento-ficheiros.md) | Ficheiros multimédia num volume, servidos com verificação de acesso | Aceite | RF12, RF16, RNF22 |
 | [ADR-0005](ADR-0005-spa-react-api-rest.md) | Frontend SPA em React e API REST em Flask, na mesma origem | Aceite | RNF17, RNF18, RNF19 |
-| [ADR-0006](ADR-0006-frontend-nextjs.md) | Frontend em Next.js com export estático | Proposta | RNF01, RNF04, RNF17, RNF18 |
+| [ADR-0006](ADR-0006-frontend-nextjs.md) | Frontend em Next.js com export estático | Aceite | RNF01, RNF04, RNF17, RNF18 |
+| [ADR-0007](ADR-0007-backend-flask-modulos-sqlalchemy.md) | Backend Flask organizado por módulos, com SQLAlchemy ORM | Proposta | RNF06, RNF07, RNF17, RNF19, RNF23, RNF24 |
 
 ## Modelo C4
 
