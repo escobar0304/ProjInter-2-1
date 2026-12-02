@@ -8,8 +8,14 @@ const alertVariants = cva(
     variants: {
       variant: {
         default: "bg-card text-card-foreground",
+        // Pares de cor do guia de estilo (US_B003): texto e superfície de cada estado.
+        info: "border-transparent bg-accent text-accent-foreground *:data-[slot=alert-description]:text-current",
+        success:
+          "border-transparent bg-success-surface text-success *:data-[slot=alert-description]:text-current",
+        warning:
+          "border-transparent bg-warning-surface text-warning *:data-[slot=alert-description]:text-current",
         destructive:
-          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 [&>svg]:text-current",
+          "border-transparent bg-destructive-surface text-destructive *:data-[slot=alert-description]:text-current",
       },
     },
     defaultVariants: {
@@ -37,7 +43,7 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="alert-title"
-      className={cn("col-start-2 line-clamp-1 min-h-4 font-medium tracking-tight", className)}
+      className={cn("col-start-2 min-h-4 font-medium tracking-tight", className)}
       {...props}
     />
   )
