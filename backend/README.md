@@ -52,7 +52,7 @@ app/
   extensions.py      # db, login_manager, csrf
   errors.py          # ApiError e erros em JSON (código, mensagem, campo)
   validation.py      # parse_body(): validação do pedido com pydantic
-  models/            # modelos SQLAlchemy, que mapeiam o schema.sql
+  models/            # modelos SQLAlchemy, que mapeiam o schema.sql (account, content, training, library)
   security/          # palavras-passe, tokens e cookie CSRF
   health/            # GET /api/v1/health
   auth/              # registo, consentimento e sessão (João Crasto)
