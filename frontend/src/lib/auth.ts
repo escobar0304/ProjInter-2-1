@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { apiFetch } from "@/lib/api"
+import { ApiError, apiFetch } from "@/lib/api"
 import * as mockAuth from "@/mocks/auth"
 
 /**
@@ -199,4 +199,92 @@ export function toRegisterRequest(values: RegisterFormValues): RegisterRequest {
 export async function registerUser(body: RegisterRequest): Promise<RegisterResponse> {
   if (USE_AUTH_MOCK) return registerResponseSchema.parse(await mockAuth.register(body))
   return apiFetch("/auth/register", registerResponseSchema, { method: "POST", body })
+}
+
+// ---------------------------------------------------------------------------
+// Sessão (UC07 e UC09). A sessão é um cookie HttpOnly gerido pelo Flask (ADR-0003):
+// o frontend nunca lê o cookie, só pergunta à API quem é o User da sessão.
+// ---------------------------------------------------------------------------
+
+export const ROLES = ["registered_user", "manager", "administrator"] as const
+
+/** User da sessão, devolvido pelo login e por GET /api/v1/auth/me. */
+export const sessionUserSchema = z.object({
+  id: z.number().int().positive(),
+  name: z.string(),
+  email: z.email(),
+  role: z.enum(ROLES),
+  preferred_language: z.enum(["pt", "en"]),
+})
+
+export type SessionUser = z.infer<typeof sessionUserSchema>
+
+export const sessionResponseSchema = z.object({ user: sessionUserSchema })
+
+export const loginFormSchema = z.object({
+  email: z.string().trim().min(1, "Escreve o teu email.").pipe(z.email(emailMessage)),
+  password: z.string().min(1, "Escreve a tua palavra-passe."),
+})
+
+export type LoginFormValues = z.input<typeof loginFormSchema>
+export type LoginRequest = z.output<typeof loginFormSchema>
+
+/**
+ * Códigos de erro do login (US_B011). As credenciais erradas têm sempre a mesma
+ * resposta, para não revelar se o email existe. O motivo de uma conta não ativa
+ * só é dado quando a palavra-passe está certa.
+ */
+export const LOGIN_ERROR_CODES = {
+  invalidCredentials: "invalid_credentials",
+  emailNotVerified: "email_not_verified",
+  consentPending: "consent_pending",
+  accountSuspended: "account_suspended",
+  accountDeactivated: "account_deactivated",
+  tooManyAttempts: "too_many_attempts",
+} as const
+
+/** POST /api/v1/auth/login: cria a sessão e devolve o User. */
+export async function login(body: LoginRequest): Promise<SessionUser> {
+  const data = USE_AUTH_MOCK
+    ? sessionResponseSchema.parse(await mockAuth.login(body))
+    : await apiFetch("/auth/login", sessionResponseSchema, { method: "POST", body })
+  return data.user
+}
+
+/** POST /api/v1/auth/logout: termina a sessão (o Flask apaga o cookie). */
+export async function logout(): Promise<void> {
+  if (USE_AUTH_MOCK) return mockAuth.logout()
+  await apiFetch("/auth/logout", z.null(), { method: "POST" })
+}
+
+/** GET /api/v1/auth/me: User da sessão, ou null se não houver sessão (401). */
+export async function getSession(): Promise<SessionUser | null> {
+  try {
+    const data = USE_AUTH_MOCK
+      ? sessionResponseSchema.parse(await mockAuth.me())
+      : await apiFetch("/auth/me", sessionResponseSchema)
+    return data.user
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null
+    throw error
+  }
+}
+
+/** Iniciais para o avatar do cabeçalho (ex.: «Beatriz Lopes» → «BL»). */
+export function initials(name: string): string {
+  const parts = name.trim().split(/\s+/)
+  const first = parts[0]?.[0] ?? ""
+  const last = parts.length > 1 ? parts[parts.length - 1][0] : ""
+  return (first + last).toUpperCase()
+}
+
+/**
+ * Endereço para onde voltar depois do login. Só aceita caminhos internos,
+ * para o parâmetro não servir para redirecionar para outro site.
+ */
+export function safeNextPath(value: string | null): string | null {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
+    return null
+  }
+  return value
 }
