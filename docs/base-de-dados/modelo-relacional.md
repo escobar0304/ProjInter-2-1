@@ -1,16 +1,16 @@
-# Modelo relacional de dados (v1.1)
+# Modelo relacional de dados (v1.2)
 
 | | |
 |---|---|
-| User Story | US_A003 ([issue #3](https://github.com/escobar0304/ProjInter-2-1/issues/3)) |
-| Versão | 1.1 (Sprint A), a partir da v1.0 fornecida |
+| User Stories | US_A003 ([issue #3](https://github.com/escobar0304/ProjInter-2-1/issues/3)) e US_B009 ([issue #48](https://github.com/escobar0304/ProjInter-2-1/issues/48)) |
+| Versão | 1.2 (Sprint B), a partir da v1.1 (Sprint A) e da v1.0 fornecida |
 | Estado | Em revisão pela equipa |
 | Fonte editável | [`modelo-relacional.drawio`](modelo-relacional.drawio) (páginas «Conta e acesso», «Formação e questionários» e «Biblioteca virtual») |
 | Script SQL | [`database/schema.sql`](../../database/schema.sql) (PostgreSQL 16 ou superior) |
 
 ## 1. Âmbito
 
-Este documento acompanha o modelo relacional v1.1 da Plataforma de Literacia em Saúde para Jovens. Reformula o modelo v1.0 fornecido (especificação, §C.2) para suportar os requisitos do [levantamento de requisitos](../requisitos/furps.md) (US_A001) e os [use cases](../uml/casos-de-uso.md) (US_A002).
+Este documento acompanha o modelo relacional v1.2 da Plataforma de Literacia em Saúde para Jovens. Reformula o modelo v1.0 fornecido (especificação, §C.2) para suportar os requisitos do [levantamento de requisitos](../requisitos/furps.md) (US_A001) e os [use cases](../uml/casos-de-uso.md) (US_A002).
 
 ### Convenções
 
@@ -26,24 +26,24 @@ As ligações para `languages` e `content_statuses` não estão desenhadas, para
 
 ### Conta e acesso
 
-![Modelo relacional v1.1: conta e acesso](modelo-relacional-conta.svg)
+![Modelo relacional v1.2: conta e acesso](modelo-relacional-conta.svg)
 
 ### Formação e questionários
 
-![Modelo relacional v1.1: formação e questionários](modelo-relacional-formacao.svg)
+![Modelo relacional v1.2: formação e questionários](modelo-relacional-formacao.svg)
 
 ### Biblioteca virtual
 
-![Modelo relacional v1.1: biblioteca virtual](modelo-relacional-biblioteca.svg)
+![Modelo relacional v1.2: biblioteca virtual](modelo-relacional-biblioteca.svg)
 
 ## 3. Tabelas
 
-São 40 tabelas: 24 com os dados do domínio, 6 de referência e 10 de traduções.
+São 42 tabelas: 26 com os dados do domínio, 6 de referência e 10 de traduções.
 
 | Área | Tabelas | Termos do glossário |
 |---|---|---|
 | Referência | `languages`, `genders`, `school_years`, `account_statuses`, `content_statuses`, `resource_types` | Language, School Year, Account Status, Content Status, Resource Type |
-| Conta e acesso | `users`, `roles`, `permissions`, `role_permissions`, `user_tokens`, `parental_consents` | User, Role, Permission, Email Verification, Parental Consent |
+| Conta e acesso | `users`, `roles`, `permissions`, `role_permissions`, `user_tokens`, `parental_consents`, `legal_documents`, `audit_events` | User, Role, Permission, Email Verification, Parental Consent, Legal Document, Audit Event |
 | Formação | `health_areas`, `training_resources`, `levels`, `support_materials`, `enrollments`, `level_progress` | Health Area, Training Resource, Level, Support Material, Enrollment |
 | Questionários | `questionnaires`, `questions`, `answer_options`, `attempts`, `attempt_answers` | Questionnaire, Question, Answer Option, Attempt, Answer |
 | Gamificação | `badges`, `certificates` | Badge, Certificate |
@@ -87,6 +87,19 @@ O detalhe de cada coluna (tipo, obrigatoriedade, domínio e exemplo) está no [d
 | — | `enrollments.content_accessed_at` | Nova. Num recurso sem Levels, regista quando o User viu o conteúdo, que é condição para responder ao Final (RF20). Nos recursos com Levels, essa informação vem de `level_progress`. |
 | — | `attempts.training_resource_id` | Nova. Permite as chaves estrangeiras compostas que garantem que o Questionnaire de uma Attempt é do mesmo recurso da Enrollment. |
 
+### Alterações da v1.2 (US_B009)
+
+As alterações vêm dos requisitos de segurança da análise de privacidade (US_A015) e das lacunas encontradas pelo protótipo das métricas (US_A016). Não mudam as tabelas existentes; acrescentam colunas e duas tabelas.
+
+| v1.1 | v1.2 | Motivo |
+|---|---|---|
+| — | `legal_documents` | Nova. Versões da política de privacidade e do texto do pedido de consentimento. Prova o que cada pessoa leu e aceitou (RNF35). |
+| `users.privacy_accepted_at` | e `users.privacy_policy_id` | Guarda a versão da política de privacidade aceite, além da data (RNF35). |
+| `parental_consents` | e `parental_consents.consent_document_id` | Guarda a versão do texto informativo apresentado ao Guardian (RNF35, T15). |
+| — | `users.session_version` | Termina as outras sessões de um User quando a palavra-passe é alterada ou recuperada (RNF33). |
+| — | `audit_events` | Nova. Registo de auditoria das ações sensíveis (RNF34, T15, T28). |
+| `users.school_year_id` | e `attempts.school_year_id` | Guarda o ano de escolaridade do User no momento da submissão, para as métricas por ano não mudarem quando o User muda de ano (lacuna da US_A016). |
+
 ## 5. Decisões de modelação
 
 - **Traduções numa tabela por entidade.** Cada tabela de traduções tem chaves estrangeiras reais para a entidade e para o idioma, o que não acontece com uma tabela genérica de traduções. Acrescentar um idioma é só uma linha em `languages` (RNF13).
@@ -96,6 +109,10 @@ O detalhe de cada coluna (tipo, obrigatoriedade, domínio e exemplo) está no [d
 - **Badge e Certificate ligados à Enrollment e à Attempt.** A chave da Enrollment impede dois badges para o mesmo recurso; a Attempt guarda o Score que deu origem à atribuição.
 - **Weekly Highlight aponta para um só conteúdo**, através de colunas opcionais e de um `CHECK` com `num_nonnulls(...) = 1`. Mantém as chaves estrangeiras, ao contrário de um par genérico tipo/id.
 - **Tokens guardados como hash.** Uma fuga da base de dados não permite usar os links enviados por email.
+- **Versões dos textos legais imutáveis.** Uma versão publicada de `legal_documents` nunca é alterada: um texto novo é uma versão nova. Assim, a versão guardada com cada aceitação continua a provar o que foi lido (RNF35).
+- **Terminar as outras sessões com um contador.** A sessão em cookie (ADR-0003) guarda o `session_version` do User. Ao alterar ou recuperar a palavra-passe, o backend incrementa o valor e as sessões antigas deixam de ser aceites. Evita guardar as sessões na base de dados.
+- **Registo de auditoria genérico.** `audit_events` guarda o tipo e o identificador do alvo (`target_type`, `target_id`), em vez de uma chave estrangeira por tipo de alvo, porque o registo abrange contas, consentimentos, conteúdos e exportações e tem de sobreviver à eliminação do alvo. O autor é um User, o Guardian (que não tem conta) ou o sistema; se o User for eliminado, o registo fica sem autor (`ON DELETE SET NULL`). Os pormenores ficam em `details` (JSON), sem palavras-passe, tokens nem respostas.
+- **Ano de escolaridade na tentativa.** `attempts.school_year_id` não repete `users.school_year_id`: guarda o valor no momento da submissão, que é o que as métricas por ano precisam.
 - **Dados de referência no `schema.sql`.** Os idiomas, os estados, os Roles e as permissões iniciais são necessários para a aplicação arrancar. Os dados de teste ficam para a US_A016.
 
 ## 6. Regras de negócio
@@ -118,6 +135,10 @@ O detalhe de cada coluna (tipo, obrigatoriedade, domínio e exemplo) está no [d
 | Um consentimento decidido tem data de decisão; um revogado tem data de revogação; um aceite tem token de revogação | `CHECK` em `parental_consents` |
 | Uma inscrição concluída tem data de conclusão | `CHECK` em `enrollments` |
 | Um destaque aponta para exatamente um conteúdo e o período é válido | `CHECK` em `weekly_highlights` |
+| Uma versão de cada texto legal por idioma | `UNIQUE (legal_documents.kind, version, language_code)` |
+| Cada pedido de consentimento indica o texto apresentado | `parental_consents.consent_document_id` obrigatória |
+| A versão da política de privacidade só existe com a data de aceitação | `CHECK` em `users` |
+| Só um User pode ser autor identificado de um registo de auditoria | `CHECK` em `audit_events` |
 
 ### Garantidas pelo backend
 
@@ -137,6 +158,12 @@ O detalhe de cada coluna (tipo, obrigatoriedade, domínio e exemplo) está no [d
 | O texto em português existe sempre; o inglês é opcional | RF31, D08 |
 | Só os conteúdos `published` aparecem no frontoffice | RF30 |
 | As permissões são verificadas em todos os pedidos | RNF24 |
+| `parental_consents.consent_document_id` aponta para um texto do tipo `parental_consent` e `users.privacy_policy_id` para um do tipo `privacy_policy`, na versão em vigor | RNF35 |
+| Uma versão publicada de `legal_documents` não se altera | RNF35 |
+| Ao submeter uma Attempt, `attempts.school_year_id` recebe o ano de escolaridade atual do User | RF39 |
+| Alterar ou recuperar a palavra-passe incrementa `users.session_version`, e uma sessão com uma versão diferente é recusada | RNF33 |
+| As ações sensíveis ficam em `audit_events`, sem palavras-passe, tokens nem respostas, e só o Administrator as lê | RNF34 |
+| Os registos de auditoria com mais de 1 ano são eliminados por uma tarefa agendada | RNF34, RNF43 |
 
 ## 7. Pressupostos
 
