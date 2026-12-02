@@ -1,0 +1,23 @@
+# Serviço simulado de registo e sessão
+
+Usado pelas páginas `/registo` (US_B005) e `/entrar` (US_B006) enquanto os endpoints da API não existem (US_B010 e US_B011). As funções em `index.ts` respondem com os formatos e os códigos de erro previstos para a API, e `src/lib/auth.ts` valida as respostas com os mesmos schemas zod.
+
+Para usar a API Flask em vez do serviço simulado:
+
+```bash
+NEXT_PUBLIC_AUTH_MOCK=false npm run dev
+```
+
+## Contas de demonstração
+
+As contas estão em [`users.json`](users.json). Os dados são fictícios.
+
+| Email                       | Estado da conta        | Para testar                     |
+| --------------------------- | ---------------------- | ------------------------------- |
+| `ana.silva@exemplo.pt`      | `active`               | Registo com email já registado  |
+| `beatriz.lopes@exemplo.pt`  | `pending_consent`      | Minor à espera do consentimento |
+| `tiago.martins@exemplo.pt`  | `pending_verification` | Email por verificar             |
+| `marta.ferreira@exemplo.pt` | `active` (Manager)     | Conta de gestão de conteúdos    |
+| `rui.costa@exemplo.pt`      | `suspended`            | Conta suspensa                  |
+
+As contas criadas no registo ficam no `sessionStorage` do browser, no estado `pending_verification`, e desaparecem ao fechar o separador.
