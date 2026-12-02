@@ -22,7 +22,7 @@
 | US_B004 | Ambiente React e estrutura base do frontend | P1 | [#43](https://github.com/escobar0304/ProjInter-2-1/issues/43) | Diogo Escobar | [B004-Estrutura-Frontend](B004-Estrutura-Frontend.md) |
 | US_B005 | Página de registo com consentimento parental | P1 | [#44](https://github.com/escobar0304/ProjInter-2-1/issues/44) | João Crasto | — |
 | US_B006 | Página de login | P1 | [#45](https://github.com/escobar0304/ProjInter-2-1/issues/45) | João Crasto | — |
-| US_B007 | Páginas públicas: áreas de saúde, notícias e agenda | P2 | [#46](https://github.com/escobar0304/ProjInter-2-1/issues/46) | Pedro Vale | — |
+| US_B007 | Páginas públicas: áreas de saúde, notícias e agenda | P2 | [#46](https://github.com/escobar0304/ProjInter-2-1/issues/46) | Pedro Vale | [B007-Paginas-Publicas](B007-Paginas-Publicas.md) |
 | US_B008 | Página de perfil do utilizador | P4 | [#47](https://github.com/escobar0304/ProjInter-2-1/issues/47) | Pedro Vale | — |
 | US_B009 | Esquema da base de dados (PostgreSQL) | P1 | [#48](https://github.com/escobar0304/ProjInter-2-1/issues/48) | Diogo Escobar | — |
 | US_B010 | API: registo de utilizadores | P2 | [#49](https://github.com/escobar0304/ProjInter-2-1/issues/49) | João Crasto | — |

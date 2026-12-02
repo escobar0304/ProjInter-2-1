@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "title": "Alimentação",
+    "subtitle": "Explora a alimentação no dia a dia",
+    "description": "Um espaço para conhecer os temas de alimentação abordados nas atividades da plataforma."
+  },
+  {
+    "id": 3,
+    "title": "Atividade física",
+    "subtitle": "Movimento dentro e fora da escola",
+    "description": "Conhece as atividades dedicadas ao movimento e à participação dos jovens."
+  },
+  {
+    "id": 2,
+    "title": "Saúde mental",
+    "subtitle": "Conversar, compreender e pedir apoio",
+    "description": "Descobre os temas das sessões sobre bem-estar, relações e apoio na escola."
+  }
+]
