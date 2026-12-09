@@ -16,7 +16,7 @@ import argparse
 import hashlib
 import os
 from collections import Counter
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 
 import psycopg
 from argon2 import PasswordHasher
@@ -147,7 +147,7 @@ NEWS = (
 ACTIVITIES = (
     {
         # Já passou: não aparece na agenda.
-        "starts_at": datetime(2026, 11, 20, 17, tzinfo=UTC),
+        "days_from_today": -14,
         "area": "atividade-fisica",
         "url": None,
         "pt": (
@@ -160,7 +160,7 @@ ACTIVITIES = (
         ),
     },
     {
-        "starts_at": datetime(2027, 1, 12, 17, tzinfo=UTC),
+        "days_from_today": 14,
         "area": "alimentacao",
         "url": None,
         "pt": (
@@ -179,7 +179,7 @@ ACTIVITIES = (
         ),
     },
     {
-        "starts_at": datetime(2027, 1, 16, 17, tzinfo=UTC),
+        "days_from_today": 21,
         "area": "saude-mental",
         "url": "https://example.org/atividade-demonstracao",
         "pt": (
@@ -234,8 +234,6 @@ PUBLICATIONS = (
     },
 )
 
-# Semana da demonstração da Sprint B (19/12/2026).
-HIGHLIGHT_WEEK = (date(2026, 12, 14), date(2026, 12, 20))
 
 # Contas de cada perfil e estado, com os mesmos nomes dos mocks de autenticação.
 ACCOUNTS = (
@@ -304,8 +302,10 @@ ACCOUNTS = (
     },
 )
 
-REGISTERED_AT = datetime(2026, 11, 2, 10, tzinfo=UTC)
-LAST_LOGIN_AT = datetime(2026, 12, 7, 18, tzinfo=UTC)
+# As datas das contas, da agenda e dos destaques são relativas ao dia da carga, para a
+# demonstração funcionar em qualquer dia: há sempre atividades futuras, um destaque na
+# semana atual, Users ativos nos últimos 30 dias e um pedido de consentimento por expirar.
+ACTIVITY_HOUR = time(17)
 
 
 def token_hash(value: str) -> str:
@@ -370,11 +370,12 @@ def clear_previous_demo(cursor) -> None:
     )
 
 
-def create_accounts(cursor, legal_documents: dict[str, int]) -> int:
+def create_accounts(cursor, legal_documents: dict[str, int], now: datetime) -> int:
     roles = lookup(cursor, "SELECT code, id FROM roles")
     statuses = lookup(cursor, "SELECT code, id FROM account_statuses")
     school_years = lookup(cursor, "SELECT year, id FROM school_years")
     hasher = PasswordHasher()
+    registered_at = now - timedelta(days=30)
     admin_id = None
 
     for account in ACCOUNTS:
@@ -397,13 +398,13 @@ def create_accounts(cursor, legal_documents: dict[str, int]) -> int:
                 school_years.get(account["year"]),
                 roles[account["role"]],
                 statuses[account["status"]],
-                REGISTERED_AT + timedelta(days=1),
-                REGISTERED_AT,
+                registered_at + timedelta(days=1),
+                registered_at,
                 legal_documents["privacy_policy"],
-                REGISTERED_AT + timedelta(hours=1) if verified else None,
-                LAST_LOGIN_AT if active else None,
-                REGISTERED_AT,
-                REGISTERED_AT,
+                registered_at + timedelta(hours=1) if verified else None,
+                now - timedelta(days=2) if active else None,
+                registered_at,
+                registered_at,
             ),
         )
         user_id = cursor.fetchone()[0]
@@ -412,7 +413,12 @@ def create_accounts(cursor, legal_documents: dict[str, int]) -> int:
 
         if account["consent"]:
             accepted = account["consent"] == "accepted"
-            requested_at = REGISTERED_AT + timedelta(hours=1)
+            # Um pedido pendente foi feito ontem e ainda está dentro do prazo de 7 dias.
+            requested_at = (
+                registered_at + timedelta(hours=1)
+                if accepted
+                else now - timedelta(days=1)
+            )
             cursor.execute(
                 """
                 INSERT INTO parental_consents (
@@ -430,15 +436,14 @@ def create_accounts(cursor, legal_documents: dict[str, int]) -> int:
                     else None,
                     account["consent"],
                     requested_at,
-                    # Um pedido pendente ainda está dentro do prazo na demonstração.
-                    requested_at + timedelta(days=60 if not accepted else 7),
+                    requested_at + timedelta(days=7),
                     requested_at + timedelta(days=1) if accepted else None,
                 ),
             )
     return admin_id
 
 
-def create_library(cursor, admin_id: int, counts: Counter) -> None:
+def create_library(cursor, admin_id: int, today: date, counts: Counter) -> None:
     content_statuses = lookup(cursor, "SELECT code, id FROM content_statuses")
     published = content_statuses["published"]
 
@@ -494,7 +499,14 @@ def create_library(cursor, admin_id: int, counts: Counter) -> None:
             INSERT INTO activities (health_area_id, starts_at, url, content_status_id)
             VALUES (%s, %s, %s, %s) RETURNING id
             """,
-            (area_ids[item["area"]], item["starts_at"], item["url"], published),
+            (
+                area_ids[item["area"]],
+                datetime.combine(
+                    today + timedelta(days=item["days_from_today"]), ACTIVITY_HOUR, UTC
+                ),
+                item["url"],
+                published,
+            ),
         )
         activity_id = cursor.fetchone()[0]
         activity_ids.append(activity_id)
@@ -557,7 +569,9 @@ def create_library(cursor, admin_id: int, counts: Counter) -> None:
             )
         counts["publicações"] += 1
 
-    start, end = HIGHLIGHT_WEEK
+    # Semana atual, de segunda a domingo.
+    start = today - timedelta(days=today.weekday())
+    end = start + timedelta(days=6)
     highlights = (
         ("news_item_id", news_ids[2]),
         ("activity_id", activity_ids[1]),
@@ -577,6 +591,7 @@ def create_library(cursor, admin_id: int, counts: Counter) -> None:
 
 def load_demo(dsn: str) -> Counter:
     counts = Counter()
+    now = datetime.now(UTC)
     with (
         psycopg.connect(dsn) as connection,
         connection.transaction(),
@@ -584,9 +599,9 @@ def load_demo(dsn: str) -> Counter:
     ):
         clear_previous_demo(cursor)
         legal_documents = create_legal_documents(cursor)
-        admin_id = create_accounts(cursor, legal_documents)
+        admin_id = create_accounts(cursor, legal_documents, now)
         counts["contas de demonstração"] = len(ACCOUNTS)
-        create_library(cursor, admin_id, counts)
+        create_library(cursor, admin_id, now.date(), counts)
     return counts
 
 
@@ -607,6 +622,9 @@ def main() -> None:
     arguments = parser.parse_args()
     if not arguments.dsn:
         parser.error("indica --dsn ou define DATABASE_URL")
+    # As contas têm palavras-passe conhecidas: nunca podem chegar a um servidor real.
+    if os.environ.get("FLASK_ENV") == "production":
+        parser.error("os dados de exemplo não podem ser carregados em produção")
 
     counts = Counter()
     if not arguments.sem_sinteticos:
