@@ -1,0 +1,62 @@
+# Ambiente de execução (US_B020, ADR-0002): docker compose up
+# A aplicação fica em http://localhost:8080 (WEB_PORT). Configuração em .env (ver .env.example).
+name: literacia-saude
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-plataforma}
+      POSTGRES_USER: ${POSTGRES_USER:-plataforma}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-plataforma-dev}
+    volumes:
+      - db-data:/var/lib/postgresql
+      # Só corre na primeira vez, com o volume vazio (US_B009).
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  seed:
+    build: ./database/seed
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-plataforma}:${POSTGRES_PASSWORD:-plataforma-dev}@db:5432/${POSTGRES_DB:-plataforma}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: ./backend
+    environment:
+      FLASK_ENV: ${FLASK_ENV:-development}
+      SECRET_KEY: ${SECRET_KEY:-}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-plataforma}:${POSTGRES_PASSWORD:-plataforma-dev}@db:5432/${POSTGRES_DB:-plataforma}
+    volumes:
+      - uploads:/srv/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    volumes:
+      - uploads:/srv/uploads:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  uploads:
