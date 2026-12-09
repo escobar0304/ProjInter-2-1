@@ -52,6 +52,11 @@ services:
       - "127.0.0.1:${WEB_PORT:-8080}:80"
     volumes:
       - uploads:/srv/uploads:ro
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     depends_on:
       api:
         condition: service_healthy
