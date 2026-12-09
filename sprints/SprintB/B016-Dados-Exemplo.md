@@ -28,7 +28,7 @@ Com o ambiente da US_A016 (`database/seed/requirements.txt`) e uma base de dados
 python database/seed/dados_exemplo.py --dsn "postgresql://utilizador:palavra-passe@localhost:5432/plataforma"
 ```
 
-Também lê a variável `DATABASE_URL`. Com `--sem-sinteticos`, carrega só as contas e a biblioteca, sem os dados da US_A016 (cujas áreas de saúde têm o prefixo «Dados fictícios A016» e aparecem também nas páginas públicas).
+Também lê a variável `DATABASE_URL`. No Docker ([B020-Docker-Compose](B020-Docker-Compose.md)), o serviço `seed` corre o script com `--se-vazia`, que só carrega os dados se ainda não houver contas de demonstração. Com `--sem-sinteticos`, carrega só as contas e a biblioteca, sem os dados da US_A016 (cujas áreas de saúde têm o prefixo «Dados fictícios A016» e aparecem também nas páginas públicas).
 
 ## Contas de demonstração
 
@@ -60,5 +60,4 @@ As palavras-passe são guardadas com Argon2id, com os mesmos parâmetros do back
 
 ## Pendente
 
-- Carregar os dados automaticamente no arranque do Docker em desenvolvimento (US_B020).
 - Alinhar os emails dos mocks de autenticação com estas contas, quando o frontend passar a usar a API (US_B010 e US_B011).

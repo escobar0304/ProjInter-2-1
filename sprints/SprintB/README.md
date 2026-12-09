@@ -42,7 +42,7 @@ O plano está no [quadro do GitHub Projects](https://github.com/users/escobar030
 | US_B017 | Plano de trabalho no GitHub Projects | P2 | [#56](https://github.com/escobar0304/ProjInter-2-1/issues/56) | Diogo Escobar | [B017-Plano-Sprint-B](B017-Plano-Sprint-B.md) |
 | US_B018 | Apresentação da Sprint Review B | P2 | [#57](https://github.com/escobar0304/ProjInter-2-1/issues/57) | Pedro Vale | — |
 | US_B019 | Relatório técnico da Sprint B | P3 | [#58](https://github.com/escobar0304/ProjInter-2-1/issues/58) | João Crasto | — |
-| US_B020 (extra) | Ambiente de execução com Docker Compose | P2 | [#59](https://github.com/escobar0304/ProjInter-2-1/issues/59) | Diogo Escobar | — |
+| US_B020 (extra) | Ambiente de execução com Docker Compose | P2 | [#59](https://github.com/escobar0304/ProjInter-2-1/issues/59) | Diogo Escobar | [B020-Docker-Compose](B020-Docker-Compose.md) |
 | US_B021 (extra) | Estrutura do backend Flask e ADR da organização interna | P1 | [#60](https://github.com/escobar0304/ProjInter-2-1/issues/60) | Diogo Escobar | [B021-Estrutura-Backend](B021-Estrutura-Backend.md) |
 | US_B022 (extra) | CI do backend e do frontend | P3 | [#61](https://github.com/escobar0304/ProjInter-2-1/issues/61) | Diogo Escobar | [B022-CI-Testes](B022-CI-Testes.md) |
 
