@@ -154,6 +154,35 @@ jobs:
           assert counts == (67, 67, 67, 0), counts
           print("67 badges e 67 certificados válidos após duas cargas.")
           PY
+      - name: Verificar os dados de exemplo
+        run: |
+          "$RUNNER_TEMP/a016-venv/bin/python" database/seed/dados_exemplo.py
+          "$RUNNER_TEMP/a016-venv/bin/python" database/seed/dados_exemplo.py --sem-sinteticos
+          "$RUNNER_TEMP/a016-venv/bin/python" - <<'PY'
+          import os
+          import psycopg
+
+          with psycopg.connect(os.environ["DATABASE_URL"]) as connection:
+              with connection.cursor() as cursor:
+                  cursor.execute("""
+                      SELECT
+                          (SELECT count(*) FROM users
+                           WHERE email LIKE '%@exemplo.invalid'),
+                          (SELECT count(*) FROM users AS u
+                           JOIN roles AS r ON r.id = u.role_id
+                           WHERE u.email LIKE '%@exemplo.invalid'
+                             AND r.code IN ('administrator', 'manager')),
+                          (SELECT count(*) FROM users
+                           WHERE email LIKE 'seed-a016-%'),
+                          (SELECT count(*) FROM news_items AS n
+                           JOIN content_statuses AS s ON s.id = n.content_status_id
+                           WHERE s.code = 'published' AND n.author = 'Equipa do projeto'),
+                          (SELECT count(*) FROM weekly_highlights)
+                  """)
+                  counts = cursor.fetchone()
+          assert counts == (7, 2, 144, 3, 3), counts
+          print("Contas, biblioteca e dados sintéticos sem duplicados após duas cargas.")
+          PY
       - name: Executar o protótipo das métricas
         run: >-
           "$RUNNER_TEMP/a016-venv/bin/jupyter" nbconvert --to notebook
