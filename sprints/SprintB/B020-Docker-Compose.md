@@ -16,7 +16,7 @@ Arrancar a base de dados, a API e o frontend com um só comando, com as mesmas v
   - `db`: PostgreSQL 18, com os dados no volume `db-data`; na primeira vez cria a base de dados a partir do `database/schema.sql` (US_B009);
   - `seed`: carrega os dados de exemplo (US_B016) e termina; só carrega se ainda não houver contas de demonstração, para não apagar o que se fez entretanto;
   - `api`: Flask com o gunicorn (`backend/Dockerfile`), utilizador sem privilégios e verificação de saúde em `/api/v1/health`;
-  - `web`: Nginx com o export estático do Next.js (`frontend/Dockerfile`, em duas fases), que encaminha `/api` para a API na mesma origem (ADR-0003, ADR-0005).
+  - `web`: Nginx com o export estático do Next.js (`frontend/Dockerfile`, em duas fases), que encaminha `/api` para a API na mesma origem (ADR-0003, ADR-0005), com compressão gzip e verificação de saúde.
 - Volume `uploads` para os ficheiros multimédia, partilhado entre a API e o Nginx, com a localização interna `/protected-uploads/` para o envio por `X-Accel-Redirect` ([ADR-0004](../../docs/arquitetura/ADR-0004-armazenamento-ficheiros.md)).
 - `.env.example` na raiz, sem segredos reais. Todas as variáveis têm valores por omissão de desenvolvimento, por isso o `.env` é opcional.
 - Opção `--se-vazia` no `database/seed/dados_exemplo.py`, usada pelo serviço `seed`.
@@ -39,6 +39,7 @@ A aplicação fica em <http://localhost:8080> e a API em <http://localhost:8080/
 | `docker compose logs -f api` | Ver os registos da API |
 | `docker compose down` | Parar (os dados ficam no volume) |
 | `docker compose down -v` | Parar e apagar a base de dados e os ficheiros: o próximo `up` cria tudo de novo a partir do schema |
+| `docker compose run --rm seed python dados_exemplo.py` | Carregar de novo os dados de exemplo (por exemplo, antes de uma demonstração, para as datas da agenda ficarem atuais) |
 
 A base de dados fica acessível no computador em `localhost:5433` (variável `DB_PORT`), para usar o pgAdmin ou o `psql`. As portas só abrem em `127.0.0.1`.
 
