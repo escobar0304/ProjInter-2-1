@@ -17,6 +17,8 @@ Ter uma base de dados com dados fictícios para desenvolver e testar o frontend 
   - contas de demonstração de cada perfil e conteúdos da biblioteca: 3 áreas de saúde, 4 notícias (uma em rascunho), 3 atividades (uma já passada), 2 categorias, 3 publicações e 3 destaques da semana, em português e em inglês.
 - As áreas de saúde, as notícias e as atividades têm os mesmos textos dos mocks do frontend (`frontend/src/mocks/biblioteca/`), para as páginas ficarem iguais quando passarem a usar a API.
 - O rascunho e a atividade passada servem para confirmar que a API só devolve conteúdo publicado e atividades futuras.
+- As datas das contas, da agenda e dos destaques são relativas ao dia da carga: há sempre duas atividades nas próximas semanas, destaques na semana atual, contas ativas nos últimos 30 dias e um pedido de consentimento ainda por expirar.
+- Recusa correr com `FLASK_ENV=production`, porque as contas têm palavras-passe conhecidas.
 - Pode ser repetido: cada carga apaga primeiro o que criou antes (os emails `@exemplo.invalid` e os conteúdos com os mesmos títulos) e corre numa transação.
 - Novo passo no CI (job «Dados sintéticos e métricas»): carrega os dados de exemplo duas vezes e confirma que não há duplicados.
 
@@ -50,7 +52,8 @@ As palavras-passe são guardadas com Argon2id, com os mesmos parâmetros do back
 
 - **Reutilizar a US_A016** em vez de criar outro gerador: as estatísticas precisam do volume e da distribuição desses dados, e o CI já os valida.
 - **Emails `@exemplo.invalid`** em vez dos `@exemplo.pt` dos mocks: o domínio `.invalid` é reservado (RFC 2606), por isso nenhum email de teste sai para um endereço real.
-- **Textos iguais aos mocks**, para a passagem dos mocks para a API não mudar o que as páginas mostram.
+- **Textos iguais aos mocks**, para a passagem dos mocks para a API não mudar o que as páginas mostram. As datas não são iguais: as dos mocks são fixas e deixariam a agenda vazia depois de janeiro de 2027.
+- **Datas relativas só nos dados de exemplo.** Os dados da US_A016 mantêm as datas fixas, porque o notebook das métricas tem de dar sempre os mesmos resultados.
 
 ## Como verificar
 
