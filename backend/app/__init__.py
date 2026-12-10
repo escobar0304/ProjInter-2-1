@@ -3,6 +3,7 @@
 import os
 
 from flask import Flask
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.config import CONFIGS
 from app.errors import error_response, register_error_handlers
@@ -19,6 +20,11 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     app.config.update(overrides or {})
     if not app.config.get("SECRET_KEY"):
         raise RuntimeError("Defina a variável de ambiente SECRET_KEY.")
+
+    if app.config["TRUSTED_PROXIES"]:
+        # Atrás do Nginx: o IP do cliente vem no X-Forwarded-For (limite de tentativas, RNF29).
+        proxies = app.config["TRUSTED_PROXIES"]
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=proxies, x_proto=proxies)
 
     db.init_app(app)
     csrf.init_app(app)
@@ -42,8 +48,9 @@ def _register_blueprints(app: Flask) -> None:
 def _register_login_manager() -> None:
     @login_manager.user_loader
     def load_user(user_id: str):
-        # Implementado na US_B011: carregar o User e confirmar que a conta está ativa (ADR-0003).
-        return None
+        from app.auth.services import load_session_user
+
+        return load_session_user(user_id)
 
     @login_manager.unauthorized_handler
     def unauthorized():

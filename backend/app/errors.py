@@ -15,12 +15,20 @@ class ApiError(Exception):
     Exemplo: raise ApiError(409, "email_in_use", "Este email já está registado.", field="email")
     """
 
-    def __init__(self, status: int, code: str, message: str, field: str | None = None):
+    def __init__(
+        self,
+        status: int,
+        code: str,
+        message: str,
+        field: str | None = None,
+        headers: dict[str, str] | None = None,
+    ):
         super().__init__(message)
         self.status = status
         self.code = code
         self.message = message
         self.field = field
+        self.headers = headers or {}
 
 
 def error_response(status: int, code: str, message: str, field: str | None = None):
@@ -42,7 +50,8 @@ HTTP_MESSAGES = {
 def register_error_handlers(app: Flask) -> None:
     @app.errorhandler(ApiError)
     def handle_api_error(error: ApiError):
-        return error_response(error.status, error.code, error.message, error.field)
+        body, status = error_response(error.status, error.code, error.message, error.field)
+        return body, status, error.headers
 
     @app.errorhandler(ValidationError)
     def handle_validation_error(error: ValidationError):

@@ -9,6 +9,7 @@ no schema.sql e não se repetem aqui.
 from datetime import date, datetime
 from typing import Any
 
+from flask_login import UserMixin
 from sqlalchemy import (
     BigInteger,
     Boolean,
@@ -105,7 +106,10 @@ class LegalDocument(Base):
     published_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
 
 
-class User(Base):
+class User(UserMixin, Base):
+    """O UserMixin liga o User à sessão do Flask-Login; o estado da conta é verificado
+    em cada pedido em app/auth/services.py (ADR-0003)."""
+
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
