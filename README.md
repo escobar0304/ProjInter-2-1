@@ -67,6 +67,16 @@ database/              # scripts SQL (PostgreSQL) e dados de teste
 .github/               # template de Pull Request e workflows
 ```
 
+## Executar com Docker
+
+Com o Docker Desktop (ou o Docker Engine no Linux), na raiz do repositório:
+
+```bash
+docker compose up --build
+```
+
+A aplicação fica em <http://localhost:8080>, com a base de dados criada a partir do schema e os dados de exemplo carregados. Para apagar a base de dados e começar de novo: `docker compose down -v`. A configuração está em [`.env.example`](.env.example) e os detalhes em [`sprints/SprintB/B020-Docker-Compose.md`](sprints/SprintB/B020-Docker-Compose.md).
+
 ## Regras de trabalho
 
 ### Branches
@@ -113,8 +123,9 @@ Cada Pull Request para o `main` é verificado automaticamente pelo workflow [`.g
 | Dados sintéticos e métricas | Que o gerador de dados sintéticos e o protótipo das métricas correm sobre o schema |
 | Backend (lint e testes) | ruff e pytest da API, contra um PostgreSQL criado a partir do schema |
 | Frontend (lint, tipos e build) | ESLint, TypeScript, Prettier e o build do Next.js |
+| Docker Compose | Que as imagens são construídas e que o site e a API respondem com `docker compose up` |
 
-Os jobs do backend e do frontend só correm num Pull Request quando há alterações nessas pastas (ou no schema e no workflow, no caso do backend). No `main` correm sempre.
+Os jobs do backend, do frontend e do Docker Compose só correm num Pull Request quando há alterações nessas pastas (no schema e no workflow, no caso do backend; no código, na base de dados e no `docker-compose.yml`, no caso do Docker). No `main` correm sempre.
 
 Para correr o lint localmente, na raiz do repositório:
 
@@ -131,5 +142,5 @@ O uso de IA generativa é declarado nesta secção e sujeito à revisão e valid
 | Ferramenta | Utilização |
 |---|---|
 | Codex (OpenAI) | Apoio na elaboração do guia de estilo (US_B003), no cálculo dos rácios de contraste e na aplicação do tema. Apoio na implementação das páginas públicas da biblioteca (US_B007), nos mocks do contrato da API e na verificação da navegação e da apresentação em desktop e telemóvel. |
-| Claude (Anthropic) | Apoio à organização do projeto: descrição das User Stories e configuração do repositório (README, `.gitignore`, template de Pull Request e pipeline de CI). Apoio na revisão do relatório da Sprint A (US_A013) e do cronograma, a partir dos documentos de cada User Story, com revisão de toda a equipa. Configuração inicial do frontend (US_B004) e do backend (US_B021), modelos ORM e schema v1.2 (US_B009), dados de exemplo (US_B016) e CI do código (US_B022): estrutura dos projetos Next.js e Flask, layout, modelos, alterações ao schema, dados de exemplo, testes, pipeline e documentação, com revisão da equipa. Mapa de Gantt da Sprint B (US_B017), a partir das datas dos Pull Requests e do planeamento da equipa. |
+| Claude (Anthropic) | Apoio à organização do projeto: descrição das User Stories e configuração do repositório (README, `.gitignore`, template de Pull Request e pipeline de CI). Apoio na revisão do relatório da Sprint A (US_A013) e do cronograma, a partir dos documentos de cada User Story, com revisão de toda a equipa. Configuração inicial do frontend (US_B004) e do backend (US_B021), modelos ORM e schema v1.2 (US_B009), dados de exemplo (US_B016), Docker Compose (US_B020) e CI do código (US_B022): estrutura dos projetos Next.js e Flask, layout, modelos, alterações ao schema, dados de exemplo, contentores, testes, pipeline e documentação, com revisão da equipa. Mapa de Gantt da Sprint B (US_B017), a partir das datas dos Pull Requests e do planeamento da equipa. |
 | Claude (Anthropic) · João Crasto | Apoio na redação das personas (US_B002), na construção do protótipo no Figma a partir do guia de estilo (US_B001) e na implementação e verificação das páginas de registo e de login e do estado da sessão (US_B005, US_B006), com revisão da equipa. |

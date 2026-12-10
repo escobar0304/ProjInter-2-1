@@ -605,6 +605,15 @@ def load_demo(dsn: str) -> Counter:
     return counts
 
 
+def demo_loaded(dsn: str) -> bool:
+    with psycopg.connect(dsn) as connection, connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT EXISTS (SELECT 1 FROM users WHERE email LIKE %s)",
+            (f"%@{DEMO_DOMAIN}",),
+        )
+        return cursor.fetchone()[0]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Carrega os dados de exemplo para desenvolvimento (US_B016)."
@@ -619,12 +628,21 @@ def main() -> None:
         action="store_true",
         help="Não carrega os dados sintéticos da US_A016 (só contas e biblioteca).",
     )
+    parser.add_argument(
+        "--se-vazia",
+        action="store_true",
+        help="Só carrega se ainda não houver contas de demonstração (usado no Docker).",
+    )
     arguments = parser.parse_args()
     if not arguments.dsn:
         parser.error("indica --dsn ou define DATABASE_URL")
     # As contas têm palavras-passe conhecidas: nunca podem chegar a um servidor real.
     if os.environ.get("FLASK_ENV") == "production":
         parser.error("os dados de exemplo não podem ser carregados em produção")
+
+    if arguments.se_vazia and demo_loaded(arguments.dsn):
+        print("Os dados de exemplo já estão carregados.")
+        return
 
     counts = Counter()
     if not arguments.sem_sinteticos:
