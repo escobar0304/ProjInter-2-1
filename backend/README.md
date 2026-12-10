@@ -55,7 +55,7 @@ app/
   models/            # modelos SQLAlchemy, que mapeiam o schema.sql (account, content, training, library)
   security/          # palavras-passe, tokens e cookie CSRF
   health/            # GET /api/v1/health
-  auth/              # registo, consentimento e sessão (João Crasto)
+  auth/              # registo e consentimento (João Crasto); início de sessão (Diogo Escobar)
   users/             # perfil (Pedro Vale)
   stats/             # indicadores (Pedro Vale)
 tests/               # pytest
