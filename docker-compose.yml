@@ -36,6 +36,8 @@ services:
     environment:
       FLASK_ENV: ${FLASK_ENV:-development}
       SECRET_KEY: ${SECRET_KEY:-}
+      # O Nginx está à frente da API: o IP do cliente vem no X-Forwarded-For (RNF29).
+      TRUSTED_PROXIES: "1"
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-plataforma}:${POSTGRES_PASSWORD:-plataforma-dev}@db:5432/${POSTGRES_DB:-plataforma}
     volumes:
       - uploads:/srv/uploads
