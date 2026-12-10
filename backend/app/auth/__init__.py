@@ -1,6 +1,6 @@
 """Registo, verificação do email, consentimento parental e sessão (serviço de domínio Registration).
 
-User Stories: US_B010, US_B011 (João Crasto).
+User Stories: US_B010 (João Crasto), US_B011 (Diogo Escobar).
 
 Organização do módulo (ADR-0007):
 - routes.py: endpoints HTTP; validam o pedido e chamam o serviço;
