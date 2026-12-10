@@ -53,7 +53,7 @@ app/
   errors.py          # ApiError e erros em JSON (código, mensagem, campo)
   validation.py      # parse_body(): validação do pedido com pydantic
   models/            # modelos SQLAlchemy, que mapeiam o schema.sql (account, content, training, library)
-  security/          # palavras-passe, tokens e cookie CSRF
+  security/          # palavras-passe, tokens, cookie CSRF e permissões
   health/            # GET /api/v1/health
   auth/              # registo e consentimento (João Crasto); início de sessão (Diogo Escobar)
   users/             # perfil (Pedro Vale)
@@ -67,6 +67,6 @@ wsgi.py              # ponto de entrada (flask run, gunicorn)
 - **Um módulo por área.** Cada módulo tem `routes.py` (endpoints), `services.py` (regras de negócio e transações) e `schemas.py` (pydantic). As rotas validam o pedido com `parse_body()` e chamam o serviço; as regras não ficam nas rotas.
 - **O `schema.sql` é a fonte de verdade.** Os modelos só mapeiam as tabelas: nunca se usa `db.create_all()`. Para mudar a base de dados, muda-se primeiro o `schema.sql` e depois o modelo. O teste `test_models_schema.py` falha se ficarem diferentes.
 - **Erros:** `raise ApiError(status, código, mensagem, campo)`. Chegam ao frontend no formato comum do ADR-0005. Nunca se devolvem detalhes técnicos ao utilizador.
-- **Permissões verificadas na API** em todos os pedidos (RNF24): `@login_required` e a verificação do Role e das permissões do User.
+- **Permissões verificadas na API** em todos os pedidos (RNF24): `@login_required` quando basta ter sessão, e `@permission_required("<código>")` (de `app.security.permissions`) quando é preciso uma permissão do Role, por exemplo `indicator.view` nas estatísticas.
 - **Palavras-passe e tokens:** `app.security.passwords` e `app.security.tokens`. Só os hashes vão para a base de dados.
-- **Testes:** cada endpoint tem testes em `tests/`, com os casos válidos e os inválidos.
+- **Testes:** cada endpoint tem testes em `tests/`, com os casos válidos e os inválidos. A fixture `login_as("manager")` devolve um cliente com sessão iniciada por um User com esse Role.

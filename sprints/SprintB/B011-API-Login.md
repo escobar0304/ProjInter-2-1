@@ -45,9 +45,14 @@ Segurança:
 - **Hash atualizado:** um hash Argon2 com parâmetros antigos é recalculado no início de sessão.
 - **IP real atrás do Nginx:** `TRUSTED_PROXIES=1` no Docker. Fora do Docker, o valor é 0 e o cabeçalho `X-Forwarded-For` é ignorado, para não se poder falsificar o IP.
 
+Para as US seguintes:
+
+- **`@permission_required("<código>")`** em `app/security/permissions.py` (RNF24): sem sessão responde 401 e, sem a permissão no Role do User, 403. As permissões de cada Role vêm da tabela `role_permissions`; os endpoints das estatísticas (US_B013 a US_B015) usam `indicator.view`, que o Manager e o Administrator têm.
+- **Fixture `login_as(role)`** no `tests/conftest.py`: devolve um cliente de testes com sessão iniciada por um User ativo com esse Role, e o cabeçalho CSRF em `client.csrf_headers`.
+
 Também:
 
-- 25 testes novos em `backend/tests/test_auth_login.py`;
+- 30 testes novos em `backend/tests/test_auth_login.py` e `backend/tests/test_permissions.py`;
 - no job «Docker Compose» do CI, o ambiente inicia sessão com a conta `admin@exemplo.invalid` dos dados de exemplo (US_B016).
 
 ## Decisões
@@ -68,4 +73,3 @@ Também:
 ## Pendente
 
 - Terminar as outras sessões ao alterar ou recuperar a palavra-passe: a verificação já existe (`session_version`); falta incrementá-la na recuperação da palavra-passe (Sprint C).
-- A permissão de cada Role nos endpoints das estatísticas (US_B013 a US_B015) usa o `current_user.role` que este endpoint preenche.
