@@ -374,3 +374,5 @@ def test_client_ip_comes_from_proxy_only_when_trusted(app, make_user):
     )
 
     assert _logins(proxied)[0].details["ip"] == IP
+    with proxied.app_context():
+        db.engine.dispose()

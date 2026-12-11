@@ -40,7 +40,12 @@ def database():
 
 @pytest.fixture
 def app():
-    return create_app("testing", {"SQLALCHEMY_DATABASE_URI": TEST_DATABASE_URL})
+    app = create_app("testing", {"SQLALCHEMY_DATABASE_URI": TEST_DATABASE_URL})
+    yield app
+    # Cada teste cria uma aplicação com o seu pool de ligações: fecha-o logo, para não
+    # chegar ao limite de ligações do PostgreSQL (max_connections) com muitos testes.
+    with app.app_context():
+        db.engine.dispose()
 
 
 @pytest.fixture
