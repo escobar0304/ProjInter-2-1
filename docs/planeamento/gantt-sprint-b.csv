@@ -8,20 +8,20 @@ Frontend;US_B004;Estrutura base do frontend (Next.js);Diogo;2026-12-02;2026-12-0
 Frontend;US_B007;Páginas públicas;Pedro;2026-12-02;2026-12-02;feito
 Frontend;US_B005;Página de registo;Crasto;2026-12-02;2026-12-02;feito
 Frontend;US_B006;Página de login e sessão;Crasto;2026-12-02;2026-12-02;feito
-Frontend;US_B008;Página de perfil;Pedro;2026-12-04;2026-12-09;planeado
+Frontend;US_B008;Página de perfil;Pedro;2026-12-14;2026-12-15;planeado
 Backend e base de dados;US_B021;Estrutura do backend (Flask);Diogo;2026-12-02;2026-12-02;feito
 Backend e base de dados;US_B022;CI do backend e do frontend;Diogo;2026-12-02;2026-12-02;feito
-Backend e base de dados;US_B009;Modelos ORM e schema v1.2;Diogo;2026-12-02;2026-12-03;em curso
-Backend e base de dados;US_B020;Docker Compose;Diogo;2026-12-03;2026-12-06;planeado
-Backend e base de dados;US_B016;Dados de exemplo;Diogo;2026-12-05;2026-12-08;planeado
-Backend e base de dados;US_B010;API: registo;Crasto;2026-12-03;2026-12-09;planeado
-Backend e base de dados;US_B011;API: login e sessão;Crasto;2026-12-05;2026-12-10;planeado
-Backend e base de dados;US_B012;API: perfil;Pedro;2026-12-07;2026-12-11;planeado
-Backend e base de dados;US_B013;Estatística: utilizadores;Pedro;2026-12-07;2026-12-10;planeado
-Backend e base de dados;US_B014;Estatística: recursos e inscrições;Pedro;2026-12-08;2026-12-11;planeado
-Backend e base de dados;US_B015;Estatística: recursos concluídos;Pedro;2026-12-09;2026-12-12;planeado
-Entrega;US_B019;Relatório técnico;Crasto;2026-12-03;2026-12-17;planeado
-Entrega;US_B018;Apresentação da Sprint Review;Pedro;2026-12-12;2026-12-17;planeado
+Backend e base de dados;US_B009;Modelos ORM e schema v1.2;Diogo;2026-12-02;2026-12-02;feito
+Backend e base de dados;US_B020;Docker Compose;Diogo;2026-12-09;2026-12-10;feito
+Backend e base de dados;US_B016;Dados de exemplo;Diogo;2026-12-09;2026-12-11;feito
+Backend e base de dados;US_B010;API: registo;Crasto;2026-12-11;2026-12-11;feito
+Backend e base de dados;US_B011;API: login e sessão;Diogo;2026-12-10;2026-12-11;feito
+Backend e base de dados;US_B012;API: perfil;Diogo;2026-12-11;2026-12-11;feito
+Backend e base de dados;US_B013;Estatística: utilizadores;Pedro;2026-12-14;2026-12-15;planeado
+Backend e base de dados;US_B014;Estatística: recursos e inscrições;Pedro;2026-12-14;2026-12-15;planeado
+Backend e base de dados;US_B015;Estatística: recursos concluídos;Pedro;2026-12-14;2026-12-15;planeado
+Entrega;US_B019;Relatório técnico;Crasto;2026-12-11;2026-12-17;planeado
+Entrega;US_B018;Apresentação da Sprint Review;Pedro;2026-12-14;2026-12-17;planeado
 Entrega;—;Pull Requests abertos;Equipa;2026-12-15;2026-12-15;marco
 Entrega;—;Revisão e merge;Equipa;2026-12-16;2026-12-17;planeado
 Entrega;—;Entrega no Moodle (tag sprint-b e ZIP);Diogo;2026-12-18;2026-12-18;marco

@@ -18,7 +18,7 @@ AQUI = Path(__file__).parent
 SPRINTS = {
     # sprint: (início, fim, referência do estado, título)
     "a": (date(2026, 10, 31), date(2026, 11, 28), "25/11", "Sprint A — 31/10/2026 a 28/11/2026"),
-    "b": (date(2026, 11, 21), date(2026, 12, 19), "02/12", "Sprint B — 21/11/2026 a 18/12/2026"),
+    "b": (date(2026, 11, 21), date(2026, 12, 19), "11/12", "Sprint B — 21/11/2026 a 18/12/2026"),
 }
 SPRINT = sys.argv[1] if len(sys.argv) > 1 else "a"
 INICIO, FIM, REFERENCIA, TITULO = SPRINTS[SPRINT]
