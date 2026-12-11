@@ -18,4 +18,4 @@ Mapas de Gantt de cada sprint, gerados a partir de um ficheiro CSV.
 
 3. Exportar o PNG para o relatório, abrindo o SVG no browser.
 
-As tarefas feitas vão do primeiro commit ao merge do Pull Request de cada User Story. As tarefas em curso ou planeadas aparecem a tracejado.
+As tarefas feitas vão do dia em que a User Story começou a ser feita ao merge do respetivo Pull Request. As tarefas em curso ou planeadas aparecem a tracejado.

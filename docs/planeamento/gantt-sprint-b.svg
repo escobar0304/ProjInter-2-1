@@ -79,41 +79,41 @@
 <rect x='0' y='142' width='1106' height='24' fill='#e8edf3'/>
 <text x='10' y='158' font-weight='bold'>Estudo de UI/UX</text>
 <text x='20' y='182'>US_B002 · Personas</text>
-<rect x='656' y='171' width='20' height='14' rx='3' fill='#2f855a'/>
+<rect x='584' y='171' width='92' height='14' rx='3' fill='#2f855a'/>
 <text x='20' y='206'>US_B003 · Guia de estilo</text>
-<rect x='656' y='195' width='20' height='14' rx='3' fill='#c05621'/>
+<rect x='584' y='195' width='92' height='14' rx='3' fill='#c05621'/>
 <text x='20' y='230'>US_B001 · Protótipo no Figma</text>
-<rect x='656' y='219' width='20' height='14' rx='3' fill='#2f855a'/>
+<rect x='584' y='219' width='92' height='14' rx='3' fill='#2f855a'/>
 <rect x='0' y='238' width='1106' height='24' fill='#e8edf3'/>
 <text x='10' y='254' font-weight='bold'>Frontend</text>
 <text x='20' y='278'>US_B004 · Estrutura base do frontend (Next.js)</text>
-<rect x='656' y='267' width='20' height='14' rx='3' fill='#2b6cb0'/>
+<rect x='584' y='267' width='92' height='14' rx='3' fill='#2b6cb0'/>
 <text x='20' y='302'>US_B007 · Páginas públicas</text>
-<rect x='656' y='291' width='20' height='14' rx='3' fill='#c05621'/>
+<rect x='608' y='291' width='68' height='14' rx='3' fill='#c05621'/>
 <text x='20' y='326'>US_B005 · Página de registo</text>
-<rect x='656' y='315' width='20' height='14' rx='3' fill='#2f855a'/>
+<rect x='608' y='315' width='68' height='14' rx='3' fill='#2f855a'/>
 <text x='20' y='350'>US_B006 · Página de login e sessão</text>
-<rect x='656' y='339' width='20' height='14' rx='3' fill='#2f855a'/>
+<rect x='608' y='339' width='68' height='14' rx='3' fill='#2f855a'/>
 <text x='20' y='374'>US_B008 · Página de perfil</text>
 <rect x='944' y='363' width='44' height='14' rx='3' fill='#c05621' fill-opacity='0.35' stroke='#c05621' stroke-dasharray='4 2'/>
 <rect x='0' y='382' width='1106' height='24' fill='#e8edf3'/>
 <text x='10' y='398' font-weight='bold'>Backend e base de dados</text>
 <text x='20' y='422'>US_B021 · Estrutura do backend (Flask)</text>
-<rect x='656' y='411' width='20' height='14' rx='3' fill='#2b6cb0'/>
+<rect x='584' y='411' width='92' height='14' rx='3' fill='#2b6cb0'/>
 <text x='20' y='446'>US_B022 · CI do backend e do frontend</text>
-<rect x='656' y='435' width='20' height='14' rx='3' fill='#2b6cb0'/>
+<rect x='608' y='435' width='68' height='14' rx='3' fill='#2b6cb0'/>
 <text x='20' y='470'>US_B009 · Modelos ORM e schema v1.2</text>
-<rect x='656' y='459' width='20' height='14' rx='3' fill='#2b6cb0'/>
+<rect x='584' y='459' width='92' height='14' rx='3' fill='#2b6cb0'/>
 <text x='20' y='494'>US_B020 · Docker Compose</text>
-<rect x='824' y='483' width='44' height='14' rx='3' fill='#2b6cb0'/>
+<rect x='680' y='483' width='188' height='14' rx='3' fill='#2b6cb0'/>
 <text x='20' y='518'>US_B016 · Dados de exemplo</text>
-<rect x='824' y='507' width='68' height='14' rx='3' fill='#2b6cb0'/>
+<rect x='728' y='507' width='164' height='14' rx='3' fill='#2b6cb0'/>
 <text x='20' y='542'>US_B010 · API: registo</text>
-<rect x='872' y='531' width='20' height='14' rx='3' fill='#2f855a'/>
+<rect x='680' y='531' width='212' height='14' rx='3' fill='#2f855a'/>
 <text x='20' y='566'>US_B011 · API: login e sessão</text>
-<rect x='848' y='555' width='44' height='14' rx='3' fill='#2b6cb0'/>
+<rect x='776' y='555' width='116' height='14' rx='3' fill='#2b6cb0'/>
 <text x='20' y='590'>US_B012 · API: perfil</text>
-<rect x='872' y='579' width='20' height='14' rx='3' fill='#2b6cb0'/>
+<rect x='800' y='579' width='92' height='14' rx='3' fill='#2b6cb0'/>
 <text x='20' y='614'>US_B013 · Estatística: utilizadores</text>
 <rect x='944' y='603' width='44' height='14' rx='3' fill='#c05621' fill-opacity='0.35' stroke='#c05621' stroke-dasharray='4 2'/>
 <text x='20' y='638'>US_B014 · Estatística: recursos e inscrições</text>
