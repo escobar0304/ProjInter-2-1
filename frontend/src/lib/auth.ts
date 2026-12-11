@@ -205,6 +205,36 @@ export async function registerUser(body: RegisterRequest): Promise<RegisterRespo
 }
 
 // ---------------------------------------------------------------------------
+// Verificação do email (UC04): o link do email abre /verificar-email?token=...
+// ---------------------------------------------------------------------------
+
+/** Resposta de POST /api/v1/auth/verify-email: um Minor fica à espera do consentimento. */
+export const verifyEmailResponseSchema = z.object({
+  account_status: z.enum(["active", "pending_consent"]),
+})
+
+export type VerifyEmailResponse = z.infer<typeof verifyEmailResponseSchema>
+
+/**
+ * O link costuma abrir-se num browser que ainda não falou com a API, sem o cookie CSRF.
+ * Nesse caso, um pedido GET à API cria-o antes do POST.
+ */
+async function ensureCsrfCookie() {
+  if (!document.cookie.split("; ").some((part) => part.startsWith("csrf_token="))) {
+    await apiFetch("/health", z.unknown())
+  }
+}
+
+export async function verifyEmail(token: string): Promise<VerifyEmailResponse> {
+  if (USE_AUTH_MOCK) return verifyEmailResponseSchema.parse(await mockAuth.verifyEmail(token))
+  await ensureCsrfCookie()
+  return apiFetch("/auth/verify-email", verifyEmailResponseSchema, {
+    method: "POST",
+    body: { token },
+  })
+}
+
+// ---------------------------------------------------------------------------
 // Sessão (UC07 e UC09). A sessão é um cookie HttpOnly gerido pelo Flask (ADR-0003):
 // o frontend nunca lê o cookie, só pergunta à API quem é o User da sessão.
 // ---------------------------------------------------------------------------
