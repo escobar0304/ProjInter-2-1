@@ -39,6 +39,7 @@ def enrolled_user(app, login_as):
                 Enrollment(
                     user_id=user_id,
                     training_resource_id=resource_id,
+                    status="completed" if completed else "not_started",
                     enrolled_at=now - timedelta(days=2),
                     completed_at=completed,
                 )
