@@ -2,6 +2,7 @@
 
 import os
 import secrets
+from datetime import timedelta
 
 
 class Config:
@@ -19,6 +20,11 @@ class Config:
     REMEMBER_COOKIE_HTTPONLY = True
     REMEMBER_COOKIE_SAMESITE = "Lax"
     REMEMBER_COOKIE_SECURE = True
+    # A sessão expira depois de 30 minutos sem pedidos (RNF33); cada pedido renova o prazo.
+    PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
+
+    # Número de proxies à frente da API (o Nginx no Docker). Com 0, o X-Forwarded-For é ignorado.
+    TRUSTED_PROXIES = int(os.environ.get("TRUSTED_PROXIES", "0"))
 
     # CSRF (ADR-0003): o frontend lê o cookie csrf_token e devolve-o no cabeçalho X-CSRFToken.
     WTF_CSRF_TIME_LIMIT = None

@@ -311,6 +311,15 @@ jobs:
           curl --fail --silent --show-error http://localhost:8080/registo > /dev/null
           curl --fail --silent --show-error http://localhost:8080/api/v1/health
           test "$(docker compose ps --all --format '{{.ExitCode}}' seed)" = "0"
+      - name: Iniciar sessão com uma conta de exemplo
+        run: |
+          curl -fsS -c cookies.txt http://localhost:8080/api/v1/health > /dev/null
+          csrf=$(awk '$6 == "csrf_token" {print $7}' cookies.txt)
+          curl -fsS -b cookies.txt -c cookies.txt -H "X-CSRFToken: $csrf" \
+            -H "Content-Type: application/json" \
+            -d '{"email": "admin@exemplo.invalid", "password": "Literacia2026"}' \
+            http://localhost:8080/api/v1/auth/login > /dev/null
+          curl -fsS -b cookies.txt http://localhost:8080/api/v1/auth/me | grep -q '"role":"administrator"'
       - name: Registos dos serviços
         if: failure()
         run: docker compose logs
