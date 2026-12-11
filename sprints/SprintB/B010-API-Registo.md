@@ -48,6 +48,25 @@ Verificação do email:
 
 Também 38 testes novos em `backend/tests/test_auth_register.py`.
 
+## Frontend: página de verificação do email (fim do fluxo da US_B005)
+
+O link do email de confirmação abre `/verificar-email?token=...`. A página (`src/app/verificar-email/page.tsx` e `src/components/auth/verify-email.tsx`) é o último passo do fluxo da [página de registo](B005-Pagina-Registo.md) e não aparece na navegação.
+
+- Pede a verificação à API uma só vez, ao abrir. O token só pode ser usado uma vez, por isso uma `ref` impede que o React StrictMode envie o pedido duas vezes em desenvolvimento.
+- Mostra o estado do pedido e o resultado:
+
+| Resposta | Mensagem |
+|---|---|
+| A aguardar a API | «A confirmar o teu email…» |
+| `active` | «Email confirmado. Já podes entrar.», com o botão «Entrar» |
+| `pending_consent` | «Email confirmado. Falta a autorização do teu encarregado de educação: enviámos-lhe um pedido por email.» |
+| `invalid_token`, ou endereço sem token | «O link não é válido ou já expirou.», com a ligação para criar conta |
+| Sem ligação à API | «Verifica a ligação à internet e tenta novamente.», com o botão «Tentar novamente» |
+
+- O resultado fica numa região `role="status"`, anunciada pelos leitores de ecrã, e o foco passa para o título.
+- O link costuma abrir-se num browser que ainda não falou com a API e não tem o cookie CSRF. Nesse caso, `verifyEmail` (em `src/lib/auth.ts`) faz primeiro um pedido GET, que cria o cookie, e só depois o POST.
+- Em desenvolvimento, o serviço simulado responde conforme o token: `token-invalido`, `token-menor` ou qualquer outro (ver `src/mocks/auth/README.md`).
+
 ## Decisões
 
 - **Email validado com a expressão do zod, e não com o `EmailStr` do pydantic.** O `EmailStr` recusa domínios reservados, como os `@exemplo.invalid` dos dados de exemplo, que o formulário aceita. Assim o frontend e a API aceitam os mesmos emails.
@@ -62,9 +81,11 @@ Também 38 testes novos em `backend/tests/test_auth_register.py`.
 - Com o Docker (`docker compose up --build`), em <http://localhost:8080/registo>:
   - criar uma conta de adulto e outra de menor (com o email do encarregado de educação);
   - em `docker compose logs api`, aparecem os emails simulados com os links;
-  - enviar o token do link do adulto para `POST /api/v1/auth/verify-email`; depois, a conta entra em <http://localhost:8080/entrar>.
+  - abrir o link do adulto em `http://localhost:8080/verificar-email?token=...`: aparece «Email confirmado» e a conta entra em <http://localhost:8080/entrar>;
+  - abrir o link do menor: aparece que falta a autorização do encarregado de educação; abrir de novo um dos links: aparece que o link não é válido.
+- Na pasta `frontend/`: `npm run lint`, `npm run typecheck`, `npm run format:check` e `npm run build` passam sem erros. Com `npm run dev`, `/verificar-email?token=x`, `?token=token-menor` e `?token=token-invalido` mostram os três resultados.
 
 ## Pendente
 
-- Decisão do encarregado de educação (UC05): aceitar ou recusar o pedido pelo link `/consentimento`, e a página de verificação do email no frontend.
+- Decisão do encarregado de educação (UC05): aceitar ou recusar o pedido pelo link `/consentimento`.
 - Email Service real (RNF26), na Sprint C, com os textos no idioma do User, o endereço completo nos links, as novas tentativas de envio (P6) e o reenvio dos links (E4, E7).

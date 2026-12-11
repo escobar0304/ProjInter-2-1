@@ -59,5 +59,5 @@ Na pasta `frontend/`, com `npm run dev`, abrir <http://localhost:3000/registo>:
 ## Pendente
 
 - Ligar ao endpoint real quando a US_B010 estiver no `main` (`NEXT_PUBLIC_AUTH_MOCK=false`).
-- Reenvio do email de confirmação e página de verificação do email (UC04), que dependem dos endpoints.
+- Reenvio do email de confirmação, que depende do Email Service (Sprint C). A página de verificação do email (UC04) foi feita com a US_B010: ver [B010-API-Registo](B010-API-Registo.md#frontend-página-de-verificação-do-email-fim-do-fluxo-da-us_b005).
 - Textos em inglês (RNF05), com o resto da interface.
