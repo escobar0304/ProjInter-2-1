@@ -34,7 +34,7 @@ O plano está no [quadro do GitHub Projects](https://github.com/users/escobar030
 | US_B009 | Esquema da base de dados (PostgreSQL) | P1 | [#48](https://github.com/escobar0304/ProjInter-2-1/issues/48) | Diogo Escobar | [B009-Modelos-ORM](B009-Modelos-ORM.md), [B009-Schema-v1.2](B009-Schema-v1.2.md) |
 | US_B010 | API: registo de utilizadores | P2 | [#49](https://github.com/escobar0304/ProjInter-2-1/issues/49) | João Crasto | — |
 | US_B011 | API: autenticação (login) | P2 | [#50](https://github.com/escobar0304/ProjInter-2-1/issues/50) | Diogo Escobar | [B011-API-Login](B011-API-Login.md) |
-| US_B012 | API: perfil do utilizador | P4 | [#51](https://github.com/escobar0304/ProjInter-2-1/issues/51) | Pedro Vale | — |
+| US_B012 | API: perfil do utilizador | P4 | [#51](https://github.com/escobar0304/ProjInter-2-1/issues/51) | Diogo Escobar | [B012-API-Perfil](B012-API-Perfil.md) |
 | US_B013 | Query e endpoint: utilizadores registados e ativos | P3 | [#52](https://github.com/escobar0304/ProjInter-2-1/issues/52) | Pedro Vale | — |
 | US_B014 | Query e endpoint: recursos publicados e inscrições | P2 | [#53](https://github.com/escobar0304/ProjInter-2-1/issues/53) | Pedro Vale | — |
 | US_B015 | Query e endpoint: recursos concluídos por utilizador | P2 | [#54](https://github.com/escobar0304/ProjInter-2-1/issues/54) | Pedro Vale | — |
