@@ -56,7 +56,7 @@ app/
   security/          # palavras-passe, tokens, cookie CSRF e permissões
   health/            # GET /api/v1/health
   auth/              # registo e consentimento (João Crasto); início de sessão (Diogo Escobar)
-  users/             # perfil (Pedro Vale)
+  users/             # perfil (Diogo Escobar) e recursos concluídos (Pedro Vale)
   stats/             # indicadores (Pedro Vale)
 tests/               # pytest
 wsgi.py              # ponto de entrada (flask run, gunicorn)

@@ -1,6 +1,6 @@
 """Dados do User autenticado: consulta e atualização do perfil.
 
-User Stories: US_B012, US_B015 (Pedro Vale).
+User Stories: US_B012 (Diogo Escobar), US_B015 (Pedro Vale).
 
 Organização do módulo (ADR-0007):
 - routes.py: endpoints HTTP; validam o pedido e chamam o serviço;
