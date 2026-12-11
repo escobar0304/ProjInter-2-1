@@ -177,10 +177,13 @@ jobs:
                           (SELECT count(*) FROM news_items AS n
                            JOIN content_statuses AS s ON s.id = n.content_status_id
                            WHERE s.code = 'published' AND n.author = 'Equipa do projeto'),
-                          (SELECT count(*) FROM weekly_highlights)
+                          (SELECT count(*) FROM weekly_highlights),
+                          (SELECT count(*) FROM users
+                           WHERE email LIKE 'seed-a016-%'
+                             AND last_login_at BETWEEN now() - INTERVAL '30 days' AND now())
                   """)
                   counts = cursor.fetchone()
-          assert counts == (7, 2, 144, 3, 3), counts
+          assert counts == (7, 2, 144, 3, 3, 144), counts
           print("Contas, biblioteca e dados sintéticos sem duplicados após duas cargas.")
           PY
       - name: Executar o protótipo das métricas

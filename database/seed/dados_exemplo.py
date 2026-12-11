@@ -26,6 +26,8 @@ from gerar_dados import create_legal_documents, load_seed
 DEMO_PASSWORD = "Literacia2026"
 DEMO_DOMAIN = "exemplo.invalid"
 DEMO_AUTHOR = "Equipa do projeto"
+# Emails dos Users sintéticos da US_A016 (gerar_dados.py).
+SYNTHETIC_EMAILS = "seed-a016-%@dados.invalid"
 
 # Iguais aos mocks do frontend (frontend/src/mocks/biblioteca), com a tradução em inglês.
 HEALTH_AREAS = {
@@ -589,6 +591,27 @@ def create_library(cursor, admin_id: int, today: date, counts: Counter) -> None:
         counts["destaques da semana"] += 1
 
 
+def refresh_synthetic_logins(cursor, now: datetime) -> None:
+    """Desloca o último login dos Users da US_A016 para os dias antes da carga.
+
+    O gerador da US_A016 usa datas fixas (18 a 24/11/2026), para o notebook das métricas
+    dar sempre os mesmos resultados; o notebook não usa o last_login_at. Sem esta
+    deslocação, ao fim de 30 dias esses Users deixariam de contar como ativos (D06) e o
+    indicador da US_B013 mostraria quase só as contas de demonstração. Mantém-se a
+    distribuição: o login mais recente fica um dia antes da carga.
+    """
+    cursor.execute(
+        """
+        UPDATE users
+        SET last_login_at = last_login_at + (
+            %(latest)s - (SELECT max(last_login_at) FROM users WHERE email LIKE %(emails)s)
+        )
+        WHERE email LIKE %(emails)s AND last_login_at IS NOT NULL
+        """,
+        {"latest": now - timedelta(days=1), "emails": SYNTHETIC_EMAILS},
+    )
+
+
 def load_demo(dsn: str) -> Counter:
     counts = Counter()
     now = datetime.now(UTC)
@@ -602,6 +625,7 @@ def load_demo(dsn: str) -> Counter:
         admin_id = create_accounts(cursor, legal_documents, now)
         counts["contas de demonstração"] = len(ACCOUNTS)
         create_library(cursor, admin_id, now.date(), counts)
+        refresh_synthetic_logins(cursor, now)
     return counts
 
 

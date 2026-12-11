@@ -53,7 +53,7 @@ As palavras-passe são guardadas com Argon2id, com os mesmos parâmetros do back
 - **Reutilizar a US_A016** em vez de criar outro gerador: as estatísticas precisam do volume e da distribuição desses dados, e o CI já os valida.
 - **Emails `@exemplo.invalid`** em vez dos `@exemplo.pt` dos mocks: o domínio `.invalid` é reservado (RFC 2606), por isso nenhum email de teste sai para um endereço real.
 - **Textos iguais aos mocks**, para a passagem dos mocks para a API não mudar o que as páginas mostram. As datas não são iguais: as dos mocks são fixas e deixariam a agenda vazia depois de janeiro de 2027.
-- **Datas relativas só nos dados de exemplo.** Os dados da US_A016 mantêm as datas fixas, porque o notebook das métricas tem de dar sempre os mesmos resultados.
+- **Datas relativas só nos dados de exemplo.** Os dados da US_A016 mantêm as datas fixas, porque o notebook das métricas tem de dar sempre os mesmos resultados. A exceção é o último login desses Users: a carga dos dados de exemplo desloca-o para os dias antes da carga, mantendo a distribuição, para continuarem a contar como ativos nos últimos 30 dias (D06) no indicador da US_B013. O notebook não usa esse campo.
 
 ## Como verificar
 
