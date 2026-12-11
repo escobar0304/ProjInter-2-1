@@ -23,8 +23,9 @@ Ter o plano da Sprint B no GitHub Projects e num mapa de Gantt, com as datas, os
 
 ## Decisões
 
-- **O feito vem do GitHub, o planeado vem da equipa.** As US concluídas vão do primeiro commit ao merge do Pull Request; as restantes mostram o planeamento a 02/12, a tracejado.
+- **O feito vem do GitHub, o planeado vem da equipa.** As US concluídas vão do dia em que a US começou a ser feita ao merge do Pull Request (o trabalho de estudo, desenho e desenvolvimento local começa antes do primeiro commit); as restantes mostram o planeamento a 11/12, a tracejado.
 - **Marcos internos antes da entrega:** Pull Requests abertos até 15/12, revisão e merge a 16 e 17/12, entrega a 18/12 e apresentação a 19/12. Evita repetir a concentração de trabalho no fim da Sprint A.
+- **Replaneamento a 11/12.** A US_B011 e a US_B012 passaram para o Diogo Escobar, que as fez a 10 e 11/12. A US_B008 e as US_B013 a US_B015 ficam para 14 e 15/12, antes dos Pull Requests abertos, e a US_B018 vai de 14 a 17/12.
 - **Uma ferramenta para as duas sprints.** O mesmo gerador e o mesmo formato de CSV, para o Gantt da Sprint C ser só um ficheiro novo.
 
 ## Como verificar
