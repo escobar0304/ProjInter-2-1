@@ -1,15 +1,9 @@
 import type { Metadata } from "next"
 
-import { PagePlaceholder } from "@/components/layout/page-placeholder"
+import { ProfileView } from "@/components/profile/profile-view"
 
 export const metadata: Metadata = { title: "O meu perfil" }
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="O meu perfil"
-      description="Consulta e atualização dos dados pessoais."
-      userStory="US_B008"
-    />
-  )
+  return <ProfileView />
 }
