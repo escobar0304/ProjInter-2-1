@@ -23,3 +23,13 @@ As contas estão em [`users.json`](users.json). Os dados são fictícios e todas
 | `rui.costa@exemplo.pt`      | `suspended`            | Conta suspensa                  |
 
 As contas criadas no registo ficam no `sessionStorage` do browser, no estado `pending_verification`, e desaparecem ao fechar o separador.
+
+## Verificação do email
+
+A página `/verificar-email?token=...` usa a função `verifyEmail`, que responde conforme o token:
+
+| Token            | Resposta                                        |
+| ---------------- | ----------------------------------------------- |
+| `token-invalido` | `400 invalid_token` (link inválido ou expirado) |
+| `token-menor`    | `{"account_status": "pending_consent"}`         |
+| qualquer outro   | `{"account_status": "active"}`                  |

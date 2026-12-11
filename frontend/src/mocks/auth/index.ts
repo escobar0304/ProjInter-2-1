@@ -86,6 +86,26 @@ export async function register(body: RegisterRequest) {
   }
 }
 
+/**
+ * POST /api/v1/auth/verify-email
+ *
+ * - "token-invalido": link inválido, já usado ou expirado (400 invalid_token);
+ * - "token-menor": email confirmado, à espera do consentimento (pending_consent);
+ * - qualquer outro: email confirmado e conta ativa (active).
+ */
+export async function verifyEmail(token: string) {
+  await wait()
+  if (token === "token-invalido") {
+    throw new ApiError(400, {
+      code: "invalid_token",
+      message: "O link não é válido ou já expirou.",
+    })
+  }
+  return {
+    account_status: token === "token-menor" ? ("pending_consent" as const) : ("active" as const),
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Sessão
 // ---------------------------------------------------------------------------

@@ -32,7 +32,7 @@ O plano está no [quadro do GitHub Projects](https://github.com/users/escobar030
 | US_B007 | Páginas públicas: áreas de saúde, notícias e agenda | P2 | [#46](https://github.com/escobar0304/ProjInter-2-1/issues/46) | Pedro Vale | [B007-Paginas-Publicas](B007-Paginas-Publicas.md) |
 | US_B008 | Página de perfil do utilizador | P4 | [#47](https://github.com/escobar0304/ProjInter-2-1/issues/47) | Pedro Vale | — |
 | US_B009 | Esquema da base de dados (PostgreSQL) | P1 | [#48](https://github.com/escobar0304/ProjInter-2-1/issues/48) | Diogo Escobar | [B009-Modelos-ORM](B009-Modelos-ORM.md), [B009-Schema-v1.2](B009-Schema-v1.2.md) |
-| US_B010 | API: registo de utilizadores | P2 | [#49](https://github.com/escobar0304/ProjInter-2-1/issues/49) | João Crasto | — |
+| US_B010 | API: registo de utilizadores | P2 | [#49](https://github.com/escobar0304/ProjInter-2-1/issues/49) | João Crasto | [B010-API-Registo](B010-API-Registo.md) |
 | US_B011 | API: autenticação (login) | P2 | [#50](https://github.com/escobar0304/ProjInter-2-1/issues/50) | Diogo Escobar | [B011-API-Login](B011-API-Login.md) |
 | US_B012 | API: perfil do utilizador | P4 | [#51](https://github.com/escobar0304/ProjInter-2-1/issues/51) | Diogo Escobar | [B012-API-Perfil](B012-API-Perfil.md) |
 | US_B013 | Query e endpoint: utilizadores registados e ativos | P3 | [#52](https://github.com/escobar0304/ProjInter-2-1/issues/52) | Pedro Vale | — |
