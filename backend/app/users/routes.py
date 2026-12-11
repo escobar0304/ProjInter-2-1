@@ -2,9 +2,22 @@
 
 from flask_login import current_user, login_required
 
+from app.security.permissions import permission_required
 from app.users import bp, services
 from app.users.schemas import ProfileUpdate
 from app.validation import parse_body
+
+
+@bp.get("/me/stats")
+@login_required
+def my_stats():
+    return services.get_user_stats(current_user.id).model_dump(mode="json")
+
+
+@bp.get("/<int:user_id>/stats")
+@permission_required("indicator.view")
+def user_stats(user_id: int):
+    return services.get_user_stats(user_id).model_dump(mode="json")
 
 
 @bp.get("/me")

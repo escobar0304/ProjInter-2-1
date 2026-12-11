@@ -37,7 +37,7 @@ O plano está no [quadro do GitHub Projects](https://github.com/users/escobar030
 | US_B012 | API: perfil do utilizador | P4 | [#51](https://github.com/escobar0304/ProjInter-2-1/issues/51) | Diogo Escobar | [B012-API-Perfil](B012-API-Perfil.md) |
 | US_B013 | Query e endpoint: utilizadores registados e ativos | P3 | [#52](https://github.com/escobar0304/ProjInter-2-1/issues/52) | Pedro Vale | — |
 | US_B014 | Query e endpoint: recursos publicados e inscrições | P2 | [#53](https://github.com/escobar0304/ProjInter-2-1/issues/53) | Pedro Vale | — |
-| US_B015 | Query e endpoint: recursos concluídos por utilizador | P2 | [#54](https://github.com/escobar0304/ProjInter-2-1/issues/54) | Pedro Vale | — |
+| US_B015 | Query e endpoint: recursos concluídos por utilizador | P2 | [#54](https://github.com/escobar0304/ProjInter-2-1/issues/54) | Pedro Vale | [B015-Stats-Utilizador](B015-Stats-Utilizador.md) |
 | US_B016 | Dados de exemplo na base de dados | P4 | [#55](https://github.com/escobar0304/ProjInter-2-1/issues/55) | Diogo Escobar | [B016-Dados-Exemplo](B016-Dados-Exemplo.md) |
 | US_B017 | Plano de trabalho no GitHub Projects | P2 | [#56](https://github.com/escobar0304/ProjInter-2-1/issues/56) | Diogo Escobar | [B017-Plano-Sprint-B](B017-Plano-Sprint-B.md) |
 | US_B018 | Apresentação da Sprint Review B | P2 | [#57](https://github.com/escobar0304/ProjInter-2-1/issues/57) | Pedro Vale | — |
