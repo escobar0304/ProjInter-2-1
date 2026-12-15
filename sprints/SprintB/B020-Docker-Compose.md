@@ -22,6 +22,7 @@ Arrancar a base de dados, a API e o frontend com um só comando, com as mesmas v
 - Opção `--se-vazia` no `database/seed/dados_exemplo.py`, usada pelo serviço `seed`.
 - Novo job no CI, «Docker Compose»: constrói as imagens, arranca o ambiente e confirma que o site e a API respondem.
 - Instruções no README.
+- Modelo C4 revisto ([`c4.md`](../../docs/arquitetura/c4.md), versão 1.1): o contentor da SPA passa a indicar o Next.js (ADR-0006) e há uma secção com o estado de cada contentor na Sprint B.
 
 ## Como usar
 
