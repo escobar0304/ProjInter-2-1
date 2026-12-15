@@ -8,3 +8,9 @@ from app.stats import bp, services
 @permission_required("indicator.view")
 def users_stats():
     return services.get_user_totals().model_dump(mode="json")
+
+
+@bp.get("/resources")
+@permission_required("indicator.view")
+def resources_stats():
+    return services.get_resource_stats().model_dump(mode="json")
