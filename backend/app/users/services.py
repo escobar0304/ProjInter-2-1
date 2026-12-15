@@ -2,15 +2,30 @@
 
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.errors import ApiError
 from app.extensions import db
-from app.models import Gender, SchoolYear, User
-from app.users.schemas import Profile, ProfileUpdate
+from app.models import Enrollment, Gender, SchoolYear, User
+from app.users.schemas import Profile, ProfileUpdate, UserStats
 
 # Campos que não podem ficar vazios quando vêm no pedido.
 REQUIRED = {"name", "school_year", "preferred_language"}
+
+
+def get_user_stats(user_id: int) -> UserStats:
+    """Conta conclusões por inscrição, independentemente do Score."""
+    if db.session.get(User, user_id) is None:
+        raise ApiError(404, "not_found", "O utilizador pedido não existe.")
+    at = db.session.scalar(select(func.now()))
+    completed = db.session.scalar(
+        select(func.count(Enrollment.id)).where(
+            Enrollment.user_id == user_id,
+            Enrollment.enrolled_at <= at,
+            Enrollment.completed_at <= at,
+        )
+    )
+    return UserStats(at=at, user_id=user_id, completed_resources=completed)
 
 
 def get_profile(user: User) -> Profile:
