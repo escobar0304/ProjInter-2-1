@@ -4,13 +4,19 @@ Só os campos previstos entram e saem (RNF37): o hash da palavra-passe, os token
 estado da conta nunca são devolvidos, e os campos a mais num pedido são ignorados.
 """
 
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
 GenderCode = Literal["female", "male", "other", "prefer_not_to_say"]
 LanguageCode = Literal["pt", "en"]
+
+
+class UserStats(BaseModel):
+    at: datetime
+    user_id: int
+    completed_resources: int
 
 
 class Profile(BaseModel):
