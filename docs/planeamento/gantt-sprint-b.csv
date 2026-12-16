@@ -15,13 +15,13 @@ Backend e base de dados;US_B009;Modelos ORM e schema v1.2;Diogo;2026-11-29;2026-
 Backend e base de dados;US_B020;Docker Compose;Diogo;2026-12-03;2026-12-10;feito
 Backend e base de dados;US_B016;Dados de exemplo;Diogo;2026-12-05;2026-12-11;feito
 Backend e base de dados;US_B010;API: registo;Crasto;2026-12-03;2026-12-11;feito
-Backend e base de dados;US_B011;API: login e sessão;Diogo;2026-12-07;2026-12-11;feito
+Backend e base de dados;US_B011;API: login e sessão;Diogo;2026-12-09;2026-12-11;feito
 Backend e base de dados;US_B012;API: perfil;Diogo;2026-12-08;2026-12-11;feito
 Backend e base de dados;US_B013;Estatística: utilizadores;Pedro;2026-12-11;2026-12-11;feito
 Backend e base de dados;US_B014;Estatística: recursos e inscrições;Pedro;2026-12-11;2026-12-15;feito
 Backend e base de dados;US_B015;Estatística: recursos concluídos;Pedro;2026-12-11;2026-12-15;feito
-Entrega;US_B019;Relatório técnico;Crasto;2026-12-11;2026-12-17;planeado
-Entrega;US_B018;Apresentação da Sprint Review;Pedro;2026-12-14;2026-12-17;planeado
+Entrega;US_B019;Relatório técnico;Crasto;2026-12-11;2026-12-16;feito
+Entrega;US_B018;Apresentação da Sprint Review;Pedro;2026-12-14;2026-12-15;feito
 Entrega;—;Pull Requests abertos;Equipa;2026-12-15;2026-12-15;marco
 Entrega;—;Revisão e merge;Equipa;2026-12-16;2026-12-17;planeado
 Entrega;—;Entrega no Moodle (tag sprint-b e ZIP);Diogo;2026-12-18;2026-12-18;marco
