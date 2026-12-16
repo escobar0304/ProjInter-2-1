@@ -19,6 +19,7 @@ Continuar o relatório da Sprint A com o trabalho da Sprint B, no modelo forneci
   - 2.4, Desenvolvimento do Projeto: arquitetura (C4 v1.1 e ADR novos), frontend, base de dados, API, segurança, Docker Compose e integração contínua;
   - 3 e 3.1: conclusão da Sprint B, limitações e previsão para a Sprint C.
 - Atualizados o resumo, a introdução, os objetivos, os recursos, a lista de acrónimos, as referências e a secção 3.2, com a tabela de uso de IA igual à do [README](../../README.md#uso-de-ia-generativa).
+- Estado da sprint a 16/12 na secção 2.1.6 e na tabela das User Stories: 22 User Stories concluídas e 26 Pull Requests integrados (até ao #89), com o Gantt da mesma data.
 - 11 figuras e 11 tabelas novas, com legenda automática e referências cruzadas: no total, 25 figuras e 17 tabelas. O Gantt, o C4 e o modelo relacional são os SVG de `docs/` e ficam vetoriais no PDF.
 
 ## Decisões
@@ -40,5 +41,4 @@ Continuar o relatório da Sprint A com o trabalho da Sprint B, no modelo forneci
 ## Pendente
 
 - Revisão por pelo menos 2 elementos da equipa (17/12).
-- Antes da entrega, passar a US_B019 a «Concluída» na tabela das User Stories e acertar o número de User Stories concluídas e de Pull Requests na secção 2.1.6, que estão com o estado a 15/12.
 - Entrega no Moodle (PDF e ZIP) e tag `sprint-b`.
