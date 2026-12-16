@@ -14,7 +14,7 @@ Ter a apresentação da Sprint Review B (19/12/2026, 10 minutos) com o trabalho 
 
 - **Apresentação** em [`docs/entregas/sprint-review-b/`](../../docs/entregas/sprint-review-b/README.md), em PPTX e PDF, com 14 slides:
   1. capa;
-  2. resultado da sprint em números: 22 US, 24 Pull Requests, 162 testes no backend e 4 serviços no Docker Compose;
+  2. resultado da sprint em números: 22 US, 26 Pull Requests, 162 testes no backend e 4 serviços no Docker Compose;
   3. estudo de UI/UX: personas, guia de estilo e protótipo;
   4. frontend: página inicial e páginas públicas;
   5. registo de um menor com o email do encarregado de educação;
@@ -45,4 +45,4 @@ Ter a apresentação da Sprint Review B (19/12/2026, 10 minutos) com o trabalho 
 
 ## Pendente
 
-- Passar a US_B018 e a US_B019 a 100% no slide 11 quando as issues fecharem, e gerar de novo o PDF.
+- Nenhum. A 16/12, o slide 11 passou a mostrar as 22 User Stories a 100% e o slide 2 os 26 Pull Requests integrados.
