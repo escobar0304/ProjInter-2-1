@@ -14,6 +14,7 @@ import { useEffect, useRef } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { useI18n } from "@/hooks/use-i18n"
 import { useVerifyEmail } from "@/hooks/use-verify-email"
 import { ApiError } from "@/lib/api"
 import { cn } from "@/lib/utils"
@@ -37,6 +38,7 @@ export function VerifyEmail() {
   const { mutate, data, error, status } = useVerifyEmail()
   const started = useRef(false)
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const { t, tr } = useI18n()
 
   useEffect(() => {
     // O token só pode ser usado uma vez. Em desenvolvimento, o StrictMode corre os efeitos
@@ -86,23 +88,26 @@ export function VerifyEmail() {
             tabIndex={-1}
             className="text-3xl font-semibold tracking-tight outline-none"
           >
-            Confirmar email
+            {t("Confirmar email")}
           </h1>
           <div role="status" className="text-muted-foreground">
-            {outcome === "pending" ? <p>A confirmar o teu email…</p> : null}
-            {outcome === "active" ? <p>Email confirmado. Já podes entrar.</p> : null}
+            {outcome === "pending" ? <p>{t("A confirmar o teu email…")}</p> : null}
+            {outcome === "active" ? <p>{t("Email confirmado. Já podes entrar.")}</p> : null}
             {outcome === "pending_consent" ? (
               <p>
-                Email confirmado. Falta a autorização do teu encarregado de educação: enviámos-lhe
-                um pedido por email.
+                {t(
+                  "Email confirmado. Falta a autorização do teu encarregado de educação: enviámos-lhe um pedido por email.",
+                )}
               </p>
             ) : null}
-            {outcome === "invalid" ? <p>O link não é válido ou já expirou.</p> : null}
+            {outcome === "invalid" ? <p>{t("O link não é válido ou já expirou.")}</p> : null}
             {outcome === "error" ? (
               <p>
                 {error instanceof ApiError
-                  ? error.message
-                  : "Não foi possível confirmar o email. Verifica a ligação à internet e tenta novamente."}
+                  ? tr(error.message)
+                  : t(
+                      "Não foi possível confirmar o email. Verifica a ligação à internet e tenta novamente.",
+                    )}
               </p>
             ) : null}
           </div>
@@ -112,27 +117,27 @@ export function VerifyEmail() {
           <Button asChild size="lg" className="h-11">
             <Link href="/entrar">
               <LogIn aria-hidden="true" />
-              Entrar
+              {t("Entrar")}
             </Link>
           </Button>
         ) : null}
         {outcome === "pending_consent" ? (
           <Button asChild size="lg" variant="outline" className="h-11">
-            <Link href="/">Voltar ao início</Link>
+            <Link href="/">{t("Voltar ao início")}</Link>
           </Button>
         ) : null}
         {outcome === "invalid" ? (
           <p className="text-sm text-muted-foreground">
-            Ainda não tens conta?{" "}
+            {t("Ainda não tens conta?")}{" "}
             <Link href="/registo" className="font-medium text-primary underline underline-offset-4">
-              Criar conta
+              {t("Criar conta")}
             </Link>
           </p>
         ) : null}
         {outcome === "error" && token ? (
           <Button size="lg" variant="outline" className="h-11" onClick={() => mutate(token)}>
             <RotateCw aria-hidden="true" />
-            Tentar novamente
+            {t("Tentar novamente")}
           </Button>
         ) : null}
       </CardContent>

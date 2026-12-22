@@ -13,6 +13,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { useI18n } from "@/hooks/use-i18n"
 import { useRegister } from "@/hooks/use-register"
 import { ApiError } from "@/lib/api"
 import {
@@ -78,6 +79,7 @@ export function RegisterForm() {
   const [emailInUse, setEmailInUse] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const register = useRegister()
+  const { t, tr } = useI18n()
 
   // Depois da primeira tentativa, os erros atualizam-se enquanto a pessoa corrige.
   const errors: FieldErrors = { ...(submitted ? validate(values) : {}), ...apiErrors }
@@ -121,8 +123,8 @@ export function RegisterForm() {
         } else {
           setFormError(
             error instanceof ApiError
-              ? error.message
-              : "Não foi possível criar a conta. Verifica a ligação e tenta novamente.",
+              ? tr(error.message)
+              : t("Não foi possível criar a conta. Verifica a ligação e tenta novamente."),
           )
         }
       },
@@ -136,15 +138,20 @@ export function RegisterForm() {
   return (
     <Card>
       <CardContent>
-        <form noValidate onSubmit={handleSubmit} className="grid gap-5" aria-label="Criar conta">
+        <form
+          noValidate
+          onSubmit={handleSubmit}
+          className="grid gap-5"
+          aria-label={t("Criar conta")}
+        >
           {formError ? (
             <Alert variant="destructive">
-              <AlertTitle>Não foi possível criar a conta</AlertTitle>
+              <AlertTitle>{t("Não foi possível criar a conta")}</AlertTitle>
               <AlertDescription>{formError}</AlertDescription>
             </Alert>
           ) : null}
 
-          <FormField id={fieldIds.name} label="Nome" error={errors.name}>
+          <FormField id={fieldIds.name} label={t("Nome")} error={errors.name}>
             {(control) => (
               <Input
                 {...control}
@@ -158,7 +165,7 @@ export function RegisterForm() {
 
           <FormField
             id={fieldIds.email}
-            label="Email"
+            label={t("Email")}
             error={
               errors.email ? (
                 <>
@@ -167,9 +174,11 @@ export function RegisterForm() {
                     <>
                       {" "}
                       <Link href="/entrar" className="font-medium underline underline-offset-4">
-                        Entrar com este email
+                        {t("Entrar com este email")}
                       </Link>
-                      . Se não te lembras da palavra-passe, podes recuperá-la na página de entrada.
+                      {t(
+                        ". Se não te lembras da palavra-passe, podes recuperá-la na página de entrada.",
+                      )}
                     </>
                   ) : null}
                 </>
@@ -191,8 +200,8 @@ export function RegisterForm() {
 
           <FormField
             id={fieldIds.password}
-            label="Palavra-passe"
-            help="Pelo menos 8 caracteres, com letras e números."
+            label={t("Palavra-passe")}
+            help={t("Pelo menos 8 caracteres, com letras e números.")}
             error={errors.password}
           >
             {(control) => (
@@ -209,9 +218,13 @@ export function RegisterForm() {
           <div className="grid gap-5 sm:grid-cols-2">
             <FormField
               id={fieldIds.birthDate}
-              label="Data de nascimento"
+              label={t("Data de nascimento")}
               help={
-                age !== null && age >= 0 ? `Tens ${age} ${age === 1 ? "ano" : "anos"}.` : undefined
+                age !== null && age >= 0
+                  ? age === 1
+                    ? t("Tens 1 ano.")
+                    : t("Tens {age} anos.", { age })
+                  : undefined
               }
               error={errors.birthDate}
             >
@@ -230,7 +243,7 @@ export function RegisterForm() {
 
             <FormField
               id={fieldIds.schoolYear}
-              label="Ano de escolaridade"
+              label={t("Ano de escolaridade")}
               error={errors.schoolYear}
             >
               {(control) => (
@@ -240,17 +253,17 @@ export function RegisterForm() {
                   value={values.schoolYear}
                   onChange={(e) => update("schoolYear", e.target.value)}
                 >
-                  <NativeSelectOption value="">Escolhe o ano</NativeSelectOption>
+                  <NativeSelectOption value="">{t("Escolhe o ano")}</NativeSelectOption>
                   {SCHOOL_YEARS.map((year) => (
                     <NativeSelectOption key={year} value={String(year)}>
-                      {year}.º ano
+                      {t("{year}.º ano", { year })}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
               )}
             </FormField>
 
-            <FormField id={fieldIds.gender} label="Género (opcional)" error={errors.gender}>
+            <FormField id={fieldIds.gender} label={t("Género (opcional)")} error={errors.gender}>
               {(control) => (
                 <NativeSelect
                   {...control}
@@ -258,17 +271,17 @@ export function RegisterForm() {
                   value={values.gender}
                   onChange={(e) => update("gender", e.target.value)}
                 >
-                  <NativeSelectOption value="">Não indicar</NativeSelectOption>
+                  <NativeSelectOption value="">{t("Não indicar")}</NativeSelectOption>
                   {GENDERS.map((g) => (
                     <NativeSelectOption key={g.value} value={g.value}>
-                      {g.label}
+                      {t(g.label)}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
               )}
             </FormField>
 
-            <FormField id={fieldIds.language} label="Idioma" error={errors.language}>
+            <FormField id={fieldIds.language} label={t("Idioma")} error={errors.language}>
               {(control) => (
                 <NativeSelect
                   {...control}
@@ -290,19 +303,22 @@ export function RegisterForm() {
 
           {minor ? (
             <fieldset className="grid gap-4 rounded-lg bg-muted p-4">
-              <legend className="sr-only">Encarregado de educação</legend>
+              <legend className="sr-only">{t("Encarregado de educação")}</legend>
               <Alert variant="info" role="status">
                 <Info aria-hidden="true" />
-                <AlertTitle>Precisas da autorização do teu encarregado de educação</AlertTitle>
+                <AlertTitle>
+                  {t("Precisas da autorização do teu encarregado de educação")}
+                </AlertTitle>
                 <AlertDescription>
-                  Como tens menos de 18 anos, enviamos-lhe um email a pedir autorização. A conta só
-                  fica ativa depois de ele aceitar.
+                  {t(
+                    "Como tens menos de 18 anos, enviamos-lhe um email a pedir autorização. A conta só fica ativa depois de ele aceitar.",
+                  )}
                 </AlertDescription>
               </Alert>
               <FormField
                 id={fieldIds.guardianEmail}
-                label="Email do encarregado de educação"
-                help="Tem de ser diferente do teu email."
+                label={t("Email do encarregado de educação")}
+                help={t("Tem de ser diferente do teu email.")}
                 error={errors.guardianEmail}
               >
                 {(control) => (
@@ -322,21 +338,25 @@ export function RegisterForm() {
 
           <details className="rounded-lg border p-4 text-sm">
             <summary className="cursor-pointer font-medium">
-              O que fazemos com os teus dados
+              {t("O que fazemos com os teus dados")}
             </summary>
             <ul className="mt-3 grid list-disc gap-1 pl-5 text-muted-foreground">
               <li>
-                Guardamos o nome, o email, a data de nascimento, o ano de escolaridade e, se o
-                indicares, o género.
+                {t(
+                  "Guardamos o nome, o email, a data de nascimento, o ano de escolaridade e, se o indicares, o género.",
+                )}
               </li>
               <li>
-                Usamos estes dados para a tua conta e para medir a aprendizagem, sem te identificar.
+                {t(
+                  "Usamos estes dados para a tua conta e para medir a aprendizagem, sem te identificar.",
+                )}
               </li>
               <li>
-                Se tiveres menos de 18 anos, o email do encarregado de educação serve só para o
-                pedido de autorização.
+                {t(
+                  "Se tiveres menos de 18 anos, o email do encarregado de educação serve só para o pedido de autorização.",
+                )}
               </li>
-              <li>Podes pedir a exportação ou a eliminação dos teus dados no perfil.</li>
+              <li>{t("Podes pedir a exportação ou a eliminação dos teus dados no perfil.")}</li>
             </ul>
           </details>
 
@@ -350,7 +370,7 @@ export function RegisterForm() {
                   onCheckedChange={(checked) => update("privacyAccepted", checked === true)}
                 />
                 <label htmlFor={fieldIds.privacyAccepted} className="text-sm leading-snug">
-                  Li e aceito a política de privacidade.
+                  {t("Li e aceito a política de privacidade.")}
                 </label>
               </div>
             )}
@@ -358,13 +378,13 @@ export function RegisterForm() {
 
           <Button type="submit" size="lg" className="h-11 w-full" disabled={pending}>
             {pending ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : null}
-            {pending ? "A criar a conta…" : "Criar conta"}
+            {pending ? t("A criar a conta…") : t("Criar conta")}
           </Button>
 
           <p className="text-center text-sm text-muted-foreground">
-            Já tens conta?{" "}
+            {t("Já tens conta?")}{" "}
             <Link href="/entrar" className="font-medium text-primary underline underline-offset-4">
-              Entrar
+              {t("Entrar")}
             </Link>
           </p>
         </form>

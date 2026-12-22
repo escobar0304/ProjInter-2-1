@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
+import { DocumentTitle } from "@/components/layout/document-title"
+import { Loading } from "@/components/layout/loading"
 import { VerifyEmail } from "@/components/auth/verify-email"
 
 export const metadata: Metadata = { title: "Confirmar email" }
@@ -11,12 +13,15 @@ export const metadata: Metadata = { title: "Confirmar email" }
  */
 export default function Page() {
   return (
-    <section className="mx-auto flex w-full max-w-6xl justify-center px-4 py-8 md:py-20">
-      <div className="w-full max-w-md">
-        <Suspense fallback={<p role="status">A carregar…</p>}>
-          <VerifyEmail />
-        </Suspense>
-      </div>
-    </section>
+    <>
+      <DocumentTitle title="Confirmar email" />
+      <section className="mx-auto flex w-full max-w-6xl justify-center px-4 py-8 md:py-20">
+        <div className="w-full max-w-md">
+          <Suspense fallback={<Loading />}>
+            <VerifyEmail />
+          </Suspense>
+        </div>
+      </section>
+    </>
   )
 }

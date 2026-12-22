@@ -1,7 +1,10 @@
+"use client"
+
 import { CircleAlert } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { Label } from "@/components/ui/label"
+import { useI18n } from "@/hooks/use-i18n"
 import { cn } from "@/lib/utils"
 
 /** Atributos que ligam o controlo à etiqueta, à ajuda e ao erro. */
@@ -30,6 +33,8 @@ type FormFieldProps = {
 export function FormField({ id, label, help, error, className, children }: FormFieldProps) {
   const helpId = `${id}-ajuda`
   const errorId = `${id}-erro`
+  // As mensagens do zod e da API estão em português: traduzem-se aqui (US_C019).
+  const { tr } = useI18n()
   const describedBy = [help ? helpId : null, error ? errorId : null].filter(Boolean).join(" ")
 
   return (
@@ -48,7 +53,7 @@ export function FormField({ id, label, help, error, className, children }: FormF
       {error ? (
         <p id={errorId} className="flex items-start gap-1.5 text-sm text-destructive">
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span>{error}</span>
+          <span>{typeof error === "string" ? tr(error) : error}</span>
         </p>
       ) : null}
     </div>
