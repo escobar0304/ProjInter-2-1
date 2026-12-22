@@ -9,13 +9,13 @@ Percurso do aluno;US_C005;Correção automática e registo dos resultados;Diogo;
 Percurso do aluno;US_C004;Responder aos questionários;Crasto;2026-12-31;2027-01-05;planeado
 Percurso do aluno;US_C009;Histórico de inscrições e classificações;Crasto;2027-01-03;2027-01-05;planeado
 Percurso do aluno;US_C008;Badge e certificado;Pedro;2027-01-03;2027-01-06;planeado
-Percurso do aluno;US_C014;Exportação dos resultados em CSV;Pedro;2027-01-06;2027-01-07;planeado
+Percurso do aluno;US_C014;Exportação dos resultados em CSV;Diogo;2027-01-06;2027-01-07;planeado
 Métricas;US_C006;Cálculo das métricas de aprendizagem;Pedro;2026-12-27;2027-01-02;planeado
 Métricas;US_C007;Gráfico da evolução;Pedro;2027-01-02;2027-01-05;planeado
 Métricas;US_C010;Dashboard do Manager;Pedro;2027-01-05;2027-01-08;planeado
-Extra;US_C019;Consentimento parental e emails reais;Diogo;2027-01-02;2027-01-06;planeado
-Extra;US_C020;Recuperação da palavra-passe;Crasto;2026-12-27;2026-12-31;planeado
-Extra;US_C021;Interface em português e inglês;Diogo;2027-01-04;2027-01-08;planeado
+Extra;US_C019;Conta completa: consentimento, palavra-passe e PT/EN;Diogo;2026-12-26;2027-01-06;planeado
+Extra;US_C020;Sequência de estudo e objetivos semanais;Crasto;2027-01-03;2027-01-07;planeado
+Extra;US_C021;Modo de leitura acessível;Pedro;2026-12-30;2027-01-06;planeado
 Testes;US_C012;Testes da correção e das métricas;Pedro;2027-01-04;2027-01-08;planeado
 Testes;US_C013;Testes funcionais e end-to-end;Crasto;2027-01-05;2027-01-09;planeado
 Entrega;—;Pull Requests de código abertos;Equipa;2027-01-08;2027-01-08;marco
