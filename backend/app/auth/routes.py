@@ -3,10 +3,12 @@
 from flask import request
 from flask_login import current_user, login_required
 
-from app.auth import bp, services
+from app.auth import bp, consent, services
 from app.auth.schemas import (
+    ConsentDecisionRequest,
     LoginRequest,
     RegisterRequest,
+    TokenRequest,
     VerifyEmailRequest,
     VerifyEmailResponse,
     session_response,
@@ -49,3 +51,36 @@ def logout():
 def me():
     """User da sessão, ou 401 se não houver sessão válida."""
     return session_response(current_user)
+
+
+# --- Consentimento parental (US_C019) ------------------------------------------------
+# O Guardian não tem conta (D11): estes pedidos não precisam de sessão, só do token do link.
+
+
+@bp.post("/consent/lookup")
+def consent_lookup():
+    """UC05: o pedido de consentimento, com o texto legal e o estado."""
+    payload = parse_body(TokenRequest)
+    return consent.details(payload.token).model_dump(mode="json")
+
+
+@bp.post("/consent/decide")
+def consent_decide():
+    """UC05: aceitar ou recusar o pedido (uma só vez)."""
+    payload = parse_body(ConsentDecisionRequest)
+    result = consent.decide(payload.token, payload.decision == "accept")
+    return result.model_dump(mode="json")
+
+
+@bp.post("/consent/revocation/lookup")
+def consent_revocation_lookup():
+    """UC06: a autorização que o Guardian pode retirar."""
+    payload = parse_body(TokenRequest)
+    return consent.revocation_details(payload.token).model_dump(mode="json")
+
+
+@bp.post("/consent/revoke")
+def consent_revoke():
+    """UC06, RF45: retira a autorização e suspende a conta do Minor."""
+    payload = parse_body(TokenRequest)
+    return consent.revoke(payload.token).model_dump(mode="json")

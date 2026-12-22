@@ -75,7 +75,7 @@ Com o Docker Desktop (ou o Docker Engine no Linux), na raiz do repositório:
 docker compose up --build
 ```
 
-A aplicação fica em <http://localhost:8080>, com a base de dados criada a partir do schema e os dados de exemplo carregados. Para apagar a base de dados e começar de novo: `docker compose down -v`. A configuração está em [`.env.example`](.env.example) e os detalhes em [`sprints/SprintB/B020-Docker-Compose.md`](sprints/SprintB/B020-Docker-Compose.md).
+A aplicação fica em <http://localhost:8080>, com a base de dados criada a partir do schema e os dados de exemplo carregados. Os emails da plataforma (confirmação do email e consentimento parental) ficam no Mailpit, em <http://localhost:8025>; para os enviar a sério, define o servidor SMTP no `.env` (ver [`sprints/SprintC/C019-Conta-Completa.md`](sprints/SprintC/C019-Conta-Completa.md)). Para apagar a base de dados e começar de novo: `docker compose down -v`. A configuração está em [`.env.example`](.env.example) e os detalhes em [`sprints/SprintB/B020-Docker-Compose.md`](sprints/SprintB/B020-Docker-Compose.md).
 
 ## Regras de trabalho
 
