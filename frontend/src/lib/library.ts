@@ -1,7 +1,6 @@
 import { z } from "zod"
 
-import { ApiError } from "@/lib/api"
-import healthAreas from "@/mocks/biblioteca/health-areas.json"
+import { ApiError, apiFetch } from "@/lib/api"
 import news from "@/mocks/biblioteca/news.json"
 import activities from "@/mocks/biblioteca/activities.json"
 
@@ -31,10 +30,12 @@ export const healthAreasSchema = z.array(healthAreaSchema)
 export const newsSchema = z.array(newsItemSchema)
 export const activitiesSchema = z.array(activitySchema)
 
-// Respostas mock dos endpoints públicos, já publicadas, traduzidas e ordenadas pela API.
-export async function loadHealthAreas() {
-  return healthAreasSchema.parse(healthAreas)
+/** Áreas de saúde publicadas, no idioma pedido (com o português por omissão), da API (US_C001). */
+export function loadHealthAreas(signal?: AbortSignal, lang: "pt" | "en" = "pt") {
+  return apiFetch(`/health-areas?lang=${lang}`, healthAreasSchema, { signal })
 }
+
+// Respostas mock dos endpoints públicos que ainda não existem, já publicadas, traduzidas e ordenadas.
 export async function loadNews() {
   return newsSchema.parse(news)
 }
