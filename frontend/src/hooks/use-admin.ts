@@ -3,6 +3,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { SESSION_QUERY_KEY } from "@/hooks/use-session"
+import {
+  listAccounts,
+  updateAccount,
+  type AccountChanges,
+  type AccountFilters,
+} from "@/lib/accounts"
 import { ApiError } from "@/lib/api"
 import {
   addMaterial,
@@ -35,6 +41,7 @@ const KEYS = {
   categories: ["admin", "categories"] as const,
   resources: ["admin", "resources"] as const,
   resource: (id: number) => ["admin", "resource", id] as const,
+  accounts: ["admin", "accounts"] as const,
 }
 
 /** Sessão terminada a meio (401): volta ao estado de convidado e a página pede o login. */
@@ -151,4 +158,22 @@ export function useAddMaterial(resourceId: number) {
 
 export function useRemoveMaterial() {
   return useResourceMutation(removeMaterial)
+}
+
+// --- Contas (US_C011) ---------------------------------------------------------------
+
+export function useAccounts(filters: AccountFilters, enabled = true) {
+  return useQuery({
+    queryKey: [...KEYS.accounts, filters],
+    queryFn: ({ signal }) => listAccounts(filters, signal),
+    placeholderData: (previous) => previous,
+    enabled,
+  })
+}
+
+export function useUpdateAccount() {
+  return useAdminMutation(
+    ({ id, changes }: { id: number; changes: AccountChanges }) => updateAccount(id, changes),
+    [KEYS.accounts],
+  )
 }
