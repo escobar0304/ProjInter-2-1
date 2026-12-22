@@ -4,7 +4,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import { useState, type ReactNode } from "react"
 
-/** Fornecedores globais do lado do cliente (TanStack Query). */
+import { I18nProvider } from "@/hooks/use-i18n"
+
+/** Fornecedores globais do lado do cliente (TanStack Query e idioma da interface). */
 export function Providers({ children }: { children: ReactNode }) {
   // Um QueryClient por browser, criado uma só vez.
   const [queryClient] = useState(
@@ -21,7 +23,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {children}
+      <I18nProvider>{children}</I18nProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   )

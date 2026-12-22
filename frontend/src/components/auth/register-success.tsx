@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { useI18n } from "@/hooks/use-i18n"
 import type { RegisterResponse } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 
@@ -18,23 +19,32 @@ type Step = { title: string; description: string; state: "done" | "current" | "t
  */
 export function RegisterSuccess({ result }: { result: RegisterResponse }) {
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const { t } = useI18n()
 
   useEffect(() => {
     titleRef.current?.focus()
   }, [])
 
   const steps: Step[] = [
-    { title: "Dados enviados", description: "Recebemos os teus dados de registo.", state: "done" },
     {
-      title: "Confirma o teu email",
-      description: `Enviámos um link para ${result.email}. É válido durante 24 horas.`,
+      title: t("Dados enviados"),
+      description: t("Recebemos os teus dados de registo."),
+      state: "done",
+    },
+    {
+      title: t("Confirma o teu email"),
+      description: t("Enviámos um link para {email}. É válido durante 24 horas.", {
+        email: result.email,
+      }),
       state: "current",
     },
   ]
   if (result.is_minor && result.guardian_email) {
     steps.push({
-      title: "Autorização do encarregado de educação",
-      description: `Pedimos a autorização a ${result.guardian_email}. O pedido é válido durante 7 dias.`,
+      title: t("Autorização do encarregado de educação"),
+      description: t("Pedimos a autorização a {email}. O pedido é válido durante 7 dias.", {
+        email: result.guardian_email,
+      }),
       state: "todo",
     })
   }
@@ -51,14 +61,12 @@ export function RegisterSuccess({ result }: { result: RegisterResponse }) {
             tabIndex={-1}
             className="text-2xl font-semibold tracking-tight outline-none"
           >
-            Conta criada
+            {t("Conta criada")}
           </h2>
           <p className="text-muted-foreground">
-            Falta pouco. A conta fica ativa quando{" "}
             {steps.length > 2
-              ? "estes dois passos estiverem concluídos"
-              : "confirmares o teu email"}
-            .
+              ? t("Falta pouco. A conta fica ativa quando estes dois passos estiverem concluídos.")
+              : t("Falta pouco. A conta fica ativa quando confirmares o teu email.")}
           </p>
         </div>
 
@@ -84,10 +92,10 @@ export function RegisterSuccess({ result }: { result: RegisterResponse }) {
                   {step.title}
                   <span className="sr-only">
                     {step.state === "done"
-                      ? " (concluído)"
+                      ? t(" (concluído)")
                       : step.state === "current"
-                        ? " (agora)"
-                        : " (a seguir)"}
+                        ? t(" (agora)")
+                        : t(" (a seguir)")}
                   </span>
                 </p>
                 <p className="text-sm text-muted-foreground">{step.description}</p>
@@ -98,16 +106,18 @@ export function RegisterSuccess({ result }: { result: RegisterResponse }) {
 
         <Alert variant="info" role="status">
           <Info aria-hidden="true" />
-          <AlertTitle>Não recebeste o email?</AlertTitle>
-          <AlertDescription>Vê a pasta de spam. O link chega em poucos minutos.</AlertDescription>
+          <AlertTitle>{t("Não recebeste o email?")}</AlertTitle>
+          <AlertDescription>
+            {t("Vê a pasta de spam. O link chega em poucos minutos.")}
+          </AlertDescription>
         </Alert>
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button asChild size="lg" variant="outline" className="h-11">
-            <Link href="/entrar">Ir para a página de entrada</Link>
+            <Link href="/entrar">{t("Ir para a página de entrada")}</Link>
           </Button>
           <Button asChild size="lg" variant="ghost" className="h-11">
-            <Link href="/">Voltar ao início</Link>
+            <Link href="/">{t("Voltar ao início")}</Link>
           </Button>
         </div>
       </CardContent>

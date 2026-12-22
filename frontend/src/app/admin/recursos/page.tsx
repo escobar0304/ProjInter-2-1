@@ -1,9 +1,15 @@
 import type { Metadata } from "next"
 
+import { DocumentTitle } from "@/components/layout/document-title"
 import { ResourcesAdmin } from "@/components/admin/resources-admin"
 
 export const metadata: Metadata = { title: "Recursos formativos" }
 
 export default function Page() {
-  return <ResourcesAdmin />
+  return (
+    <>
+      <DocumentTitle title="Recursos formativos" />
+      <ResourcesAdmin />
+    </>
+  )
 }

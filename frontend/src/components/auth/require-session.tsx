@@ -4,6 +4,7 @@ import { LoaderCircle } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useRef, type ReactNode } from "react"
 
+import { useI18n } from "@/hooks/use-i18n"
 import { useSession } from "@/hooks/use-session"
 
 /**
@@ -13,6 +14,7 @@ import { useSession } from "@/hooks/use-session"
  */
 export function RequireSession({ children }: { children: ReactNode }) {
   const { status } = useSession()
+  const { t } = useI18n()
   const router = useRouter()
   const pathname = usePathname()
   const hadSession = useRef(false)
@@ -30,7 +32,7 @@ export function RequireSession({ children }: { children: ReactNode }) {
         className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-12 text-muted-foreground"
       >
         <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-        {status === "loading" ? "A verificar a sessão…" : "A abrir a página de entrada…"}
+        {status === "loading" ? t("A verificar a sessão…") : t("A abrir a página de entrada…")}
       </div>
     )
   }

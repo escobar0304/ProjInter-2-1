@@ -1,12 +1,14 @@
 "use client"
 
 import { useApiHealth } from "@/hooks/use-api-health"
+import { useI18n } from "@/hooks/use-i18n"
 import { cn } from "@/lib/utils"
 
 /** Indicador do estado da API, útil em desenvolvimento. */
 export function ApiStatus() {
   const { isPending, isSuccess } = useApiHealth()
-  const label = isPending ? "a verificar" : isSuccess ? "online" : "indisponível"
+  const { t } = useI18n()
+  const label = isPending ? t("a verificar") : isSuccess ? t("online") : t("indisponível")
 
   return (
     <p className="flex items-center gap-2 text-xs text-muted-foreground" aria-live="polite">

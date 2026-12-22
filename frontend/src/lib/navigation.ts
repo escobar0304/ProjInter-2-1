@@ -1,8 +1,11 @@
 import { BookOpen, CalendarDays, HeartPulse, House, type LucideIcon } from "lucide-react"
 
+import type { MessageKey } from "@/lib/i18n"
+
 export type NavItem = {
   href: string
-  label: string
+  /** Texto em português; traduz-se com t() (US_C019). */
+  label: MessageKey
   icon: LucideIcon
 }
 

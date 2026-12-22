@@ -4,6 +4,7 @@ import { LayoutDashboard, LogIn, LogOut, Menu, UserRound } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 
+import { LanguageSwitcher } from "@/components/layout/language-switcher"
 import { SiteLogo } from "@/components/layout/site-logo"
 import { Button } from "@/components/ui/button"
 import {
@@ -15,6 +16,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { useI18n } from "@/hooks/use-i18n"
 import { useLogout, useSession } from "@/hooks/use-session"
 import { initials } from "@/lib/auth"
 import { publicNav } from "@/lib/navigation"
@@ -43,6 +45,7 @@ export function SiteHeader() {
   const router = useRouter()
   const { user, status, isManager } = useSession()
   const logout = useLogout()
+  const { t } = useI18n()
 
   function handleLogout() {
     logout.mutate(undefined, { onSettled: () => router.push("/") })
@@ -55,7 +58,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
         <SiteLogo />
 
-        <nav aria-label="Navegação principal" className="hidden md:block">
+        <nav aria-label={t("Navegação principal")} className="hidden md:block">
           <ul className="flex items-center gap-1">
             {publicNav.map((item) => {
               const active = isActive(pathname, item.href)
@@ -69,7 +72,7 @@ export function SiteHeader() {
                       active && "text-foreground",
                     )}
                   >
-                    {item.label}
+                    {t(item.label)}
                   </Link>
                 </li>
               )
@@ -79,17 +82,18 @@ export function SiteHeader() {
 
         {/* Ações da sessão (US_B006). Enquanto se pergunta à API, o espaço fica reservado. */}
         <div className="ml-auto hidden items-center gap-2 md:flex">
+          <LanguageSwitcher className="mr-1" />
           {status === "loading" ? <div className="h-9 w-44" aria-hidden="true" /> : null}
           {status === "guest" ? (
             <>
               <Button variant="ghost" asChild>
                 <Link href="/entrar">
                   <LogIn aria-hidden="true" />
-                  Entrar
+                  {t("Entrar")}
                 </Link>
               </Button>
               <Button asChild>
-                <Link href="/registo">Criar conta</Link>
+                <Link href="/registo">{t("Criar conta")}</Link>
               </Button>
             </>
           ) : null}
@@ -103,7 +107,7 @@ export function SiteHeader() {
                     aria-current={isActive(pathname, "/admin") ? "page" : undefined}
                   >
                     <LayoutDashboard aria-hidden="true" />
-                    Administração
+                    {t("Administração")}
                   </Link>
                 </Button>
               ) : null}
@@ -114,12 +118,12 @@ export function SiteHeader() {
                 >
                   <Avatar name={user.name} />
                   {firstName}
-                  <span className="sr-only">: o meu perfil</span>
+                  <span className="sr-only">{t(": o meu perfil")}</span>
                 </Link>
               </Button>
               <Button variant="ghost" onClick={handleLogout} disabled={logout.isPending}>
                 <LogOut aria-hidden="true" />
-                Sair
+                {t("Sair")}
               </Button>
             </>
           ) : null}
@@ -127,28 +131,29 @@ export function SiteHeader() {
 
         {/* Navegação em ecrãs pequenos (RNF01) */}
         <div className="ml-auto flex items-center gap-1 md:hidden">
+          <LanguageSwitcher className="mr-1" />
           {status === "authenticated" && user ? (
             <Link
               href="/perfil"
               className="rounded-full focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
             >
               <Avatar name={user.name} />
-              <span className="sr-only">O meu perfil</span>
+              <span className="sr-only">{t("O meu perfil")}</span>
             </Link>
           ) : null}
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">
                 <Menu />
-                <span className="sr-only">Abrir menu</span>
+                <span className="sr-only">{t("Abrir menu")}</span>
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-72">
               <SheetHeader>
-                <SheetTitle>Menu</SheetTitle>
-                <SheetDescription className="sr-only">Navegação principal</SheetDescription>
+                <SheetTitle>{t("Menu")}</SheetTitle>
+                <SheetDescription className="sr-only">{t("Navegação principal")}</SheetDescription>
               </SheetHeader>
-              <nav aria-label="Navegação principal" className="px-4">
+              <nav aria-label={t("Navegação principal")} className="px-4">
                 <ul className="flex flex-col gap-1">
                   {publicNav.map((item) => {
                     const active = isActive(pathname, item.href)
@@ -164,7 +169,7 @@ export function SiteHeader() {
                             )}
                           >
                             <item.icon className="size-4" aria-hidden="true" />
-                            {item.label}
+                            {t(item.label)}
                           </Link>
                         </SheetClose>
                       </li>
@@ -184,7 +189,7 @@ export function SiteHeader() {
                         <Button variant="outline" asChild>
                           <Link href="/admin">
                             <LayoutDashboard aria-hidden="true" />
-                            Administração
+                            {t("Administração")}
                           </Link>
                         </Button>
                       </SheetClose>
@@ -192,14 +197,15 @@ export function SiteHeader() {
                     <SheetClose asChild>
                       <Button variant="outline" asChild>
                         <Link href="/perfil">
-                          <UserRound aria-hidden="true" />O meu perfil
+                          <UserRound aria-hidden="true" />
+                          {t("O meu perfil")}
                         </Link>
                       </Button>
                     </SheetClose>
                     <SheetClose asChild>
                       <Button variant="ghost" onClick={handleLogout} disabled={logout.isPending}>
                         <LogOut aria-hidden="true" />
-                        Sair
+                        {t("Sair")}
                       </Button>
                     </SheetClose>
                   </>
@@ -207,12 +213,12 @@ export function SiteHeader() {
                   <>
                     <SheetClose asChild>
                       <Button variant="outline" asChild>
-                        <Link href="/entrar">Entrar</Link>
+                        <Link href="/entrar">{t("Entrar")}</Link>
                       </Button>
                     </SheetClose>
                     <SheetClose asChild>
                       <Button asChild>
-                        <Link href="/registo">Criar conta</Link>
+                        <Link href="/registo">{t("Criar conta")}</Link>
                       </Button>
                     </SheetClose>
                   </>
