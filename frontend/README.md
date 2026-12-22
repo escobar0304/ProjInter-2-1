@@ -47,10 +47,11 @@ src/
   components/
     ui/                 # componentes shadcn/ui
     layout/             # cabeçalho, rodapé e outros blocos do layout
-    providers.tsx       # TanStack Query
-  hooks/                # hooks com queries (ex.: use-api-health.ts)
+    providers.tsx       # TanStack Query e idioma da interface
+  hooks/                # hooks com queries (ex.: use-api-health.ts) e use-i18n.tsx
   lib/
     api.ts              # cliente da API, com validação zod
+    i18n/               # textos em inglês (en.ts) e funções de tradução
     navigation.ts       # links da navegação
     utils.ts            # cn() para juntar classes Tailwind
 ```
@@ -61,4 +62,6 @@ src/
 - **Pedidos à API:** sempre através de `apiFetch` (`src/lib/api.ts`) e de um hook com `useQuery` ou `useMutation`, com um schema zod para a resposta. Os erros chegam como `ApiError`, com o código, a mensagem e o campo em causa (ADR-0005). Nos pedidos que alteram dados, o `apiFetch` envia o token CSRF automaticamente.
 - **Export estático:** não há servidor Node.js em produção. Não se usam Server Actions, Route Handlers, `cookies()` nem rotas dinâmicas sem `generateStaticParams`. Os dados vêm da API, do lado do cliente. Para páginas de detalhe, usa-se um parâmetro no endereço (ex.: `/recursos/detalhe?id=12`).
 - **Tema:** as cores, a tipografia e os raios estão em `src/app/globals.css`. O guia de estilo (US_B003) altera-os só aí.
-- **Acessibilidade:** `lang="pt-PT"`, ligação «Saltar para o conteúdo», `aria-current` na navegação e navegação por teclado (RNF04).
+- **Textos em português e inglês (US_C019, RNF05):** cada frase escreve-se em português, no componente, com `t("…")` do `useI18n()`; a tradução fica em `src/lib/i18n/en.ts`. O `t()` só aceita frases que existam nesse ficheiro, por isso uma frase sem tradução faz falhar o `npm run typecheck` (e o CI). Variáveis entre chavetas: `t("Olá, {name}!", { name })`. Mensagens que se mostram mais tarde (zod) marcam-se com `msg("…")`; as que vêm da API passam por `tr()`, que traduz quando conhece a frase.
+- **Idioma:** com sessão, o do perfil (`preferred_language`); sem sessão, o escolhido no cabeçalho ou, se nunca foi escolhido, o do browser. Os conteúdos da API pedem-se com `?lang=` e o idioma entra na chave da query.
+- **Acessibilidade:** `lang` do documento no idioma da interface, ligação «Saltar para o conteúdo», `aria-current` na navegação e navegação por teclado (RNF04).

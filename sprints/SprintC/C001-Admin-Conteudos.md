@@ -158,6 +158,6 @@ Passou tudo, sem erros na consola.
 
 ## Pendente
 
-- Mostrar as áreas de saúde em inglês quando a interface estiver em inglês (US_C019). Por agora, o frontend pede sempre `lang=pt`.
+- ~~Mostrar as áreas de saúde em inglês quando a interface estiver em inglês.~~ Feito na US_C019.
 - Testes automáticos do frontend: o projeto ainda não tem testes de frontend. Os testes de interface entram na US_C013.
 - Carregar ficheiros (imagens e materiais) em vez de indicar o endereço, seguindo o ADR-0004 e o RNF38.
