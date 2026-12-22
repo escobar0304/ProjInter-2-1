@@ -4,6 +4,7 @@ import { AlertDialog } from "radix-ui"
 import type { ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
+import { useI18n } from "@/hooks/use-i18n"
 
 /**
  * Confirmação antes de remover um conteúdo. O foco fica em «Cancelar» e a tecla Esc
@@ -13,7 +14,7 @@ export function ConfirmDialog({
   trigger,
   title,
   description,
-  confirmLabel = "Remover",
+  confirmLabel,
   onConfirm,
 }: {
   trigger: ReactNode
@@ -22,6 +23,7 @@ export function ConfirmDialog({
   confirmLabel?: string
   onConfirm: () => void
 }) {
+  const { t } = useI18n()
   return (
     <AlertDialog.Root>
       <AlertDialog.Trigger asChild>{trigger}</AlertDialog.Trigger>
@@ -34,11 +36,11 @@ export function ConfirmDialog({
           </AlertDialog.Description>
           <div className="flex flex-wrap justify-end gap-2">
             <AlertDialog.Cancel asChild>
-              <Button variant="outline">Cancelar</Button>
+              <Button variant="outline">{t("Cancelar")}</Button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
               <Button variant="destructive" onClick={onConfirm}>
-                {confirmLabel}
+                {confirmLabel ?? t("Remover")}
               </Button>
             </AlertDialog.Action>
           </div>

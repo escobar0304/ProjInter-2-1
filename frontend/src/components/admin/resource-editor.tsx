@@ -18,6 +18,7 @@ import { StatusBadge } from "@/components/admin/status-badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useAdminForm } from "@/hooks/use-admin-form"
+import { useI18n } from "@/hooks/use-i18n"
 import {
   useAddMaterial,
   useAdminHealthAreas,
@@ -47,19 +48,22 @@ import { ApiError } from "@/lib/api"
  */
 export function ResourceEditor() {
   const searchParams = useSearchParams()
+  const { t } = useI18n()
   const raw = searchParams.get("id")
   const id = raw && /^\d+$/.test(raw) ? Number(raw) : null
   const resource = useAdminResource(id)
 
   if (id === null) return <ResourceDetails />
-  if (resource.isPending) return <p role="status">A carregar o recurso…</p>
+  if (resource.isPending) return <p role="status">{t("A carregar o recurso…")}</p>
   if (resource.isError) {
     const notFound = resource.error instanceof ApiError && resource.error.status === 404
     return (
       <div role="alert" className="grid justify-items-start gap-3">
-        <p>{notFound ? "Este recurso não existe." : "Não foi possível carregar o recurso."}</p>
+        <p>
+          {notFound ? t("Este recurso não existe.") : t("Não foi possível carregar o recurso.")}
+        </p>
         <Button asChild variant="outline">
-          <Link href="/admin/recursos">Voltar aos recursos</Link>
+          <Link href="/admin/recursos">{t("Voltar aos recursos")}</Link>
         </Button>
       </div>
     )
@@ -77,6 +81,7 @@ export function ResourceEditor() {
 
 function ResourceDetails({ resource }: { resource?: Resource }) {
   const router = useRouter()
+  const { t } = useI18n()
   const areas = useAdminHealthAreas()
   const save = useSaveResource()
   const form = useAdminForm(resourceFormSchema, resourceToForm(resource), "recurso")
@@ -92,8 +97,8 @@ function ResourceDetails({ resource }: { resource?: Resource }) {
         onSuccess: (saved) => {
           form.setMessage({
             text: resource
-              ? "Alterações guardadas."
-              : "Recurso criado. Já podes acrescentar os níveis e os materiais.",
+              ? t("Alterações guardadas.")
+              : t("Recurso criado. Já podes acrescentar os níveis e os materiais."),
             error: false,
           })
           if (!resource) router.replace(`/admin/recursos/editar?id=${saved.id}`)
@@ -104,11 +109,11 @@ function ResourceDetails({ resource }: { resource?: Resource }) {
   }
 
   const areaOptions = [
-    { value: "", label: "Escolhe a área de saúde" },
+    { value: "", label: t("Escolhe a área de saúde") },
     ...(areas.data ?? []).map((area) => ({
       value: String(area.id),
-      label: `${area.translations.pt?.title ?? `Área ${area.id}`}${
-        area.status === "published" ? "" : " (não publicada)"
+      label: `${area.translations.pt?.title ?? t("Área {id}", { id: area.id })}${
+        area.status === "published" ? "" : t(" (não publicada)")
       }`,
     })),
   ]
@@ -118,26 +123,33 @@ function ResourceDetails({ resource }: { resource?: Resource }) {
       <Button variant="ghost" size="sm" asChild className="mb-3 -ml-2">
         <Link href="/admin/recursos">
           <ArrowLeft aria-hidden="true" />
-          Recursos formativos
+          {t("Recursos formativos")}
         </Link>
       </Button>
       <AdminHeading
-        title={resource ? (name ?? "Recurso") : "Novo recurso"}
+        title={resource ? (name ?? t("Recurso")) : t("Novo recurso")}
         description={
           resource
-            ? `${resource.enrollment_count === 1 ? "1 inscrição" : `${resource.enrollment_count} inscrições`}`
-            : "Começa pelos dados principais. Os níveis e os materiais acrescentam-se a seguir."
+            ? resource.enrollment_count === 1
+              ? t("1 inscrição")
+              : t("{count} inscrições", { count: resource.enrollment_count })
+            : t("Começa pelos dados principais. Os níveis e os materiais acrescentam-se a seguir.")
         }
         action={resource ? <StatusBadge status={resource.status} /> : null}
       />
       <h2 id="recurso-titulo" className="sr-only">
-        Dados do recurso
+        {t("Dados do recurso")}
       </h2>
       <Card>
         <CardContent>
-          <form onSubmit={submit} noValidate className="grid gap-5" aria-label="Dados do recurso">
+          <form
+            onSubmit={submit}
+            noValidate
+            className="grid gap-5"
+            aria-label={t("Dados do recurso")}
+          >
             <fieldset disabled={save.isPending} className="grid min-w-0 gap-5">
-              <legend className="sr-only">Dados do recurso</legend>
+              <legend className="sr-only">{t("Dados do recurso")}</legend>
               <div className="grid gap-4 sm:grid-cols-3">
                 <SelectField
                   label="Área de saúde"
@@ -148,7 +160,7 @@ function ResourceDetails({ resource }: { resource?: Resource }) {
                 <SelectField
                   label="Estado"
                   options={STATUSES}
-                  help="Para publicar, a área de saúde tem de estar publicada."
+                  help={t("Para publicar, a área de saúde tem de estar publicada.")}
                   {...form.field("status")}
                 />
               </div>
@@ -166,7 +178,7 @@ function ResourceDetails({ resource }: { resource?: Resource }) {
                 <TextField
                   type="url"
                   label="Gravação (vídeo)"
-                  help="Para recursos sem níveis."
+                  help={t("Para recursos sem níveis.")}
                   {...form.field("video_url")}
                 />
                 <TextField type="url" label="Imagem" {...form.field("image_url")} />
@@ -176,7 +188,11 @@ function ResourceDetails({ resource }: { resource?: Resource }) {
             <Feedback message={form.message.text} error={form.message.error} />
             <div>
               <Button type="submit" disabled={save.isPending}>
-                {save.isPending ? "A guardar…" : resource ? "Guardar alterações" : "Criar recurso"}
+                {save.isPending
+                  ? t("A guardar…")
+                  : resource
+                    ? t("Guardar alterações")
+                    : t("Criar recurso")}
               </Button>
             </div>
           </form>
@@ -190,6 +206,7 @@ function ResourceDetails({ resource }: { resource?: Resource }) {
 
 function LevelsSection({ resource }: { resource: Resource }) {
   const [editing, setEditing] = useState<Level | "new" | null>(null)
+  const { t, tr } = useI18n()
   const [feedback, setFeedback] = useState({ text: "", error: false })
   const move = useMoveLevel()
   const remove = useRemoveLevel()
@@ -198,7 +215,7 @@ function LevelsSection({ resource }: { resource: Resource }) {
 
   function onError(error: unknown) {
     setFeedback({
-      text: error instanceof ApiError ? error.message : "Não foi possível alterar o nível.",
+      text: error instanceof ApiError ? tr(error.message) : t("Não foi possível alterar o nível."),
       error: true,
     })
   }
@@ -212,7 +229,7 @@ function LevelsSection({ resource }: { resource: Resource }) {
       await move.mutateAsync({ id: level.id, position: free })
       await move.mutateAsync({ id: other.id, position: level.position })
       await move.mutateAsync({ id: level.id, position: other.position })
-      setFeedback({ text: "Ordem dos níveis atualizada.", error: false })
+      setFeedback({ text: t("Ordem dos níveis atualizada."), error: false })
     } catch (error) {
       onError(error)
     }
@@ -222,16 +239,16 @@ function LevelsSection({ resource }: { resource: Resource }) {
     <Card>
       <CardHeader className="flex flex-wrap items-center justify-between gap-3">
         <CardTitle className="text-lg">
-          <h2>Níveis</h2>
+          <h2>{t("Níveis")}</h2>
         </CardTitle>
         <Button size="sm" onClick={() => setEditing("new")} disabled={editing === "new"}>
           <Plus aria-hidden="true" />
-          Novo nível
+          {t("Novo nível")}
         </Button>
       </CardHeader>
       <CardContent className="grid gap-4">
         <p className="text-sm text-muted-foreground">
-          O aluno vê os níveis por esta ordem, depois do questionário de diagnóstico.
+          {t("O aluno vê os níveis por esta ordem, depois do questionário de diagnóstico.")}
         </p>
         {editing ? (
           <LevelForm
@@ -247,11 +264,14 @@ function LevelsSection({ resource }: { resource: Resource }) {
         ) : null}
         <Feedback message={feedback.text} error={feedback.error} />
         {levels.length === 0 ? (
-          <p>Este recurso ainda não tem níveis. Sem níveis, o aluno vê a gravação do recurso.</p>
+          <p>
+            {t("Este recurso ainda não tem níveis. Sem níveis, o aluno vê a gravação do recurso.")}
+          </p>
         ) : (
           <ol className="grid gap-2">
             {levels.map((level, index) => {
-              const title = level.translations.pt?.title ?? `Nível ${level.position}`
+              const title =
+                level.translations.pt?.title ?? t("Nível {position}", { position: level.position })
               return (
                 <li
                   key={level.id}
@@ -270,7 +290,7 @@ function LevelsSection({ resource }: { resource: Resource }) {
                       onClick={() => swap(index, -1)}
                     >
                       <ArrowUp aria-hidden="true" />
-                      <span className="sr-only">Subir {title}</span>
+                      <span className="sr-only">{t("Subir {name}", { name: title })}</span>
                     </Button>
                     <Button
                       variant="ghost"
@@ -279,30 +299,37 @@ function LevelsSection({ resource }: { resource: Resource }) {
                       onClick={() => swap(index, 1)}
                     >
                       <ArrowDown aria-hidden="true" />
-                      <span className="sr-only">Descer {title}</span>
+                      <span className="sr-only">{t("Descer {name}", { name: title })}</span>
                     </Button>
                     <Button variant="ghost" size="sm" onClick={() => setEditing(level)}>
                       <Pencil aria-hidden="true" />
-                      Editar<span className="sr-only"> {title}</span>
+                      {t("Editar")}
+                      <span className="sr-only"> {title}</span>
                     </Button>
                     <ConfirmDialog
-                      title={`Remover «${title}»?`}
+                      title={t("Remover «{name}»?", { name: title })}
                       description={
                         resource.enrollment_count > 0
-                          ? "Este recurso já tem inscrições: não é possível remover níveis. Arquiva o nível em vez disso."
-                          : "O nível e os seus materiais vão ser apagados."
+                          ? t(
+                              "Este recurso já tem inscrições: não é possível remover níveis. Arquiva o nível em vez disso.",
+                            )
+                          : t("O nível e os seus materiais vão ser apagados.")
                       }
                       onConfirm={() =>
                         remove.mutate(level.id, {
                           onSuccess: () =>
-                            setFeedback({ text: `«${title}» foi removido.`, error: false }),
+                            setFeedback({
+                              text: t("«{name}» foi removido.", { name: title }),
+                              error: false,
+                            }),
                           onError,
                         })
                       }
                       trigger={
                         <Button variant="ghost" size="sm" className="text-destructive">
                           <Trash2 aria-hidden="true" />
-                          Remover<span className="sr-only"> {title}</span>
+                          {t("Remover")}
+                          <span className="sr-only"> {title}</span>
                         </Button>
                       }
                     />
@@ -329,6 +356,7 @@ function LevelForm({
   onCancel: () => void
 }) {
   const form = useAdminForm(levelFormSchema, levelToForm(level), "nivel")
+  const { t } = useI18n()
   const save = useSaveLevel(resourceId)
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -338,7 +366,12 @@ function LevelForm({
     save.mutate(
       { values, id: level?.id },
       {
-        onSuccess: () => onDone(`«${values.title_pt}» foi ${level ? "guardado" : "acrescentado"}.`),
+        onSuccess: () =>
+          onDone(
+            level
+              ? t("«{name}» foi guardado.", { name: values.title_pt })
+              : t("«{name}» foi acrescentado.", { name: values.title_pt }),
+          ),
         onError: form.fail,
       },
     )
@@ -349,10 +382,10 @@ function LevelForm({
       onSubmit={submit}
       noValidate
       className="grid gap-4 rounded-lg border bg-muted/40 p-4"
-      aria-label={level ? "Editar nível" : "Novo nível"}
+      aria-label={level ? t("Editar nível") : t("Novo nível")}
     >
       <fieldset disabled={save.isPending} className="grid min-w-0 gap-4">
-        <legend className="font-semibold">{level ? "Editar nível" : "Novo nível"}</legend>
+        <legend className="font-semibold">{level ? t("Editar nível") : t("Novo nível")}</legend>
         <div className="grid gap-4 lg:grid-cols-2">
           <LanguageGroup language="pt">
             <TextField label="Título" {...form.field("title_pt")} />
@@ -371,10 +404,10 @@ function LevelForm({
       <Feedback message={form.message.text} error={form.message.error} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" size="sm" disabled={save.isPending}>
-          {save.isPending ? "A guardar…" : level ? "Guardar nível" : "Acrescentar nível"}
+          {save.isPending ? t("A guardar…") : level ? t("Guardar nível") : t("Acrescentar nível")}
         </Button>
         <Button type="button" size="sm" variant="outline" onClick={onCancel}>
-          Cancelar
+          {t("Cancelar")}
         </Button>
       </div>
     </form>
@@ -385,6 +418,7 @@ function LevelForm({
 
 function MaterialsSection({ resource }: { resource: Resource }) {
   const add = useAddMaterial(resource.id)
+  const { t, tr } = useI18n()
   const remove = useRemoveMaterial()
   const [feedback, setFeedback] = useState({ text: "", error: false })
   const form = useAdminForm(
@@ -394,9 +428,9 @@ function MaterialsSection({ resource }: { resource: Resource }) {
   )
 
   const levelName = (id: number | null) => {
-    if (id === null) return "Todo o recurso"
+    if (id === null) return t("Todo o recurso")
     const level = resource.levels.find((item) => item.id === id)
-    return level?.translations.pt?.title ?? "Nível"
+    return level?.translations.pt?.title ?? t("Nível")
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -406,7 +440,7 @@ function MaterialsSection({ resource }: { resource: Resource }) {
     add.mutate(values, {
       onSuccess: () => {
         form.setValues({ title: "", file_url: "", language: values.language, level_id: "" })
-        setFeedback({ text: `«${values.title}» foi acrescentado.`, error: false })
+        setFeedback({ text: t("«{name}» foi acrescentado.", { name: values.title }), error: false })
       },
       onError: form.fail,
     })
@@ -416,16 +450,16 @@ function MaterialsSection({ resource }: { resource: Resource }) {
     <Card>
       <CardHeader>
         <CardTitle className="text-lg">
-          <h2>Materiais de apoio</h2>
+          <h2>{t("Materiais de apoio")}</h2>
         </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-5">
         <p className="text-sm text-muted-foreground">
-          Só os alunos inscritos, depois do diagnóstico, acedem aos materiais.
+          {t("Só os alunos inscritos, depois do diagnóstico, acedem aos materiais.")}
         </p>
         <Feedback message={feedback.text} error={feedback.error} />
         {resource.materials.length === 0 ? (
-          <p>Ainda não há materiais.</p>
+          <p>{t("Ainda não há materiais.")}</p>
         ) : (
           <ul className="grid gap-2">
             {resource.materials.map((material) => (
@@ -442,16 +476,21 @@ function MaterialsSection({ resource }: { resource: Resource }) {
                   </p>
                 </div>
                 <ConfirmDialog
-                  title={`Remover «${material.title}»?`}
-                  description="O material deixa de estar disponível para os alunos."
+                  title={t("Remover «{name}»?", { name: material.title })}
+                  description={t("O material deixa de estar disponível para os alunos.")}
                   onConfirm={() =>
                     remove.mutate(material.id, {
                       onSuccess: () =>
-                        setFeedback({ text: `«${material.title}» foi removido.`, error: false }),
+                        setFeedback({
+                          text: t("«{name}» foi removido.", { name: material.title }),
+                          error: false,
+                        }),
                       onError: (error) =>
                         setFeedback({
                           text:
-                            error instanceof ApiError ? error.message : "Não foi possível remover.",
+                            error instanceof ApiError
+                              ? tr(error.message)
+                              : t("Não foi possível remover."),
                           error: true,
                         }),
                     })
@@ -459,7 +498,8 @@ function MaterialsSection({ resource }: { resource: Resource }) {
                   trigger={
                     <Button variant="ghost" size="sm" className="text-destructive">
                       <Trash2 aria-hidden="true" />
-                      Remover<span className="sr-only"> {material.title}</span>
+                      {t("Remover")}
+                      <span className="sr-only"> {material.title}</span>
                     </Button>
                   }
                 />
@@ -470,25 +510,27 @@ function MaterialsSection({ resource }: { resource: Resource }) {
         <form
           onSubmit={submit}
           noValidate
-          aria-label="Acrescentar material"
+          aria-label={t("Acrescentar material")}
           className="grid gap-4 rounded-lg border bg-muted/40 p-4"
         >
           <fieldset disabled={add.isPending} className="grid min-w-0 gap-4 sm:grid-cols-2">
-            <legend className="font-semibold">Acrescentar material</legend>
+            <legend className="font-semibold">{t("Acrescentar material")}</legend>
             <TextField label="Título" {...form.field("title")} />
             <TextField
               type="url"
               label="Endereço do ficheiro"
-              placeholder="https://… ou /uploads/…"
+              placeholder={t("https://… ou /uploads/…")}
               {...form.field("file_url")}
             />
             <SelectField
               label="Nível"
               options={[
-                { value: "", label: "Todo o recurso" },
+                { value: "", label: t("Todo o recurso") },
                 ...resource.levels.map((level) => ({
                   value: String(level.id),
-                  label: level.translations.pt?.title ?? `Nível ${level.position}`,
+                  label:
+                    level.translations.pt?.title ??
+                    t("Nível {position}", { position: level.position }),
                 })),
               ]}
               {...form.field("level_id")}
@@ -505,7 +547,7 @@ function MaterialsSection({ resource }: { resource: Resource }) {
           <Feedback message={form.message.text} error={form.message.error} />
           <div>
             <Button type="submit" size="sm" disabled={add.isPending}>
-              {add.isPending ? "A acrescentar…" : "Acrescentar material"}
+              {add.isPending ? t("A acrescentar…") : t("Acrescentar material")}
             </Button>
           </div>
         </form>

@@ -16,6 +16,7 @@ import { StatusBadge } from "@/components/admin/status-badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { useAdminForm } from "@/hooks/use-admin-form"
+import { useI18n } from "@/hooks/use-i18n"
 import { useAdminHealthAreas, useRemoveHealthArea, useSaveHealthArea } from "@/hooks/use-admin"
 import {
   STATUSES,
@@ -30,16 +31,17 @@ import { ApiError } from "@/lib/api"
 export function HealthAreasAdmin() {
   const { data, isPending, isError, refetch } = useAdminHealthAreas()
   const remove = useRemoveHealthArea()
+  const { t, tr } = useI18n()
   const [editing, setEditing] = useState<AdminHealthArea | "new" | null>(null)
   const [feedback, setFeedback] = useState({ text: "", error: false })
 
   function handleRemove(area: AdminHealthArea) {
-    const name = area.translations.pt?.title ?? `Área ${area.id}`
+    const name = area.translations.pt?.title ?? t("Área {id}", { id: area.id })
     remove.mutate(area.id, {
-      onSuccess: (removal) => setFeedback({ text: removalMessage(removal, name), error: false }),
+      onSuccess: (removal) => setFeedback({ text: removalMessage(removal, name, t), error: false }),
       onError: (error) =>
         setFeedback({
-          text: error instanceof ApiError ? error.message : "Não foi possível remover.",
+          text: error instanceof ApiError ? tr(error.message) : t("Não foi possível remover."),
           error: true,
         }),
     })
@@ -48,12 +50,12 @@ export function HealthAreasAdmin() {
   return (
     <>
       <AdminHeading
-        title="Áreas de saúde"
-        description="Os temas em que se organizam os recursos e a biblioteca."
+        title={t("Áreas de saúde")}
+        description={t("Os temas em que se organizam os recursos e a biblioteca.")}
         action={
           <Button onClick={() => setEditing("new")} disabled={editing === "new"}>
             <Plus aria-hidden="true" />
-            Nova área
+            {t("Nova área")}
           </Button>
         }
       />
@@ -70,18 +72,18 @@ export function HealthAreasAdmin() {
           />
         ) : null}
         <Feedback message={feedback.text} error={feedback.error} />
-        {isPending ? <p role="status">A carregar as áreas de saúde…</p> : null}
+        {isPending ? <p role="status">{t("A carregar as áreas de saúde…")}</p> : null}
         {isError ? (
           <div role="alert" className="grid justify-items-start gap-3">
-            <p>Não foi possível carregar as áreas de saúde.</p>
-            <Button onClick={() => refetch()}>Tentar novamente</Button>
+            <p>{t("Não foi possível carregar as áreas de saúde.")}</p>
+            <Button onClick={() => refetch()}>{t("Tentar novamente")}</Button>
           </div>
         ) : null}
-        {data?.length === 0 ? <p>Ainda não há áreas de saúde. Cria a primeira.</p> : null}
+        {data?.length === 0 ? <p>{t("Ainda não há áreas de saúde. Cria a primeira.")}</p> : null}
         {data && data.length > 0 ? (
           <ul className="grid gap-3">
             {data.map((area) => {
-              const name = area.translations.pt?.title ?? `Área ${area.id}`
+              const name = area.translations.pt?.title ?? t("Área {id}", { id: area.id })
               return (
                 <li key={area.id}>
                   <Card className="py-4">
@@ -90,29 +92,33 @@ export function HealthAreasAdmin() {
                         <p className="font-medium break-words">{name}</p>
                         <p className="text-sm text-muted-foreground">
                           {area.resource_count === 1
-                            ? "1 recurso"
-                            : `${area.resource_count} recursos`}
-                          {area.translations.en ? " · com tradução em inglês" : ""}
+                            ? t("1 recurso")
+                            : t("{count} recursos", { count: area.resource_count })}
+                          {area.translations.en ? t(" · com tradução em inglês") : ""}
                         </p>
                       </div>
                       <StatusBadge status={area.status} />
                       <div className="flex gap-1">
                         <Button variant="ghost" size="sm" onClick={() => setEditing(area)}>
                           <Pencil aria-hidden="true" />
-                          Editar<span className="sr-only"> {name}</span>
+                          {t("Editar")}
+                          <span className="sr-only"> {name}</span>
                         </Button>
                         <ConfirmDialog
-                          title={`Remover «${name}»?`}
+                          title={t("Remover «{name}»?", { name })}
                           description={
                             area.resource_count > 0
-                              ? "Esta área tem recursos: vai ser arquivada em vez de apagada, para não perder o histórico."
-                              : "A área e os seus textos vão ser apagados."
+                              ? t(
+                                  "Esta área tem recursos: vai ser arquivada em vez de apagada, para não perder o histórico.",
+                                )
+                              : t("A área e os seus textos vão ser apagados.")
                           }
                           onConfirm={() => handleRemove(area)}
                           trigger={
                             <Button variant="ghost" size="sm" className="text-destructive">
                               <Trash2 aria-hidden="true" />
-                              Remover<span className="sr-only"> {name}</span>
+                              {t("Remover")}
+                              <span className="sr-only"> {name}</span>
                             </Button>
                           }
                         />
@@ -140,6 +146,7 @@ function HealthAreaForm({
 }) {
   const form = useAdminForm(healthAreaFormSchema, healthAreaToForm(area), "area")
   const save = useSaveHealthArea()
+  const { t } = useI18n()
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -149,7 +156,11 @@ function HealthAreaForm({
       { values, id: area?.id },
       {
         onSuccess: (saved) =>
-          onDone(`«${saved.translations.pt?.title}» foi ${area ? "guardada" : "criada"}.`),
+          onDone(
+            area
+              ? t("«{name}» foi guardada.", { name: saved.translations.pt?.title ?? "" })
+              : t("«{name}» foi criada.", { name: saved.translations.pt?.title ?? "" }),
+          ),
         onError: form.fail,
       },
     )
@@ -160,10 +171,10 @@ function HealthAreaForm({
       <CardContent>
         <form onSubmit={submit} noValidate className="grid gap-5" aria-labelledby="area-form-title">
           <h2 id="area-form-title" className="text-lg font-semibold">
-            {area ? "Editar área de saúde" : "Nova área de saúde"}
+            {area ? t("Editar área de saúde") : t("Nova área de saúde")}
           </h2>
           <fieldset disabled={save.isPending} className="grid min-w-0 gap-5">
-            <legend className="sr-only">Dados da área de saúde</legend>
+            <legend className="sr-only">{t("Dados da área de saúde")}</legend>
             <div className="grid gap-4 lg:grid-cols-2">
               <LanguageGroup language="pt">
                 <TextField label="Título" {...form.field("title_pt")} />
@@ -180,13 +191,13 @@ function HealthAreaForm({
               <SelectField
                 label="Estado"
                 options={STATUSES}
-                help="Só as áreas publicadas aparecem no site."
+                help={t("Só as áreas publicadas aparecem no site.")}
                 {...form.field("status")}
               />
               <TextField
                 type="url"
                 label="Ícone (endereço)"
-                placeholder="https://… ou /uploads/…"
+                placeholder={t("https://… ou /uploads/…")}
                 {...form.field("icon_url")}
               />
               <TextField type="url" label="Imagem (endereço)" {...form.field("image_url")} />
@@ -196,10 +207,10 @@ function HealthAreaForm({
           <Feedback message={form.message.text} error={form.message.error} />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? "A guardar…" : area ? "Guardar alterações" : "Criar área"}
+              {save.isPending ? t("A guardar…") : area ? t("Guardar alterações") : t("Criar área")}
             </Button>
             <Button type="button" variant="outline" onClick={onCancel}>
-              Cancelar
+              {t("Cancelar")}
             </Button>
           </div>
         </form>

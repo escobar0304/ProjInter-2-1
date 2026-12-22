@@ -6,6 +6,7 @@ import type { ReactNode } from "react"
 
 import { RequireSession } from "@/components/auth/require-session"
 import { Button } from "@/components/ui/button"
+import { useI18n } from "@/hooks/use-i18n"
 import { useSession } from "@/hooks/use-session"
 
 /**
@@ -22,16 +23,17 @@ export function RequireManager({ children }: { children: ReactNode }) {
 
 function ManagerOnly({ children }: { children: ReactNode }) {
   const { isManager } = useSession()
+  const { t } = useI18n()
   if (isManager) return children
   return (
     <section className="mx-auto grid w-full max-w-3xl justify-items-start gap-4 px-4 py-12">
       <ShieldAlert className="size-8 text-destructive" aria-hidden="true" />
-      <h1 className="text-2xl font-semibold">Sem acesso à administração</h1>
+      <h1 className="text-2xl font-semibold">{t("Sem acesso à administração")}</h1>
       <p className="text-muted-foreground">
-        Esta área é só para os gestores de conteúdos e os administradores da plataforma.
+        {t("Esta área é só para os gestores de conteúdos e os administradores da plataforma.")}
       </p>
       <Button asChild>
-        <Link href="/">Voltar ao início</Link>
+        <Link href="/">{t("Voltar ao início")}</Link>
       </Button>
     </section>
   )

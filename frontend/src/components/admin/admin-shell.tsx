@@ -11,9 +11,11 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { ReactNode } from "react"
 
+import { useI18n } from "@/hooks/use-i18n"
+import type { MessageKey } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
-const adminNav: { href: string; label: string; icon: LucideIcon }[] = [
+const adminNav: { href: string; label: MessageKey; icon: LucideIcon }[] = [
   { href: "/admin", label: "Início", icon: LayoutDashboard },
   { href: "/admin/recursos", label: "Recursos formativos", icon: GraduationCap },
   { href: "/admin/areas-de-saude", label: "Áreas de saúde", icon: HeartPulse },
@@ -27,11 +29,12 @@ function isActive(pathname: string, href: string) {
 /** Moldura do backoffice: navegação própria e conteúdo. */
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
+  const { t } = useI18n()
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 md:grid-cols-[13rem_1fr] md:gap-10 md:py-12">
-      <nav aria-label="Administração" className="min-w-0">
+      <nav aria-label={t("Administração")} className="min-w-0">
         <p className="mb-2 px-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          Administração
+          {t("Administração")}
         </p>
         <ul className="flex gap-1 overflow-x-auto md:grid">
           {adminNav.map((item) => {
@@ -47,7 +50,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   )}
                 >
                   <item.icon className="size-4" aria-hidden="true" />
-                  {item.label}
+                  {t(item.label)}
                 </Link>
               </li>
             )
@@ -69,6 +72,7 @@ export function AdminHeading({
   description?: string
   action?: ReactNode
 }) {
+  // O título e a descrição chegam já traduzidos (alguns têm o nome de um conteúdo).
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
