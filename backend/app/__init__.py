@@ -37,12 +37,14 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
 
 
 def _register_blueprints(app: Flask) -> None:
-    from app import auth, health, stats, users
+    from app import auth, content, health, stats, users
 
     app.register_blueprint(health.bp, url_prefix=API_PREFIX)
     app.register_blueprint(auth.bp, url_prefix=f"{API_PREFIX}/auth")
     app.register_blueprint(users.bp, url_prefix=f"{API_PREFIX}/users")
     app.register_blueprint(stats.bp, url_prefix=f"{API_PREFIX}/stats")
+    app.register_blueprint(content.bp, url_prefix=API_PREFIX)
+    app.register_blueprint(content.admin_bp, url_prefix=f"{API_PREFIX}/admin")
 
 
 def _register_login_manager() -> None:
