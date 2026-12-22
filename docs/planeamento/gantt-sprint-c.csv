@@ -1,0 +1,31 @@
+fase;us;tarefa;responsavel;inicio;fim;estado
+Planeamento;—;Entrega e apresentação da Sprint B;Equipa;2026-12-19;2026-12-19;marco
+Planeamento;US_C016;Issues, GitHub Projects e Gantt;Diogo;2026-12-22;2026-12-23;em curso
+Backoffice;US_C001;Área de administração: recursos, áreas e categorias;Diogo;2026-12-23;2026-12-29;planeado
+Backoffice;US_C002;Gestão dos questionários;Crasto;2026-12-23;2026-12-30;planeado
+Backoffice;US_C011;Gestão de utilizadores (Administrador);Diogo;2026-12-30;2027-01-03;planeado
+Percurso do aluno;US_C003;Inscrição e acesso ao conteúdo;Pedro;2026-12-23;2026-12-30;planeado
+Percurso do aluno;US_C005;Correção automática e registo dos resultados;Diogo;2026-12-28;2027-01-02;planeado
+Percurso do aluno;US_C004;Responder aos questionários;Crasto;2026-12-31;2027-01-05;planeado
+Percurso do aluno;US_C009;Histórico de inscrições e classificações;Crasto;2027-01-03;2027-01-05;planeado
+Percurso do aluno;US_C008;Badge e certificado;Pedro;2027-01-03;2027-01-06;planeado
+Percurso do aluno;US_C014;Exportação dos resultados em CSV;Diogo;2027-01-06;2027-01-07;planeado
+Métricas;US_C006;Cálculo das métricas de aprendizagem;Pedro;2026-12-27;2027-01-02;planeado
+Métricas;US_C007;Gráfico da evolução;Pedro;2027-01-02;2027-01-05;planeado
+Métricas;US_C010;Dashboard do Manager;Pedro;2027-01-05;2027-01-08;planeado
+Extra;US_C019;Conta completa: consentimento, palavra-passe e PT/EN;Diogo;2026-12-26;2027-01-06;planeado
+Extra;US_C020;Sequência de estudo e objetivos semanais;Crasto;2027-01-03;2027-01-07;planeado
+Extra;US_C021;Modo de leitura acessível;Pedro;2026-12-30;2027-01-06;planeado
+Testes;US_C012;Testes da correção e das métricas;Pedro;2027-01-04;2027-01-08;planeado
+Testes;US_C013;Testes funcionais e end-to-end;Crasto;2027-01-05;2027-01-09;planeado
+Entrega;—;Pull Requests de código abertos;Equipa;2027-01-08;2027-01-08;marco
+Entrega;—;Congelamento do código (último merge);Equipa;2027-01-09;2027-01-09;marco
+Entrega;US_C017;Poster;Crasto;2027-01-06;2027-01-10;planeado
+Entrega;US_C018;Relatório final;Crasto;2027-01-04;2027-01-12;planeado
+Entrega;US_C015;Apresentação da Sprint Review C;Diogo;2027-01-08;2027-01-12;planeado
+Entrega;—;Entrega no Moodle (23h59);Equipa;2027-01-12;2027-01-12;marco
+Entrega;—;Ensaio geral com cronómetro;Equipa;2027-01-13;2027-01-13;planeado
+Apresentações;—;BDDAD;Equipa;2027-01-14;2027-01-14;marco
+Apresentações;—;PROG3;Equipa;2027-01-15;2027-01-15;marco
+Apresentações;—;SMUL1;Equipa;2027-01-16;2027-01-16;marco
+Apresentações;—;TINT2;Equipa;2027-01-19;2027-01-19;marco

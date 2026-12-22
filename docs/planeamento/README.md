@@ -6,6 +6,7 @@ Mapas de Gantt de cada sprint, gerados a partir de um ficheiro CSV.
 |---|---|---|
 | A | [`gantt-sprint-a.csv`](gantt-sprint-a.csv) | [`gantt-sprint-a.svg`](gantt-sprint-a.svg), [`gantt-sprint-a.png`](gantt-sprint-a.png) |
 | B | [`gantt-sprint-b.csv`](gantt-sprint-b.csv) | [`gantt-sprint-b.svg`](gantt-sprint-b.svg), [`gantt-sprint-b.png`](gantt-sprint-b.png) |
+| C | [`gantt-sprint-c.csv`](gantt-sprint-c.csv) | [`gantt-sprint-c.svg`](gantt-sprint-c.svg), [`gantt-sprint-c.png`](gantt-sprint-c.png) |
 
 ## Como atualizar
 
