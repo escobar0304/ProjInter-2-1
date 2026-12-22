@@ -1,6 +1,6 @@
 "use client"
 
-import { LogIn, LogOut, Menu, UserRound } from "lucide-react"
+import { LayoutDashboard, LogIn, LogOut, Menu, UserRound } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 
@@ -41,7 +41,7 @@ function Avatar({ name, className }: { name: string; className?: string }) {
 export function SiteHeader() {
   const pathname = usePathname()
   const router = useRouter()
-  const { user, status } = useSession()
+  const { user, status, isManager } = useSession()
   const logout = useLogout()
 
   function handleLogout() {
@@ -95,6 +95,18 @@ export function SiteHeader() {
           ) : null}
           {status === "authenticated" && user ? (
             <>
+              {/* Backoffice (US_C001): só para o Manager e o Administrator. */}
+              {isManager ? (
+                <Button variant="ghost" asChild>
+                  <Link
+                    href="/admin"
+                    aria-current={isActive(pathname, "/admin") ? "page" : undefined}
+                  >
+                    <LayoutDashboard aria-hidden="true" />
+                    Administração
+                  </Link>
+                </Button>
+              ) : null}
               <Button variant="ghost" asChild className="gap-2 pl-1.5">
                 <Link
                   href="/perfil"
@@ -167,6 +179,16 @@ export function SiteHeader() {
                       <Avatar name={user.name} />
                       {user.name}
                     </p>
+                    {isManager ? (
+                      <SheetClose asChild>
+                        <Button variant="outline" asChild>
+                          <Link href="/admin">
+                            <LayoutDashboard aria-hidden="true" />
+                            Administração
+                          </Link>
+                        </Button>
+                      </SheetClose>
+                    ) : null}
                     <SheetClose asChild>
                       <Button variant="outline" asChild>
                         <Link href="/perfil">
