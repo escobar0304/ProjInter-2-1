@@ -2,11 +2,13 @@ import { z } from "zod"
 
 import { apiFetch } from "@/lib/api"
 import { ensureCsrfCookie } from "@/lib/auth"
+import { msg } from "@/lib/i18n"
 
 /**
- * Conta completa (US_C019): consentimento parental (UC05, UC06). As páginas abrem-se a
- * partir de links enviados por email, com ?token=..., muitas vezes num browser que ainda não
- * falou com a API: por isso, cada pedido garante primeiro o cookie CSRF.
+ * Conta completa (US_C019): consentimento parental (UC05, UC06) e recuperação da
+ * palavra-passe (UC08). As páginas abrem-se a partir de links enviados por email, com
+ * ?token=..., muitas vezes num browser que ainda não falou com a API: por isso, cada pedido
+ * garante primeiro o cookie CSRF.
  *
  * Estes endpoints usam sempre a API (não há versão simulada em src/mocks/auth/).
  */
@@ -54,3 +56,41 @@ export const lookupRevocation = (token: string) =>
 
 export const revokeConsent = (token: string) =>
   post("/auth/consent/revoke", consentDetailsSchema, { token })
+
+// ---------------------------------------------------------------------------
+// Recuperação da palavra-passe (UC08)
+// ---------------------------------------------------------------------------
+
+export const passwordResetRequestSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, msg("Escreve o teu email."))
+    .pipe(z.email(msg("Escreve um email válido, por exemplo nome@exemplo.pt."))),
+})
+
+export const newPasswordSchema = z
+  .object({
+    password: z
+      .string()
+      .min(8, msg("A palavra-passe precisa de pelo menos 8 caracteres."))
+      .max(128, msg("A palavra-passe pode ter até 128 caracteres."))
+      .regex(/\p{L}/u, msg("A palavra-passe precisa de pelo menos uma letra."))
+      .regex(/\d/, msg("A palavra-passe precisa de pelo menos um número.")),
+    confirmation: z.string().min(1, msg("Repete a palavra-passe nova.")),
+  })
+  .refine((data) => data.password === data.confirmation, {
+    path: ["confirmation"],
+    message: msg("As duas palavras-passe têm de ser iguais."),
+  })
+
+export type NewPasswordValues = z.input<typeof newPasswordSchema>
+
+/** Resposta 202: a mesma mensagem, exista ou não a conta (RNF32). */
+export const messageResponseSchema = z.object({ message: z.string() })
+
+export const requestPasswordReset = (email: string) =>
+  post("/auth/password-reset", messageResponseSchema, { email: email.trim().toLowerCase() })
+
+export const confirmPasswordReset = (token: string, password: string) =>
+  post("/auth/password-reset/confirm", z.null(), { token, password })

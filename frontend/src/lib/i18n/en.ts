@@ -25,6 +25,7 @@ export const en = {
   Notícia: "News item",
   Notícias: "News",
   "O meu perfil": "My profile",
+  "Palavra-passe nova": "New password",
   "Recuperar a palavra-passe": "Reset your password",
   "Criar conta": "Sign up",
   "Confirmar email": "Confirm email",
@@ -80,10 +81,33 @@ export const en = {
     "{name} has turned 18: the account no longer depends on your consent.",
   "Autorização inativa": "Consent not active",
   "Esta autorização já não está ativa.": "This consent is no longer active.",
+  "Pedir um link novo": "Request a new link",
+  "O link não é válido, já foi usado ou já expirou (vale 1 hora).":
+    "This link is not valid, has already been used or has expired (it is valid for 1 hour).",
+  "Palavra-passe alterada": "Password changed",
+  "Já podes entrar com a palavra-passe nova.": "You can now log in with your new password.",
+  "Por segurança, terminámos as sessões abertas noutros dispositivos.":
+    "For your security, we have logged you out on other devices.",
+  "Escolhe uma palavra-passe que não uses noutros sites.":
+    "Choose a password you don't use on other sites.",
+  "Não foi possível alterar a palavra-passe. Verifica a ligação e tenta novamente.":
+    "Could not change the password. Check your connection and try again.",
   "Pelo menos 8 caracteres, com letras e números.":
     "At least 8 characters, with letters and numbers.",
+  "Repetir a palavra-passe nova": "Repeat the new password",
   "A guardar…": "Saving…",
+  "Guardar palavra-passe": "Save password",
+  "Vê o teu email": "Check your email",
+  "Voltar à página de entrada": "Back to log in",
+  "Se não o encontrares, vê a pasta de spam.": "If you can't find it, check your spam folder.",
+  "Escreve o email da tua conta. Enviamos-te um link para escolheres uma palavra-passe nova.":
+    "Enter your account email. We'll send you a link to choose a new password.",
+  "Não foi possível enviar o pedido. Verifica a ligação e tenta novamente.":
+    "Could not send the request. Check your connection and try again.",
   Email: "Email",
+  "A enviar…": "Sending…",
+  "Enviar link": "Send link",
+  "Lembraste-te?": "Remembered it?",
   "{total} no total, {published} publicados": "{total} in total, {published} published",
   "Workshops e webinars, com os níveis e os materiais de apoio.":
     "Workshops and webinars, with their levels and support materials.",
@@ -340,8 +364,6 @@ export const en = {
   indisponível: "unavailable",
   "Não foi possível guardar o idioma no perfil.": "Could not save the language to your profile.",
   "A carregar…": "Loading…",
-  "Pedido de um link por email para escolher uma nova palavra-passe (UC08).":
-    "Request a link by email to choose a new password (UC08).",
   "Página em construção": "Page under construction",
   "Implementada na {userStory}.": "Implemented in {userStory}.",
   "Formação em saúde para jovens do 3.º ciclo e do ensino secundário, com workshops, webinars e uma biblioteca virtual.":
@@ -391,6 +413,8 @@ export const en = {
   "A palavra-passe pode ter até 128 caracteres.": "Your password can have up to 128 characters.",
   "A palavra-passe precisa de pelo menos uma letra.": "Your password needs at least one letter.",
   "A palavra-passe precisa de pelo menos um número.": "Your password needs at least one number.",
+  "Repete a palavra-passe nova.": "Repeat your new password.",
+  "As duas palavras-passe têm de ser iguais.": "The two passwords must match.",
   Rascunho: "Draft",
   Publicado: "Published",
   Arquivado: "Archived",
@@ -462,6 +486,8 @@ export const en = {
   "Indica o email do encarregado de educação.": "Enter your parent or guardian's email.",
   "Inicie sessão para continuar.": "Log in to continue.",
   "Já existe um nível nesta posição.": "There is already a level in this position.",
+  "Já pediste vários links. Espera um pouco e tenta novamente.":
+    "You have asked for several links. Wait a little and try again.",
   "Não foi possível tratar o pedido.": "The request could not be processed.",
   "Não tem permissão para esta ação.": "You don't have permission for this action.",
   "O aluno já fez 18 anos: a conta deixou de depender da autorização.":
@@ -486,4 +512,6 @@ export const en = {
   "Publique primeiro a área de saúde deste recurso.": "Publish this resource's health area first.",
   "Um recurso publicado tem de estar numa área de saúde publicada.":
     "A published resource must be in a published health area.",
+  "Se existir uma conta ativa com este email, vais receber um link para definir uma nova palavra-passe. O link vale 1 hora.":
+    "If there is an active account with this email, you will receive a link to set a new password. The link is valid for 1 hour.",
 } as const satisfies Record<string, string>
