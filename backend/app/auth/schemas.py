@@ -140,3 +140,23 @@ class ConsentDetails(BaseModel):
     language: LanguageCode
     document_version: str
     document: str
+
+
+# --- Recuperação da palavra-passe (US_C019) -------------------------------------------
+
+
+class PasswordResetRequest(BaseModel):
+    email: Email
+
+
+class PasswordResetConfirm(TokenRequest):
+    password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("password")
+    @classmethod
+    def password_has_letter_and_digit(cls, value: str) -> str:
+        return check_password(value)
+
+
+class MessageResponse(BaseModel):
+    message: str

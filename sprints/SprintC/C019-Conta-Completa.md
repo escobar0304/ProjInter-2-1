@@ -90,20 +90,38 @@ A regra aplica-se quando o aluno entra, quando o encarregado abre um dos links e
 - link inválido;
 - no telemóvel, sem scroll horizontal.
 
+## 3. Recuperação da palavra-passe
+
+| Pedido (`/api/v1/auth`) | Resposta |
+|---|---|
+| `POST /password-reset` `{email}` | `202` com a mesma mensagem, exista ou não a conta (RNF32). Só uma conta ativa recebe o link, válido durante 1 hora. Um pedido novo anula o link anterior. |
+| `POST /password-reset/confirm` `{token, password}` | `204`. A palavra-passe segue as regras do registo. O link só serve uma vez, as outras sessões terminam (`session_version`) e o aluno recebe um email a avisar. |
+
+O pedido tem limites, contados no registo de auditoria: 3 por email e 10 por IP, por hora (`429 too_many_attempts`, com `Retry-After`).
+
+| Página | O que faz |
+|---|---|
+| `/recuperar-palavra-passe` | Pedido do link (substitui a página em construção). Abre a partir de «Esqueceste-te da palavra-passe?», no login. |
+| `/recuperar-palavra-passe/nova?token=` | Palavra-passe nova, com confirmação |
+
+**Verificação no browser:** validação, sucesso, o link não serve duas vezes, e o login entra com a palavra-passe nova. Também em inglês.
+
 ## Testes e CI
 
 | Ficheiro | Testes | O que cobrem |
 |---|---|---|
 | `backend/tests/test_auth_consent.py` | 14 | Aceitar, recusar, decidir uma só vez, prazo expirado, retirar a autorização (e a sessão que termina), maioridade no login, nos links e no comando diário |
+| `backend/tests/test_auth_password_reset.py` | 9 | Resposta igual com e sem conta, link de uso único e com prazo, pedido novo anula o anterior, sessões terminadas, conta inativa, limites por email e por IP |
 | `backend/tests/test_email.py` | 5 | SMTP simulado: envio, STARTTLS, login, falha no envio e envio sem SMTP |
 
-A suite do backend passa de 193 para 212 testes. O CI já existente cobre tudo, sem passos novos: `ruff` e `pytest` no backend; `lint`, `typecheck` e `build` no frontend; e o Docker Compose, que já arranca com o Mailpit.
+A suite do backend passa de 193 para 221 testes. O CI já existente cobre tudo, sem passos novos: `ruff` e `pytest` no backend; `lint`, `typecheck` e `build` no frontend; e o Docker Compose, que já arranca com o Mailpit.
 
 ## Decisões
 
 - **D02: a idade-limite é 18 anos.** A lei portuguesa (Lei 58/2019, art. 16.º) permite o consentimento próprio a partir dos 13 anos nos serviços da sociedade da informação. A equipa escolheu os 18 por ser a opção mais protetora para o público-alvo, e por já ser o pressuposto das Sprints A e B.
 - **D12: aos 18 anos, o encarregado sai da conta**, como descrito em «Maioridade». A regra aplica-se no momento (login e links) e no comando diário, por isso não depende de uma tarefa agendada para estar certa.
 - **Recusar desativa a conta e retirar a autorização suspende-a.** Uma conta recusada ou suspensa não volta a ficar ativa aos 18 anos sozinha: quem a reativa é o Administrator (US_C011).
+- **Os limites do pedido de recuperação contam-se no registo de auditoria**, como os do login, sem tabela nova.
 - **Sem alterações ao schema.** Os estados, os tokens e a auditoria já existiam desde a Sprint B (`parental_consents`, `user_tokens`, `audit_events`).
 
 ## Como verificar
@@ -115,7 +133,8 @@ A suite do backend passa de 193 para 212 testes. O CI já existente cobre tudo, 
 5. Com o Docker Compose, registar um aluno com menos de 18 anos. No Mailpit (<http://localhost:8025>) estão os dois emails: a confirmação do email e o pedido ao encarregado.
 6. Abrir o link do encarregado, ler o pedido e aceitar. Chega um email com o link para retirar a autorização. O aluno já entra.
 7. Abrir o link para retirar a autorização e confirmar. A conta fica suspensa.
-8. `cd backend && pytest tests/test_auth_consent.py tests/test_email.py`.
+8. No login, «Esqueceste-te da palavra-passe?» com `ana.silva@exemplo.invalid`. Abrir o link no Mailpit, escolher uma palavra-passe nova e entrar com ela. O mesmo link já não funciona.
+9. `cd backend && pytest tests/test_auth_consent.py tests/test_auth_password_reset.py tests/test_email.py`.
 
 ## Pendente
 

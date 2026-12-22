@@ -2,10 +2,13 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
+import { SESSION_QUERY_KEY } from "@/hooks/use-session"
 import {
+  confirmPasswordReset,
   decideConsent,
   lookupConsent,
   lookupRevocation,
+  requestPasswordReset,
   revokeConsent,
   type ConsentDetails,
 } from "@/lib/account"
@@ -49,5 +52,18 @@ export function useRevokeConsent(token: string) {
     onSuccess: (details) =>
       queryClient.setQueryData<ConsentDetails>(["consent-revocation", token], details),
     onError: () => queryClient.invalidateQueries({ queryKey: ["consent-revocation", token] }),
+  })
+}
+
+export function useRequestPasswordReset() {
+  return useMutation({ mutationFn: requestPasswordReset })
+}
+
+/** A palavra-passe nova termina as sessões abertas (RNF33), incluindo a deste browser. */
+export function useConfirmPasswordReset(token: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (password: string) => confirmPasswordReset(token, password),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY }),
   })
 }
