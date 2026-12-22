@@ -41,9 +41,70 @@ Não há alterações ao backend: o idioma do perfil (`preferred_language`) já 
 - o backoffice e as áreas de saúde em inglês;
 - no telemóvel (375 px), sem scroll horizontal.
 
+## 2. Consentimento parental
+
+### Emails
+
+`backend/app/email.py` envia os emails por SMTP quando há `SMTP_HOST` e, sem ele, escreve-os no log (como nos testes). Uma falha no envio fica no log e não faz falhar o pedido.
+
+- No Docker Compose, os emails vão para o **Mailpit**, um servidor SMTP de testes que os mostra em <http://localhost:8025>. Nenhum email sai para a internet.
+- Para enviar a sério (por exemplo, numa demonstração com o Gmail), basta definir `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` e `MAIL_FROM` no `.env` (ver `.env.example`). As credenciais ficam só no `.env`, que não entra no repositório.
+- `PUBLIC_URL` é o endereço do frontend usado nos links dos emails.
+- Os textos estão em `backend/app/auth/emails.py`, em português e em inglês. Cada email sai no idioma preferido do aluno.
+
+### Pedido e decisão
+
+Os links levam um token de uso único; a base de dados guarda só o hash (como na verificação do email). O encarregado de educação não tem conta (D11).
+
+| Pedido (`/api/v1/auth`) | Resposta |
+|---|---|
+| `POST /consent/lookup` `{token}` | O pedido: estado, nome do aluno, prazos e texto legal |
+| `POST /consent/decide` `{token, decision}` | `accept` ativa a conta e envia ao encarregado o link para retirar a autorização; `refuse` desativa a conta |
+| `POST /consent/revocation/lookup` `{token}` | A autorização que se pode retirar |
+| `POST /consent/revoke` `{token}` | Retira a autorização e suspende a conta; avisa o aluno por email |
+
+Erros: `400 invalid_token`, `409 consent_already_decided` (a decisão só se toma uma vez), `410 consent_expired` (passaram os 7 dias), `409 consent_not_active` e `409 user_is_adult`. Cada decisão fica no registo de auditoria, com o encarregado como autor.
+
+| Página | O que faz |
+|---|---|
+| `/consentimento?token=` | O encarregado lê o pedido e o texto legal e aceita ou recusa. Recusar pede confirmação. Depois de respondido, o mesmo link mostra o resultado. |
+| `/consentimento/revogar?token=` | Retirar a autorização, com confirmação |
+
+O código do frontend está em `components/account/`, `hooks/use-account.ts` e `lib/account.ts`. Como os links abrem num browser que pode nunca ter falado com a API, cada pedido garante primeiro o cookie CSRF.
+
+### Maioridade (D12)
+
+Quando o aluno faz 18 anos, o encarregado de educação sai da conta:
+
+- um pedido pendente passa a `expired` e a conta fica ativa;
+- uma autorização dada passa a `expired` e o link para a retirar deixa de funcionar;
+- o aluno e, se tinha dado a autorização, o encarregado recebem um email a avisar.
+
+A regra aplica-se quando o aluno entra, quando o encarregado abre um dos links e no comando diário `flask --app wsgi auth maioridade` (no Docker: `docker compose exec api flask --app wsgi auth maioridade`).
+
+**Verificação no browser:**
+
+- registo de um aluno com 14 anos, confirmação do email e pedido ao encarregado (em PT e EN);
+- «Recusar» pede confirmação; aceitar ativa a conta, e o aluno entra;
+- retirar a autorização suspende a conta, e o login mostra «A tua conta está suspensa»;
+- link inválido;
+- no telemóvel, sem scroll horizontal.
+
 ## Testes e CI
 
-O CI já existente cobre esta parte, sem passos novos: `lint`, `typecheck` (que verifica as traduções) e `build` do frontend. O projeto ainda não tem testes de frontend (entram na US_C013).
+| Ficheiro | Testes | O que cobrem |
+|---|---|---|
+| `backend/tests/test_auth_consent.py` | 14 | Aceitar, recusar, decidir uma só vez, prazo expirado, retirar a autorização (e a sessão que termina), maioridade no login, nos links e no comando diário |
+| `backend/tests/test_email.py` | 5 | SMTP simulado: envio, STARTTLS, login, falha no envio e envio sem SMTP |
+
+A suite do backend passa de 193 para 212 testes. O CI já existente cobre tudo, sem passos novos: `ruff` e `pytest` no backend; `lint`, `typecheck` e `build` no frontend; e o Docker Compose, que já arranca com o Mailpit.
+
+## Decisões
+
+- **D02: a idade-limite é 18 anos.** A lei portuguesa (Lei 58/2019, art. 16.º) permite o consentimento próprio a partir dos 13 anos nos serviços da sociedade da informação. A equipa escolheu os 18 por ser a opção mais protetora para o público-alvo, e por já ser o pressuposto das Sprints A e B.
+- **D12: aos 18 anos, o encarregado sai da conta**, como descrito em «Maioridade». A regra aplica-se no momento (login e links) e no comando diário, por isso não depende de uma tarefa agendada para estar certa.
+- **Recusar desativa a conta e retirar a autorização suspende-a.** Uma conta recusada ou suspensa não volta a ficar ativa aos 18 anos sozinha: quem a reativa é o Administrator (US_C011).
+- **Sem alterações ao schema.** Os estados, os tokens e a auditoria já existiam desde a Sprint B (`parental_consents`, `user_tokens`, `audit_events`).
 
 ## Como verificar
 
@@ -51,7 +112,14 @@ O CI já existente cobre esta parte, sem passos novos: `lint`, `typecheck` (que 
 2. Abrir a página num browser em inglês: a interface aparece em inglês. Trocar PT/EN no cabeçalho e recarregar: a escolha mantém-se.
 3. Entrar como `marta.ferreira@exemplo.invalid`, mudar para EN e abrir `/perfil` e `/admin`: o idioma preferido passou a inglês.
 4. Apagar uma tradução de `en.ts` e correr `npm run typecheck`: falha.
+5. Com o Docker Compose, registar um aluno com menos de 18 anos. No Mailpit (<http://localhost:8025>) estão os dois emails: a confirmação do email e o pedido ao encarregado.
+6. Abrir o link do encarregado, ler o pedido e aceitar. Chega um email com o link para retirar a autorização. O aluno já entra.
+7. Abrir o link para retirar a autorização e confirmar. A conta fica suspensa.
+8. `cd backend && pytest tests/test_auth_consent.py tests/test_email.py`.
 
 ## Pendente
 
 - **Notícias e agenda:** os textos são mocks em português, à espera da API da biblioteca.
+- **RF49:** eliminar os dados do menor 30 dias depois de uma revogação, e o pedido de eliminação imediata pelo encarregado. Fica para depois da Sprint C.
+- **Texto legal em inglês:** os dados de exemplo só têm o texto do consentimento em português. Se não houver versão em inglês, o encarregado vê a portuguesa.
+- **Agendamento:** o comando `flask auth maioridade` não está agendado no Docker Compose. A regra já se aplica no login e nos links.

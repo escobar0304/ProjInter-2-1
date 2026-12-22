@@ -47,6 +47,7 @@ src/
   components/
     ui/                 # componentes shadcn/ui
     layout/             # cabeçalho, rodapé e outros blocos do layout
+    account/            # consentimento parental (US_C019)
     providers.tsx       # TanStack Query e idioma da interface
   hooks/                # hooks com queries (ex.: use-api-health.ts) e use-i18n.tsx
   lib/
