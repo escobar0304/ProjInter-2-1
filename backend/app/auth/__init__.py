@@ -5,7 +5,7 @@ User Stories: US_B010 (João Crasto), US_B011 e US_C019 (Diogo Escobar).
 Organização do módulo (ADR-0007):
 - routes.py: endpoints HTTP; validam o pedido e chamam o serviço;
 - services.py: regras de negócio e transações do registo e da sessão;
-- consent.py: consentimento parental e maioridade (US_C019);
+- consent.py e recovery.py: consentimento parental e recuperação da palavra-passe (US_C019);
 - emails.py: textos dos emails, em português e em inglês;
 - schemas.py: formato dos pedidos e das respostas (pydantic).
 """

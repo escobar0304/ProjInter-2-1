@@ -103,6 +103,37 @@ TEXTS = {
             "Thank you for supporting {name} on the platform.",
         ),
     },
+    "password_reset": {
+        "pt": (
+            "Recuperar a palavra-passe",
+            "Olá, {name}!\n\n"
+            "Pediste para definir uma nova palavra-passe. Abre este link na próxima hora:\n"
+            "{link}\n\n"
+            "O link só funciona uma vez. Se não foste tu, ignora este email: a tua "
+            "palavra-passe não muda.",
+        ),
+        "en": (
+            "Reset your password",
+            "Hi, {name}!\n\n"
+            "You asked to set a new password. Open this link within the next hour:\n{link}\n\n"
+            "The link only works once. If this was not you, please ignore this email: your "
+            "password will not change.",
+        ),
+    },
+    "password_changed": {
+        "pt": (
+            "A tua palavra-passe foi alterada",
+            "Olá, {name}.\n\n"
+            "A palavra-passe da tua conta foi alterada e as outras sessões terminaram.\n"
+            "Se não foste tu, pede já uma nova palavra-passe em {link}",
+        ),
+        "en": (
+            "Your password was changed",
+            "Hi, {name}.\n\n"
+            "Your account password was changed and your other sessions were signed out.\n"
+            "If this was not you, request a new password now at {link}",
+        ),
+    },
 }
 
 

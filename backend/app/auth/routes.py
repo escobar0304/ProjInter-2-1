@@ -3,10 +3,13 @@
 from flask import request
 from flask_login import current_user, login_required
 
-from app.auth import bp, consent, services
+from app.auth import bp, consent, recovery, services
 from app.auth.schemas import (
     ConsentDecisionRequest,
     LoginRequest,
+    MessageResponse,
+    PasswordResetConfirm,
+    PasswordResetRequest,
     RegisterRequest,
     TokenRequest,
     VerifyEmailRequest,
@@ -84,3 +87,22 @@ def consent_revoke():
     """UC06, RF45: retira a autorização e suspende a conta do Minor."""
     payload = parse_body(TokenRequest)
     return consent.revoke(payload.token).model_dump(mode="json")
+
+
+# --- Recuperação da palavra-passe (US_C019) -------------------------------------------
+
+
+@bp.post("/password-reset")
+def password_reset():
+    """UC08: envia o link, se a conta existir. A resposta é sempre a mesma (RNF32)."""
+    payload = parse_body(PasswordResetRequest)
+    message = recovery.request_reset(payload.email, request.remote_addr or "")
+    return MessageResponse(message=message).model_dump(), 202
+
+
+@bp.post("/password-reset/confirm")
+def password_reset_confirm():
+    """UC08: define a palavra-passe nova e termina as outras sessões."""
+    payload = parse_body(PasswordResetConfirm)
+    recovery.reset_password(payload.token, payload.password)
+    return "", 204
