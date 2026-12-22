@@ -91,4 +91,4 @@ Os pedidos de exportação e de eliminação ficam no registo de auditoria (RNF3
 
 Os pressupostos S1 a S6 estão no [inventário de dados pessoais](inventario-dados-pessoais.md#5-pressupostos). Os que afetam o consentimento dependem da dúvida D12, acrescentada ao [levantamento de requisitos](../requisitos/furps.md#6-dúvidas-para-esclarecer-com-o-cliente):
 
-- D12: o que acontece aos dados de um Minor quando o consentimento é revogado (S1) e quando o Minor faz 18 anos (S2)?
+- D12: o que acontece aos dados de um Minor quando o consentimento é revogado (S1) e quando o Minor faz 18 anos (S2)? A equipa decidiu na US_C019: a revogação suspende a conta e, aos 18 anos, o consentimento parental deixa de ser necessário (S2). A eliminação ao fim de 30 dias (S1, RF49) ainda não está implementada.

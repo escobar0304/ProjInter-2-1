@@ -125,7 +125,7 @@ Enquanto as dúvidas do [levantamento de requisitos](../requisitos/furps.md) nã
 | Dúvida | Pressuposto | Termos afetados |
 |---|---|---|
 | D01 | O Diagnostic Questionnaire tem, por omissão, até 2 Attempts; o máximo é configurável no Questionnaire. O "pré" do Learning Gain é o Score da 1.ª Attempt, que mede o conhecimento antes de qualquer contacto com as Questions. | Questionnaire, Diagnostic Questionnaire, Learning Gain |
-| D02 | A idade-limite para pedir o Parental Consent é 18 anos. | Minor |
+| D02 | A idade-limite para pedir o Parental Consent é 18 anos. Decisão da equipa na US_C019. | Minor |
 | D04 | O Final Questionnaire pode ser repetido, até ao máximo configurado no Questionnaire. O Badge e o Certificate são atribuídos na primeira Attempt com 85% ou mais. O "pós" do Learning Gain é o Score da 1.ª Attempt, para comparar nas mesmas condições do "pré". | Questionnaire, Final Questionnaire, Learning Gain |
 | D05 | O Certificate é gerado pela plataforma e contém o nome do User, o Training Resource, a data e o Score. | Certificate |
 | D06 | Um User ativo é um User com sessão iniciada nos últimos 30 dias. | Indicator |
@@ -134,6 +134,7 @@ Enquanto as dúvidas do [levantamento de requisitos](../requisitos/furps.md) nã
 | D09 | Há um só Badge por Training Resource. | Badge |
 | D10 | Os Weekly Highlights são escolhidos pelo Manager. | Weekly Highlight |
 | D11 | O Guardian responde pelo link do email e não tem conta. | Guardian, Parental Consent |
+| D12 | Quando o Guardian revoga o Parental Consent, a conta do Minor fica suspensa. Quando o Minor faz 18 anos, deixa de precisar do Parental Consent: um pedido pendente fica expirado e a conta é ativada, o link de revogação deixa de funcionar e, se tinha dado a autorização, o Guardian é avisado por email. Decisão da equipa na US_C019. | Minor, Guardian, Parental Consent |
 
 Pressupostos da equipa sem dúvida associada:
 
