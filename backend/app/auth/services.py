@@ -23,8 +23,8 @@ from flask_login import login_user, logout_user
 from sqlalchemy import exists, func, select
 from sqlalchemy.exc import IntegrityError
 
+from app.auth import emails
 from app.auth.schemas import RegisterRequest, RegisterResponse
-from app.email import send_email
 from app.errors import ApiError
 from app.extensions import db
 from app.models import (
@@ -216,24 +216,11 @@ def _latest_legal_document(kind: str, language: str) -> LegalDocument:
 
 
 def _send_verification_email(user: User, token: str) -> None:
-    send_email(
-        user.email,
-        "Confirma o teu email",
-        f"Olá, {user.name}!\n"
-        "Para ativares a tua conta, abre este link nas próximas 24 horas:\n"
-        f"/verificar-email?token={token}",
-    )
+    emails.send("verify_email", user, path=f"/verificar-email?token={token}")
 
 
 def _send_consent_request(user: User, guardian_email: str, token: str) -> None:
-    send_email(
-        guardian_email,
-        "Pedido de autorização para a conta de um menor",
-        f"{user.name} criou uma conta na Plataforma de Literacia em Saúde e indicou este "
-        "email como o do encarregado de educação.\n"
-        "Para ler a informação e autorizar ou recusar, abra este link nos próximos 7 dias:\n"
-        f"/consentimento?token={token}",
-    )
+    emails.send("consent_request", user, to=guardian_email, path=f"/consentimento?token={token}")
 
 
 # --- Início de sessão (US_B011) -------------------------------------------------------
@@ -300,6 +287,13 @@ def log_in(email: str, password: str, ip: str) -> User:
         _fail(None, key, ip, now, INVALID_CREDENTIALS)
     if not verify_password(user.password_hash, password):
         _fail(user, key, ip, now, INVALID_CREDENTIALS)
+
+    # D12: quem fez entretanto 18 anos deixa de depender do consentimento.
+    from app.auth.consent import apply_majority
+
+    if apply_majority(user):
+        db.session.flush()
+        db.session.refresh(user, ["account_status"])
 
     inactive = INACTIVE_ACCOUNTS.get(user.account_status.code)
     if inactive:

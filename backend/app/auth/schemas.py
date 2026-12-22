@@ -4,7 +4,7 @@ Só os campos previstos entram (RNF37): os campos a mais num pedido são ignorad
 """
 
 import re
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, BeforeValidator, Field, StringConstraints, field_validator
@@ -30,6 +30,13 @@ GenderCode = Literal["female", "male", "other", "prefer_not_to_say"]
 LanguageCode = Literal["pt", "en"]
 
 
+def check_password(value: str) -> str:
+    """Pelo menos uma letra e um número, como no formulário de registo."""
+    if not any(char.isalpha() for char in value) or not re.search(r"[0-9]", value):
+        raise ValueError("A palavra-passe precisa de pelo menos uma letra e um número.")
+    return value
+
+
 class RegisterRequest(BaseModel):
     """Corpo de POST /api/v1/auth/register (registerRequestSchema em src/lib/auth.ts).
 
@@ -50,10 +57,7 @@ class RegisterRequest(BaseModel):
     @field_validator("password")
     @classmethod
     def password_has_letter_and_digit(cls, value: str) -> str:
-        """Pelo menos uma letra e um número, como no formulário de registo."""
-        if not any(char.isalpha() for char in value) or not re.search(r"[0-9]", value):
-            raise ValueError("A palavra-passe precisa de pelo menos uma letra e um número.")
-        return value
+        return check_password(value)
 
     @field_validator("birth_date")
     @classmethod
@@ -108,3 +112,51 @@ class SessionUser(BaseModel):
 
 def session_response(user: User) -> dict:
     return {"user": SessionUser.from_user(user).model_dump()}
+
+
+# --- Consentimento parental (US_C019) ------------------------------------------------
+
+
+class TokenRequest(BaseModel):
+    """Corpo com o token de um link enviado por email."""
+
+    token: str = Field(min_length=1, max_length=255)
+
+
+class ConsentDecisionRequest(TokenRequest):
+    decision: Literal["accept", "refuse"]
+
+
+class ConsentDetails(BaseModel):
+    """O pedido de consentimento como o Guardian o vê (UC05, UC06)."""
+
+    status: Literal["pending", "accepted", "refused", "revoked", "expired"]
+    minor_name: str
+    guardian_email: str
+    requested_at: datetime
+    expires_at: datetime
+    decided_at: datetime | None
+    revoked_at: datetime | None
+    language: LanguageCode
+    document_version: str
+    document: str
+
+
+# --- Recuperação da palavra-passe (US_C019) -------------------------------------------
+
+
+class PasswordResetRequest(BaseModel):
+    email: Email
+
+
+class PasswordResetConfirm(TokenRequest):
+    password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("password")
+    @classmethod
+    def password_has_letter_and_digit(cls, value: str) -> str:
+        return check_password(value)
+
+
+class MessageResponse(BaseModel):
+    message: str
