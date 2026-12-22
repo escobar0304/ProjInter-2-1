@@ -7,20 +7,22 @@ import { Button } from "@/components/ui/button"
 import { useI18n } from "@/hooks/use-i18n"
 
 /**
- * Confirmação antes de remover um conteúdo. O foco fica em «Cancelar» e a tecla Esc
- * fecha a janela (RNF04).
+ * Confirmação antes de remover um conteúdo ou de alterar uma conta. O foco fica em
+ * «Cancelar» e a tecla Esc fecha a janela (RNF04).
  */
 export function ConfirmDialog({
   trigger,
   title,
   description,
   confirmLabel,
+  destructive = true,
   onConfirm,
 }: {
   trigger: ReactNode
   title: string
   description: ReactNode
   confirmLabel?: string
+  destructive?: boolean
   onConfirm: () => void
 }) {
   const { t } = useI18n()
@@ -39,7 +41,7 @@ export function ConfirmDialog({
               <Button variant="outline">{t("Cancelar")}</Button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
-              <Button variant="destructive" onClick={onConfirm}>
+              <Button variant={destructive ? "destructive" : "default"} onClick={onConfirm}>
                 {confirmLabel ?? t("Remover")}
               </Button>
             </AlertDialog.Action>
