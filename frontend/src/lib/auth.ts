@@ -220,7 +220,7 @@ export type VerifyEmailResponse = z.infer<typeof verifyEmailResponseSchema>
  * O link costuma abrir-se num browser que ainda não falou com a API, sem o cookie CSRF.
  * Nesse caso, um pedido GET à API cria-o antes do POST.
  */
-async function ensureCsrfCookie() {
+export async function ensureCsrfCookie() {
   if (!document.cookie.split("; ").some((part) => part.startsWith("csrf_token="))) {
     await apiFetch("/health", z.unknown())
   }

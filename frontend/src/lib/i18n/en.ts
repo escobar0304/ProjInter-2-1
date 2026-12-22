@@ -14,6 +14,8 @@ export const en = {
   "Recurso formativo": "Training resource",
   "Recursos formativos": "Training resources",
   Agenda: "Events",
+  "Autorização parental": "Parental consent",
+  "Retirar a autorização": "Withdraw consent",
   Entrar: "Log in",
   "Página não encontrada": "Page not found",
   "Erro 404": "Error 404",
@@ -26,7 +28,58 @@ export const en = {
   "Recuperar a palavra-passe": "Reset your password",
   "Criar conta": "Sign up",
   "Confirmar email": "Confirm email",
+  "Link inválido": "Invalid link",
+  "O link não é válido. Abre-o a partir do email que recebeste.":
+    "This link is not valid. Open it from the email you received.",
+  "A abrir o pedido…": "Opening the request…",
   "Tentar novamente": "Try again",
+  "Não foi possível abrir o pedido. Verifica a ligação à internet e tenta novamente.":
+    "Could not open the request. Check your internet connection and try again.",
+  "{name} criou uma conta na plataforma Literacia em Saúde e indicou este email ({email}) como encarregado de educação.":
+    "{name} created an account on the Health Literacy platform and gave this email ({email}) as their parent or guardian.",
+  "Como tem menos de 18 anos, a conta só fica ativa com a sua autorização. O pedido é válido até {date}.":
+    "Because they are under 18, the account is only activated with your consent. This request is valid until {date}.",
+  "Termos da autorização": "Consent terms",
+  "Versão {version}": "Version {version}",
+  "Não foi possível enviar a resposta. Tenta novamente.":
+    "Could not send your answer. Please try again.",
+  "Se aceitar, enviamos-lhe um email com um link para retirar a autorização quando quiser.":
+    "If you accept, we will email you a link to withdraw your consent at any time.",
+  "Aceitar e ativar a conta": "Accept and activate the account",
+  "Recusar o pedido?": "Refuse the request?",
+  "A conta de {name} não vai ser ativada. Esta resposta não pode ser alterada.":
+    "{name}'s account will not be activated. This answer cannot be changed.",
+  Recusar: "Refuse",
+  "Conhecer a plataforma": "Explore the platform",
+  "Autorização dada": "Consent given",
+  "A conta de {name} está ativa. Obrigado!": "{name}'s account is now active. Thank you!",
+  "Enviámos-lhe um email com o link para retirar a autorização, se mudar de ideias.":
+    "We have emailed you a link to withdraw your consent if you change your mind.",
+  "Pedido recusado": "Request refused",
+  "A conta de {name} não vai ser ativada.": "{name}'s account will not be activated.",
+  "Autorização retirada": "Consent withdrawn",
+  "Retirou a autorização em {date}. A conta de {name} está suspensa.":
+    "You withdrew your consent on {date}. {name}'s account is suspended.",
+  "Pedido expirado": "Request expired",
+  "Este pedido já não pode ser respondido: passou o prazo de 7 dias ou {name} já fez 18 anos.":
+    "This request can no longer be answered: the 7-day deadline has passed or {name} has turned 18.",
+  "A abrir a autorização…": "Opening the consent…",
+  "Não foi possível abrir a autorização. Verifica a ligação à internet e tenta novamente.":
+    "Could not open the consent. Check your internet connection and try again.",
+  "Retirar a autorização?": "Withdraw consent?",
+  "A conta de {name} fica suspensa e deixa de poder entrar na plataforma. Esta ação não pode ser desfeita por este link.":
+    "{name}'s account will be suspended and they will no longer be able to log in. This cannot be undone with this link.",
+  "Retirar autorização": "Withdraw consent",
+  "Autorizou a conta de {name} em {date}.": "You consented to {name}'s account on {date}.",
+  "Se retirar a autorização, a conta fica suspensa. Para a voltar a ativar, fale com a escola.":
+    "If you withdraw your consent, the account is suspended. To reactivate it, please contact the school.",
+  "Não foi possível retirar a autorização. Tenta novamente.":
+    "Could not withdraw the consent. Please try again.",
+  "A autorização já não é precisa": "Consent is no longer needed",
+  "{name} já fez 18 anos: a conta deixou de depender da sua autorização.":
+    "{name} has turned 18: the account no longer depends on your consent.",
+  "Autorização inativa": "Consent not active",
+  "Esta autorização já não está ativa.": "This consent is no longer active.",
   "Pelo menos 8 caracteres, com letras e números.":
     "At least 8 characters, with letters and numbers.",
   "A guardar…": "Saving…",
@@ -402,12 +455,17 @@ export const en = {
   "Este campo é obrigatório.": "This field is required.",
   "Este email já está registado.": "This email is already registered.",
   "Este método não é permitido neste endereço.": "This method is not allowed at this address.",
+  "Este pedido expirou e já não pode ser respondido.":
+    "This request has expired and can no longer be answered.",
+  "Este pedido já foi respondido.": "This request has already been answered.",
   "Há dados inválidos no pedido.": "The request has invalid data.",
   "Indica o email do encarregado de educação.": "Enter your parent or guardian's email.",
   "Inicie sessão para continuar.": "Log in to continue.",
   "Já existe um nível nesta posição.": "There is already a level in this position.",
   "Não foi possível tratar o pedido.": "The request could not be processed.",
   "Não tem permissão para esta ação.": "You don't have permission for this action.",
+  "O aluno já fez 18 anos: a conta deixou de depender da autorização.":
+    "The student has turned 18: the account no longer depends on consent.",
   "O endereço tem de começar por https://, http:// ou /.":
     "The address must start with https://, http:// or /.",
   "O material não existe.": "The material does not exist.",
