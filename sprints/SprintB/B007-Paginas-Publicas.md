@@ -80,7 +80,7 @@ Campos obrigatórios do objeto, com `description` e `url` anuláveis. `starts_at
 
 ## Mocks e integração
 
-As respostas de exemplo ficam em [health-areas.json](../../frontend/src/mocks/biblioteca/health-areas.json), [news.json](../../frontend/src/mocks/biblioteca/news.json) e [activities.json](../../frontend/src/mocks/biblioteca/activities.json). São listas já traduzidas, filtradas e ordenadas. A agenda mock é uma resposta fixa com as duas atividades de janeiro de 2027, permitindo a demonstração de 19/12/2026.
+As respostas de exemplo ficam em `health-areas.json` (substituído pela API na US_C001), [news.json](../../frontend/src/mocks/biblioteca/news.json) e [activities.json](../../frontend/src/mocks/biblioteca/activities.json). São listas já traduzidas, filtradas e ordenadas. A agenda mock é uma resposta fixa com as duas atividades de janeiro de 2027, permitindo a demonstração de 19/12/2026.
 
 O [carregador](../../frontend/src/lib/library.ts) valida as respostas com zod e simula a consulta do detalhe e o respetivo erro 404. Os [hooks](../../frontend/src/hooks/use-library.ts) gerem o carregamento com TanStack Query. As páginas apresentam diretamente os dados recebidos.
 

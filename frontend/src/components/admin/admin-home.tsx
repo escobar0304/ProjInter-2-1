@@ -1,0 +1,80 @@
+"use client"
+
+import { FolderTree, GraduationCap, HeartPulse, type LucideIcon } from "lucide-react"
+import Link from "next/link"
+
+import { AdminHeading } from "@/components/admin/admin-shell"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { useAdminCategories, useAdminHealthAreas, useAdminResources } from "@/hooks/use-admin"
+import { useSession } from "@/hooks/use-session"
+
+const noFilters = {}
+
+/** Entrada do backoffice: um atalho por tipo de conteúdo, com os totais. */
+export function AdminHome() {
+  const { user } = useSession()
+  const areas = useAdminHealthAreas()
+  const categories = useAdminCategories()
+  const resources = useAdminResources(noFilters)
+
+  const count = (data: { status: string }[] | undefined) => {
+    if (!data) return "…"
+    const published = data.filter((item) => item.status === "published").length
+    return `${data.length} no total, ${published} publicados`
+  }
+
+  const sections: { href: string; title: string; text: string; total: string; icon: LucideIcon }[] =
+    [
+      {
+        href: "/admin/recursos",
+        title: "Recursos formativos",
+        text: "Workshops e webinars, com os níveis e os materiais de apoio.",
+        total: count(resources.data),
+        icon: GraduationCap,
+      },
+      {
+        href: "/admin/areas-de-saude",
+        title: "Áreas de saúde",
+        text: "Os temas que organizam os recursos e a biblioteca.",
+        total: count(areas.data),
+        icon: HeartPulse,
+      },
+      {
+        href: "/admin/categorias",
+        title: "Categorias",
+        text: "Os tipos de publicação da biblioteca virtual.",
+        total: count(categories.data),
+        icon: FolderTree,
+      },
+    ]
+
+  return (
+    <>
+      <AdminHeading
+        title="Administração"
+        description={`Olá, ${user?.name.split(/\s+/)[0] ?? ""}. O que queres gerir hoje?`}
+      />
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {sections.map((section) => (
+          <li key={section.href}>
+            <Link
+              href={section.href}
+              className="block h-full rounded-xl focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
+              <Card className="h-full transition-colors hover:bg-accent/50">
+                <CardHeader>
+                  <section.icon className="mb-2 size-7 text-primary" aria-hidden="true" />
+                  <h2 className="text-lg font-semibold">{section.title}</h2>
+                </CardHeader>
+                <CardContent className="grid gap-2">
+                  <p className="text-sm text-muted-foreground">{section.text}</p>
+                  <p className="text-sm font-medium">{section.total}</p>
+                </CardContent>
+              </Card>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
