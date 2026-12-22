@@ -32,6 +32,18 @@ class Config:
 
     JSON_SORT_KEYS = False
 
+    # Endereço do site, para os links dos emails (verificação, consentimento, recuperação).
+    PUBLIC_URL = os.environ.get("PUBLIC_URL", "http://localhost:8080")
+
+    # Emails (US_C019). Sem SMTP_HOST, os emails só são escritos no log (app/email.py).
+    # As credenciais vêm sempre do ambiente (.env), nunca do repositório.
+    SMTP_HOST = os.environ.get("SMTP_HOST", "")
+    SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
+    SMTP_STARTTLS = os.environ.get("SMTP_STARTTLS", "true").lower() == "true"
+    SMTP_USERNAME = os.environ.get("SMTP_USERNAME", "")
+    SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
+    MAIL_FROM = os.environ.get("MAIL_FROM", "Literacia em Saúde <nao-responder@literacia.invalid>")
+
 
 class DevelopmentConfig(Config):
     # Em desenvolvimento não há HTTPS.
@@ -42,6 +54,8 @@ class DevelopmentConfig(Config):
 
 class TestingConfig(DevelopmentConfig):
     TESTING = True
+    # Os testes leem os links no log: nunca enviam emails, mesmo com SMTP_HOST no ambiente.
+    SMTP_HOST = ""
     SQLALCHEMY_DATABASE_URI = os.environ.get(
         "TEST_DATABASE_URL", "postgresql+psycopg://postgres:postgres@localhost:5432/plataforma_test"
     )
