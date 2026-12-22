@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { ApiError, apiFetch } from "@/lib/api"
+import { msg } from "@/lib/i18n"
 import news from "@/mocks/biblioteca/news.json"
 import activities from "@/mocks/biblioteca/activities.json"
 
@@ -46,13 +47,13 @@ export async function loadActivities() {
 export async function loadNewsItem(value: string | null) {
   const item = news.find((item) => String(item.id) === value)
   if (!item) {
-    throw new ApiError(404, { code: "not_found", message: "Notícia não encontrada." })
+    throw new ApiError(404, { code: "not_found", message: msg("Notícia não encontrada.") })
   }
   return newsItemSchema.parse(item)
 }
 
-export function formatLibraryDate(value: string, withTime = false) {
-  return new Intl.DateTimeFormat("pt-PT", {
+export function formatLibraryDate(value: string, withTime = false, locale = "pt-PT") {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "long",
     ...(withTime ? { timeStyle: "short" as const } : {}),
     timeZone: "Europe/Lisbon",

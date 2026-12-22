@@ -3,17 +3,19 @@
 import { HeartPulse } from "lucide-react"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { useHealthAreas } from "@/hooks/use-library"
+import { useI18n } from "@/hooks/use-i18n"
 import { LibrarySection, LibraryFeedback } from "./library-section"
 
 export function HealthAreasView() {
+  const { t } = useI18n()
   const { data, isPending, isError, refetch } = useHealthAreas()
   return (
     <LibrarySection
-      title="Áreas de saúde"
-      description="Descobre os temas das atividades da plataforma."
+      title={t("Áreas de saúde")}
+      description={t("Descobre os temas das atividades da plataforma.")}
     >
       <LibraryFeedback isPending={isPending} isError={isError} onRetry={() => refetch()} />
-      {data?.length === 0 && <p role="status">Ainda não há áreas de saúde publicadas.</p>}
+      {data?.length === 0 && <p role="status">{t("Ainda não há áreas de saúde publicadas.")}</p>}
       {data && (
         <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {data.map((area) => (

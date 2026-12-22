@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { ApiError, apiFetch } from "@/lib/api"
+import { msg } from "@/lib/i18n"
 import * as mockAuth from "@/mocks/auth"
 
 /**
@@ -21,10 +22,10 @@ export const ADULT_AGE = 18
 export const SCHOOL_YEARS = [7, 8, 9, 10, 11, 12] as const
 
 export const GENDERS = [
-  { value: "female", label: "Feminino" },
-  { value: "male", label: "Masculino" },
-  { value: "other", label: "Outro" },
-  { value: "prefer_not_to_say", label: "Prefiro não indicar" },
+  { value: "female", label: msg("Feminino") },
+  { value: "male", label: msg("Masculino") },
+  { value: "other", label: msg("Outro") },
+  { value: "prefer_not_to_say", label: msg("Prefiro não indicar") },
 ] as const
 
 export const LANGUAGES = [
@@ -68,7 +69,7 @@ export function isMinor(birthDate: Date, today = new Date()): boolean {
 // Registo (UC01 e UC03)
 // ---------------------------------------------------------------------------
 
-const emailMessage = "Escreve um email válido, por exemplo nome@exemplo.pt."
+const emailMessage = msg("Escreve um email válido, por exemplo nome@exemplo.pt.")
 
 /**
  * Formulário de registo. Segue o modelo relacional (tabela users) e o fluxograma
@@ -80,45 +81,45 @@ export const registerFormSchema = z
     name: z
       .string()
       .trim()
-      .min(1, "Escreve o teu nome.")
-      .max(100, "O nome pode ter até 100 caracteres."),
+      .min(1, msg("Escreve o teu nome."))
+      .max(100, msg("O nome pode ter até 100 caracteres.")),
     email: z
       .string()
       .trim()
-      .min(1, "Escreve o teu email.")
-      .max(254, "O email pode ter até 254 caracteres.")
+      .min(1, msg("Escreve o teu email."))
+      .max(254, msg("O email pode ter até 254 caracteres."))
       .pipe(z.email(emailMessage)),
     password: z
       .string()
-      .min(8, "A palavra-passe precisa de pelo menos 8 caracteres.")
-      .max(128, "A palavra-passe pode ter até 128 caracteres.")
-      .regex(/\p{L}/u, "A palavra-passe precisa de pelo menos uma letra.")
-      .regex(/\d/, "A palavra-passe precisa de pelo menos um número."),
+      .min(8, msg("A palavra-passe precisa de pelo menos 8 caracteres."))
+      .max(128, msg("A palavra-passe pode ter até 128 caracteres."))
+      .regex(/\p{L}/u, msg("A palavra-passe precisa de pelo menos uma letra."))
+      .regex(/\d/, msg("A palavra-passe precisa de pelo menos um número.")),
     birthDate: z
       .string()
-      .min(1, "Indica a tua data de nascimento.")
-      .refine((v) => parseDate(v) !== null, "Indica uma data válida.")
+      .min(1, msg("Indica a tua data de nascimento."))
+      .refine((v) => parseDate(v) !== null, msg("Indica uma data válida."))
       .refine((v) => {
         const date = parseDate(v)
         return date === null || date <= new Date()
-      }, "A data de nascimento não pode ser no futuro.")
+      }, msg("A data de nascimento não pode ser no futuro."))
       .refine((v) => {
         const date = parseDate(v)
         return date === null || date.getFullYear() >= 1900
-      }, "Confirma o ano de nascimento."),
+      }, msg("Confirma o ano de nascimento.")),
     schoolYear: z
       .string()
-      .min(1, "Escolhe o teu ano de escolaridade.")
+      .min(1, msg("Escolhe o teu ano de escolaridade."))
       .refine(
         (v) => (SCHOOL_YEARS as readonly number[]).includes(Number(v)),
-        "Escolhe um ano entre o 7.º e o 12.º.",
+        msg("Escolhe um ano entre o 7.º e o 12.º."),
       ),
     gender: z.union([z.enum(genderValues), z.literal("")]),
     language: z.enum(["pt", "en"]),
     guardianEmail: z.string().trim(),
     privacyAccepted: z
       .boolean()
-      .refine((v) => v, "Para criar conta, tens de aceitar a política de privacidade."),
+      .refine((v) => v, msg("Para criar conta, tens de aceitar a política de privacidade.")),
   })
   .superRefine((data, ctx) => {
     const birth = parseDate(data.birthDate)
@@ -129,7 +130,7 @@ export const registerFormSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["guardianEmail"],
-        message: "Como tens menos de 18 anos, indica o email do teu encarregado de educação.",
+        message: msg("Como tens menos de 18 anos, indica o email do teu encarregado de educação."),
       })
     } else if (!z.email().safeParse(data.guardianEmail).success) {
       ctx.addIssue({ code: "custom", path: ["guardianEmail"], message: emailMessage })
@@ -137,7 +138,7 @@ export const registerFormSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["guardianEmail"],
-        message: "O email do encarregado de educação tem de ser diferente do teu.",
+        message: msg("O email do encarregado de educação tem de ser diferente do teu."),
       })
     }
   })
@@ -255,8 +256,8 @@ export type SessionUser = z.infer<typeof sessionUserSchema>
 export const sessionResponseSchema = z.object({ user: sessionUserSchema })
 
 export const loginFormSchema = z.object({
-  email: z.string().trim().min(1, "Escreve o teu email.").pipe(z.email(emailMessage)),
-  password: z.string().min(1, "Escreve a tua palavra-passe."),
+  email: z.string().trim().min(1, msg("Escreve o teu email.")).pipe(z.email(emailMessage)),
+  password: z.string().min(1, msg("Escreve a tua palavra-passe.")),
 })
 
 export type LoginFormValues = z.input<typeof loginFormSchema>

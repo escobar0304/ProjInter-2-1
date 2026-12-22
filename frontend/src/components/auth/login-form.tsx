@@ -11,21 +11,23 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { useI18n } from "@/hooks/use-i18n"
 import { useLogin, useLogout, useSession } from "@/hooks/use-session"
 import { ApiError } from "@/lib/api"
 import { LOGIN_ERROR_CODES, loginFormSchema, safeNextPath, type LoginFormValues } from "@/lib/auth"
+import type { TFunction } from "@/lib/i18n"
 
 type Feedback = { variant: "destructive" | "warning"; title: string; text: string }
 
 const fieldIds = { email: "entrar-email", password: "entrar-palavra-passe" } as const
 
 /** Mensagem para cada resposta de erro do login (US_B011). */
-function feedbackFor(error: unknown): Feedback {
+function feedbackFor(error: unknown, t: TFunction, tr: (text: string) => string): Feedback {
   if (!(error instanceof ApiError)) {
     return {
       variant: "destructive",
-      title: "Não foi possível entrar",
-      text: "Verifica a ligação à internet e tenta novamente.",
+      title: t("Não foi possível entrar"),
+      text: t("Verifica a ligação à internet e tenta novamente."),
     }
   }
   switch (error.code) {
@@ -33,33 +35,41 @@ function feedbackFor(error: unknown): Feedback {
       // Mensagem genérica: não diz se o email existe.
       return {
         variant: "destructive",
-        title: "Email ou palavra-passe incorretos",
-        text: "Confirma os dados e tenta novamente.",
+        title: t("Email ou palavra-passe incorretos"),
+        text: t("Confirma os dados e tenta novamente."),
       }
     case LOGIN_ERROR_CODES.emailNotVerified:
       return {
         variant: "warning",
-        title: "A tua conta ainda não está ativa",
-        text: "Falta confirmares o teu email. Abre o link que te enviámos quando criaste a conta.",
+        title: t("A tua conta ainda não está ativa"),
+        text: t(
+          "Falta confirmares o teu email. Abre o link que te enviámos quando criaste a conta.",
+        ),
       }
     case LOGIN_ERROR_CODES.consentPending:
       return {
         variant: "warning",
-        title: "A tua conta ainda não está ativa",
-        text: "Falta a autorização do teu encarregado de educação. Pedimos-lha por email quando criaste a conta.",
+        title: t("A tua conta ainda não está ativa"),
+        text: t(
+          "Falta a autorização do teu encarregado de educação. Pedimos-lha por email quando criaste a conta.",
+        ),
       }
     case LOGIN_ERROR_CODES.accountSuspended:
     case LOGIN_ERROR_CODES.accountDeactivated:
       return {
         variant: "destructive",
-        title: "A tua conta não está ativa",
-        text: `${error.message} Se achas que é um engano, fala com a escola.`,
+        title: t("A tua conta não está ativa"),
+        text: `${tr(error.message)} ${t("Se achas que é um engano, fala com a escola.")}`,
       }
     case LOGIN_ERROR_CODES.tooManyAttempts:
       // Bloqueio temporário (RNF29): a API diz quanto tempo esperar.
-      return { variant: "warning", title: "Demasiadas tentativas", text: error.message }
+      return { variant: "warning", title: t("Demasiadas tentativas"), text: tr(error.message) }
     default:
-      return { variant: "destructive", title: "Não foi possível entrar", text: error.message }
+      return {
+        variant: "destructive",
+        title: t("Não foi possível entrar"),
+        text: tr(error.message),
+      }
   }
 }
 
@@ -81,6 +91,7 @@ export function LoginForm() {
   const { user, status } = useSession()
   const loginMutation = useLogin()
   const logoutMutation = useLogout()
+  const { t, tr } = useI18n()
   const [values, setValues] = useState<LoginFormValues>({ email: "", password: "" })
   const [submitted, setSubmitted] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
@@ -108,7 +119,7 @@ export function LoginForm() {
         const next = safeNextPath(new URLSearchParams(window.location.search).get("proximo"))
         router.replace(next ?? "/")
       },
-      onError: (error) => setFeedback(feedbackFor(error)),
+      onError: (error) => setFeedback(feedbackFor(error, t, tr)),
     })
   }
 
@@ -117,11 +128,11 @@ export function LoginForm() {
     return (
       <Card>
         <CardContent className="grid gap-4">
-          <h1 className="text-2xl font-semibold tracking-tight">Já tens sessão iniciada</h1>
-          <p className="text-muted-foreground">Entraste como {user.name}.</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("Já tens sessão iniciada")}</h1>
+          <p className="text-muted-foreground">{t("Entraste como {name}.", { name: user.name })}</p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg" className="h-11">
-              <Link href="/">Ir para o início</Link>
+              <Link href="/">{t("Ir para o início")}</Link>
             </Button>
             <Button
               size="lg"
@@ -130,7 +141,7 @@ export function LoginForm() {
               disabled={logoutMutation.isPending}
               onClick={() => logoutMutation.mutate()}
             >
-              Sair
+              {t("Sair")}
             </Button>
           </div>
         </CardContent>
@@ -151,9 +162,11 @@ export function LoginForm() {
         >
           <div className="grid gap-2">
             <h1 id="entrar-titulo" className="text-3xl font-semibold tracking-tight">
-              Entrar
+              {t("Entrar")}
             </h1>
-            <p className="text-muted-foreground">Usa o email e a palavra-passe da tua conta.</p>
+            <p className="text-muted-foreground">
+              {t("Usa o email e a palavra-passe da tua conta.")}
+            </p>
           </div>
 
           {feedback ? (
@@ -168,7 +181,7 @@ export function LoginForm() {
             </Alert>
           ) : null}
 
-          <FormField id={fieldIds.email} label="Email" error={errors.email}>
+          <FormField id={fieldIds.email} label={t("Email")} error={errors.email}>
             {(control) => (
               <Input
                 {...control}
@@ -182,7 +195,7 @@ export function LoginForm() {
             )}
           </FormField>
 
-          <FormField id={fieldIds.password} label="Palavra-passe" error={errors.password}>
+          <FormField id={fieldIds.password} label={t("Palavra-passe")} error={errors.password}>
             {(control) => (
               <PasswordInput
                 {...control}
@@ -198,7 +211,7 @@ export function LoginForm() {
             href="/recuperar-palavra-passe"
             className="justify-self-end text-sm font-medium text-primary underline underline-offset-4"
           >
-            Esqueceste-te da palavra-passe?
+            {t("Esqueceste-te da palavra-passe?")}
           </Link>
 
           <Button type="submit" size="lg" className="h-11 w-full" disabled={pending}>
@@ -207,13 +220,13 @@ export function LoginForm() {
             ) : (
               <LogIn aria-hidden="true" />
             )}
-            {pending ? "A entrar…" : "Entrar"}
+            {pending ? t("A entrar…") : t("Entrar")}
           </Button>
 
           <p className="text-center text-sm text-muted-foreground">
-            Ainda não tens conta?{" "}
+            {t("Ainda não tens conta?")}{" "}
             <Link href="/registo" className="font-medium text-primary underline underline-offset-4">
-              Criar conta
+              {t("Criar conta")}
             </Link>
           </p>
         </form>

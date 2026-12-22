@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/ui/native-select"
+import { useI18n } from "@/hooks/use-i18n"
 import { useUpdateProfile } from "@/hooks/use-profile"
 import { ApiError } from "@/lib/api"
 import { GENDERS, LANGUAGES, SCHOOL_YEARS, initials } from "@/lib/auth"
@@ -29,6 +30,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [feedback, setFeedback] = useState("")
   const mutation = useUpdateProfile()
+  const { t, tr } = useI18n()
 
   function change<K extends keyof ProfileFormValues>(field: K, value: ProfileFormValues[K]) {
     setValues((current) => ({ ...current, [field]: value }))
@@ -53,15 +55,17 @@ export function ProfileForm({ profile }: { profile: Profile }) {
     mutation.mutate(parsed.data, {
       onSuccess: (saved) => {
         setValues(formValues(saved))
-        setFeedback("Dados guardados.")
+        setFeedback(t("Dados guardados."))
       },
       onError: (error) => {
         if (error instanceof ApiError && error.field && error.field in values) {
-          setErrors({ [error.field]: error.message })
+          setErrors({ [error.field]: tr(error.message) })
           document.getElementById("perfil-" + error.field)?.focus()
         }
         setFeedback(
-          error instanceof ApiError ? error.message : "Não foi possível guardar. Tenta novamente.",
+          error instanceof ApiError
+            ? tr(error.message)
+            : t("Não foi possível guardar. Tenta novamente."),
         )
       },
     })
@@ -73,7 +77,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         {profile.photo_url ? (
           <Image
             src={profile.photo_url}
-            alt={"Fotografia de " + profile.name}
+            alt={t("Fotografia de {name}", { name: profile.name })}
             width={64}
             height={64}
             className="size-16 rounded-full object-cover"
@@ -90,12 +94,17 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       </div>
       <Card>
         <CardContent>
-          <form onSubmit={submit} noValidate aria-label="Dados pessoais" className="grid gap-5">
+          <form
+            onSubmit={submit}
+            noValidate
+            aria-label={t("Dados pessoais")}
+            className="grid gap-5"
+          >
             <fieldset disabled={mutation.isPending} className="grid min-w-0 gap-5 sm:grid-cols-2">
-              <legend className="sr-only">Dados pessoais</legend>
+              <legend className="sr-only">{t("Dados pessoais")}</legend>
               <FormField
                 id="perfil-name"
-                label="Nome"
+                label={t("Nome")}
                 error={errors.name}
                 className="sm:col-span-2"
               >
@@ -109,7 +118,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
                   />
                 )}
               </FormField>
-              <FormField id="perfil-email" label="Email">
+              <FormField id="perfil-email" label={t("Email")}>
                 {(control) => (
                   <Input
                     {...control}
@@ -123,8 +132,8 @@ export function ProfileForm({ profile }: { profile: Profile }) {
               </FormField>
               <FormField
                 id="perfil-nascimento"
-                label="Data de nascimento"
-                help="Para corrigir esta data, contacta a administração."
+                label={t("Data de nascimento")}
+                help={t("Para corrigir esta data, contacta a administração.")}
               >
                 {(control) => (
                   <Input
@@ -138,7 +147,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
               </FormField>
               <FormField
                 id="perfil-school_year"
-                label="Ano de escolaridade"
+                label={t("Ano de escolaridade")}
                 error={errors.school_year}
               >
                 {(control) => (
@@ -151,17 +160,17 @@ export function ProfileForm({ profile }: { profile: Profile }) {
                     }
                   >
                     <option value="" disabled={profile.school_year !== null}>
-                      Não indicado
+                      {t("Não indicado")}
                     </option>
                     {SCHOOL_YEARS.map((year) => (
                       <option key={year} value={String(year)}>
-                        {year}.º ano
+                        {t("{year}.º ano", { year })}
                       </option>
                     ))}
                   </NativeSelect>
                 )}
               </FormField>
-              <FormField id="perfil-gender" label="Género" error={errors.gender}>
+              <FormField id="perfil-gender" label={t("Género")} error={errors.gender}>
                 {(control) => (
                   <NativeSelect
                     {...control}
@@ -171,10 +180,10 @@ export function ProfileForm({ profile }: { profile: Profile }) {
                       change("gender", e.target.value as ProfileFormValues["gender"])
                     }
                   >
-                    <option value="">Não indicado</option>
+                    <option value="">{t("Não indicado")}</option>
                     {GENDERS.map((gender) => (
                       <option key={gender.value} value={gender.value}>
-                        {gender.label}
+                        {t(gender.label)}
                       </option>
                     ))}
                   </NativeSelect>
@@ -182,7 +191,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
               </FormField>
               <FormField
                 id="perfil-preferred_language"
-                label="Idioma preferido"
+                label={t("Idioma preferido")}
                 error={errors.preferred_language}
               >
                 {(control) => (
@@ -215,7 +224,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
               </p>
             )}
             <Button className="h-11 justify-self-start" type="submit" disabled={mutation.isPending}>
-              {mutation.isPending ? "A guardar…" : "Guardar alterações"}
+              {mutation.isPending ? t("A guardar…") : t("Guardar alterações")}
             </Button>
           </form>
         </CardContent>
