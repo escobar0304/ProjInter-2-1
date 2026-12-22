@@ -1,3 +1,6 @@
+"use client"
+
+import { useI18n } from "@/hooks/use-i18n"
 import { statusLabel, type Status } from "@/lib/admin"
 import { cn } from "@/lib/utils"
 
@@ -9,6 +12,7 @@ const styles: Record<Status, string> = {
 
 /** Estado de um conteúdo (RF30), com texto e cor: a cor nunca é a única pista (RNF04). */
 export function StatusBadge({ status }: { status: Status }) {
+  const { tr } = useI18n()
   return (
     <span
       className={cn(
@@ -16,7 +20,7 @@ export function StatusBadge({ status }: { status: Status }) {
         styles[status],
       )}
     >
-      {statusLabel(status)}
+      {tr(statusLabel(status))}
     </span>
   )
 }

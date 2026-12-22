@@ -5,6 +5,7 @@ import type { z } from "zod"
 
 import { fieldErrors, formFieldFromApi } from "@/lib/admin"
 import { ApiError } from "@/lib/api"
+import { msg } from "@/lib/i18n"
 
 /**
  * Estado de um formulário do backoffice: valores, erros por campo e mensagem final.
@@ -40,7 +41,7 @@ export function useAdminForm<S extends z.ZodObject>(
     }
     const fields = fieldErrors(parsed.error)
     setErrors(fields)
-    setMessage({ text: "Corrige os campos assinalados.", error: true })
+    setMessage({ text: msg("Corrige os campos assinalados."), error: true })
     focus(Object.keys(fields)[0] ?? "")
     return null
   }
@@ -53,7 +54,9 @@ export function useAdminForm<S extends z.ZodObject>(
     }
     setMessage({
       text:
-        error instanceof ApiError ? error.message : "Não foi possível guardar. Tenta novamente.",
+        error instanceof ApiError
+          ? error.message
+          : msg("Não foi possível guardar. Tenta novamente."),
       error: true,
     })
   }

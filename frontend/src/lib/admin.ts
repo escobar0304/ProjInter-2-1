@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { apiFetch } from "@/lib/api"
+import { msg, type TFunction } from "@/lib/i18n"
 
 /**
  * Backoffice dos conteúdos (US_C001): áreas de saúde, categorias e recursos formativos,
@@ -11,14 +12,14 @@ import { apiFetch } from "@/lib/api"
  */
 
 export const STATUSES = [
-  { value: "draft", label: "Rascunho" },
-  { value: "published", label: "Publicado" },
-  { value: "archived", label: "Arquivado" },
+  { value: "draft", label: msg("Rascunho") },
+  { value: "published", label: msg("Publicado") },
+  { value: "archived", label: msg("Arquivado") },
 ] as const
 
 export const RESOURCE_TYPES = [
-  { value: "workshop", label: "Workshop" },
-  { value: "webinar", label: "Webinar" },
+  { value: "workshop", label: msg("Workshop") },
+  { value: "webinar", label: msg("Webinar") },
 ] as const
 
 export type Status = (typeof STATUSES)[number]["value"]
@@ -125,15 +126,15 @@ const optional = (max?: number) =>
 const url = z
   .string()
   .trim()
-  .max(500, "O endereço pode ter até 500 caracteres.")
+  .max(500, msg("O endereço pode ter até 500 caracteres."))
   .refine(
     (value) => value === "" || (/^(https?:\/\/|\/)/.test(value) && !value.startsWith("//")),
-    "Escreve um endereço que comece por https:// ou por /.",
+    msg("Escreve um endereço que comece por https:// ou por /."),
   )
 
 export const healthAreaFormSchema = z.object({
   status: statusSchema,
-  title_pt: required(150, "Escreve o título em português."),
+  title_pt: required(150, msg("Escreve o título em português.")),
   subtitle_pt: optional(255),
   description_pt: optional(),
   title_en: optional(150),
@@ -146,15 +147,15 @@ export const healthAreaFormSchema = z.object({
 
 export const categoryFormSchema = z.object({
   status: statusSchema,
-  name_pt: required(80, "Escreve o nome em português."),
+  name_pt: required(80, msg("Escreve o nome em português.")),
   name_en: optional(80),
 })
 
 export const resourceFormSchema = z.object({
-  health_area_id: z.string().regex(/^\d+$/, "Escolhe a área de saúde."),
+  health_area_id: z.string().regex(/^\d+$/, msg("Escolhe a área de saúde.")),
   type: typeSchema,
   status: statusSchema,
-  name_pt: required(150, "Escreve o nome em português."),
+  name_pt: required(150, msg("Escreve o nome em português.")),
   description_pt: optional(),
   name_en: optional(150),
   description_en: optional(),
@@ -165,7 +166,7 @@ export const resourceFormSchema = z.object({
 
 export const levelFormSchema = z.object({
   status: statusSchema,
-  title_pt: required(150, "Escreve o título do nível."),
+  title_pt: required(150, msg("Escreve o título do nível.")),
   description_pt: optional(),
   title_en: optional(150),
   description_en: optional(),
@@ -173,8 +174,8 @@ export const levelFormSchema = z.object({
 })
 
 export const materialFormSchema = z.object({
-  title: required(150, "Escreve o título do material."),
-  file_url: url.refine((value) => value !== "", "Indica o endereço do ficheiro."),
+  title: required(150, msg("Escreve o título do material.")),
+  file_url: url.refine((value) => value !== "", msg("Indica o endereço do ficheiro.")),
   language: z.enum(["pt", "en"]),
   level_id: z.string(),
 })
@@ -438,10 +439,10 @@ export function typeLabel(type: ResourceType) {
   return RESOURCE_TYPES.find((item) => item.value === type)?.label ?? type
 }
 
-export function removalMessage(removal: Removal, name: string) {
+export function removalMessage(removal: Removal, name: string, t: TFunction) {
   return removal.result === "deleted"
-    ? `«${name}» foi removido.`
-    : `«${name}» está em uso e foi arquivado, para não perder o histórico.`
+    ? t("«{name}» foi removido.", { name })
+    : t("«{name}» está em uso e foi arquivado, para não perder o histórico.", { name })
 }
 
 /** Erros de validação do zod → mensagem por campo (primeira de cada um). */

@@ -6,14 +6,17 @@ import { FormField } from "@/components/auth/form-field"
 import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
+import { useI18n } from "@/hooks/use-i18n"
+import type { MessageKey } from "@/lib/i18n"
 
 /**
  * Campos dos formulários do backoffice, sobre o FormField acessível da Sprint B:
- * etiqueta, ajuda e erro ligados ao controlo (RNF04).
+ * etiqueta, ajuda e erro ligados ao controlo (RNF04). A etiqueta é traduzida aqui (US_C019);
+ * as opções das listas chegam já traduzidas, porque algumas vêm da base de dados.
  */
 type BaseProps = {
   id: string
-  label: string
+  label: MessageKey
   value: string
   onChange: (value: string) => void
   error?: string
@@ -25,10 +28,11 @@ export function TextField({
   type = "text",
   ...props
 }: BaseProps & { type?: "text" | "url"; placeholder?: string }) {
+  const { t } = useI18n()
   return (
     <FormField
       id={props.id}
-      label={props.label}
+      label={t(props.label)}
       error={props.error}
       help={props.help}
       className={props.className}
@@ -48,10 +52,11 @@ export function TextField({
 }
 
 export function TextAreaField(props: BaseProps) {
+  const { t } = useI18n()
   return (
     <FormField
       id={props.id}
-      label={props.label}
+      label={t(props.label)}
       error={props.error}
       help={props.help}
       className={props.className}
@@ -72,10 +77,11 @@ export function SelectField({
   options,
   ...props
 }: BaseProps & { options: readonly { value: string; label: string }[] }) {
+  const { t, tr } = useI18n()
   return (
     <FormField
       id={props.id}
-      label={props.label}
+      label={t(props.label)}
       error={props.error}
       help={props.help}
       className={props.className}
@@ -89,7 +95,7 @@ export function SelectField({
         >
           {options.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {tr(option.label)}
             </option>
           ))}
         </NativeSelect>
@@ -106,10 +112,11 @@ export function LanguageGroup({
   language: "pt" | "en"
   children: ReactNode
 }) {
+  const { t } = useI18n()
   return (
     <fieldset className="grid min-w-0 gap-4 rounded-lg border p-4">
       <legend className="px-1 text-sm font-semibold">
-        {language === "pt" ? "Português (obrigatório)" : "English (opcional)"}
+        {language === "pt" ? t("Português (obrigatório)") : t("English (opcional)")}
       </legend>
       {children}
     </fieldset>
@@ -118,13 +125,14 @@ export function LanguageGroup({
 
 /** Mensagem do resultado de uma ação, anunciada aos leitores de ecrã. */
 export function Feedback({ message, error }: { message: string; error?: boolean }) {
+  const { tr } = useI18n()
   if (!message) return null
   return (
     <p
       role={error ? "alert" : "status"}
       className={error ? "text-sm text-destructive" : "text-sm text-success"}
     >
-      {message}
+      {tr(message)}
     </p>
   )
 }

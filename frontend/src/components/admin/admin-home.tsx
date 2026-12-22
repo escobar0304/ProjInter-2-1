@@ -6,6 +6,7 @@ import Link from "next/link"
 import { AdminHeading } from "@/components/admin/admin-shell"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { useAdminCategories, useAdminHealthAreas, useAdminResources } from "@/hooks/use-admin"
+import { useI18n } from "@/hooks/use-i18n"
 import { useSession } from "@/hooks/use-session"
 
 const noFilters = {}
@@ -13,6 +14,7 @@ const noFilters = {}
 /** Entrada do backoffice: um atalho por tipo de conteúdo, com os totais. */
 export function AdminHome() {
   const { user } = useSession()
+  const { t } = useI18n()
   const areas = useAdminHealthAreas()
   const categories = useAdminCategories()
   const resources = useAdminResources(noFilters)
@@ -20,29 +22,29 @@ export function AdminHome() {
   const count = (data: { status: string }[] | undefined) => {
     if (!data) return "…"
     const published = data.filter((item) => item.status === "published").length
-    return `${data.length} no total, ${published} publicados`
+    return t("{total} no total, {published} publicados", { total: data.length, published })
   }
 
   const sections: { href: string; title: string; text: string; total: string; icon: LucideIcon }[] =
     [
       {
         href: "/admin/recursos",
-        title: "Recursos formativos",
-        text: "Workshops e webinars, com os níveis e os materiais de apoio.",
+        title: t("Recursos formativos"),
+        text: t("Workshops e webinars, com os níveis e os materiais de apoio."),
         total: count(resources.data),
         icon: GraduationCap,
       },
       {
         href: "/admin/areas-de-saude",
-        title: "Áreas de saúde",
-        text: "Os temas que organizam os recursos e a biblioteca.",
+        title: t("Áreas de saúde"),
+        text: t("Os temas que organizam os recursos e a biblioteca."),
         total: count(areas.data),
         icon: HeartPulse,
       },
       {
         href: "/admin/categorias",
-        title: "Categorias",
-        text: "Os tipos de publicação da biblioteca virtual.",
+        title: t("Categorias"),
+        text: t("Os tipos de publicação da biblioteca virtual."),
         total: count(categories.data),
         icon: FolderTree,
       },
@@ -51,8 +53,10 @@ export function AdminHome() {
   return (
     <>
       <AdminHeading
-        title="Administração"
-        description={`Olá, ${user?.name.split(/\s+/)[0] ?? ""}. O que queres gerir hoje?`}
+        title={t("Administração")}
+        description={t("Olá, {name}. O que queres gerir hoje?", {
+          name: user?.name.split(/\s+/)[0] ?? "",
+        })}
       />
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {sections.map((section) => (
