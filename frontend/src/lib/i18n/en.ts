@@ -81,6 +81,16 @@ export const en = {
     "{name} has turned 18: the account no longer depends on your consent.",
   "Autorização inativa": "Consent not active",
   "Esta autorização já não está ativa.": "This consent is no longer active.",
+  "Os dados de {name} foram eliminados.": "{name}'s data has been deleted.",
+  "Os dados de {name} são eliminados a {date}, se não houver uma nova autorização. Pode eliminá-los já.":
+    "{name}'s data will be deleted on {date} unless consent is given again. You can delete it now.",
+  "Eliminar os dados agora?": "Delete the data now?",
+  "A conta de {name} e todos os seus dados (inscrições, resultados e certificados) são eliminados. Não é possível recuperá-los.":
+    "{name}'s account and all their data (enrolments, results and certificates) will be deleted. They cannot be recovered.",
+  "Eliminar os dados": "Delete the data",
+  "Eliminar os dados agora": "Delete the data now",
+  "Não foi possível eliminar os dados. Tenta novamente.":
+    "Could not delete the data. Please try again.",
   "Pedir um link novo": "Request a new link",
   "O link não é válido, já foi usado ou já expirou (vale 1 hora).":
     "This link is not valid, has already been used or has expired (it is valid for 1 hour).",
@@ -686,6 +696,8 @@ export const en = {
   "Não tem permissão para esta ação.": "You don't have permission for this action.",
   "O aluno já fez 18 anos: a conta deixou de depender da autorização.":
     "The student has turned 18: the account no longer depends on consent.",
+  "Para eliminar os dados, retire primeiro a autorização.":
+    "To delete the data, withdraw your consent first.",
   "O endereço tem de começar por https://, http:// ou /.":
     "The address must start with https://, http:// or /.",
   "O material não existe.": "The material does not exist.",
