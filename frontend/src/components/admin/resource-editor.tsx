@@ -1,6 +1,15 @@
 "use client"
 
-import { ArrowDown, ArrowLeft, ArrowUp, FileText, Pencil, Plus, Trash2 } from "lucide-react"
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  ClipboardList,
+  FileText,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useState, type FormEvent } from "react"
@@ -73,6 +82,7 @@ export function ResourceEditor() {
       <ResourceDetails key={resource.data.id} resource={resource.data} />
       <LevelsSection resource={resource.data} />
       <MaterialsSection resource={resource.data} />
+      <QuestionnairesLink resourceId={resource.data.id} />
     </div>
   )
 }
@@ -551,6 +561,32 @@ function MaterialsSection({ resource }: { resource: Resource }) {
             </Button>
           </div>
         </form>
+      </CardContent>
+    </Card>
+  )
+}
+
+// --- Questionários (US_C002) ---------------------------------------------------------------
+
+function QuestionnairesLink({ resourceId }: { resourceId: number }) {
+  const { t } = useI18n()
+  return (
+    <Card>
+      <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+        <CardTitle className="text-lg">
+          <h2>{t("Questionários")}</h2>
+        </CardTitle>
+        <Button size="sm" asChild>
+          <Link href={`/admin/recursos/questionarios?id=${resourceId}`}>
+            <ClipboardList aria-hidden="true" />
+            {t("Gerir questionários")}
+          </Link>
+        </Button>
+      </CardHeader>
+      <CardContent>
+        <p className="text-sm text-muted-foreground">
+          {t("O diagnóstico, antes do conteúdo, e o final, depois do conteúdo.")}
+        </p>
       </CardContent>
     </Card>
   )
