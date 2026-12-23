@@ -33,7 +33,7 @@ services:
 
   api:
     build: ./backend
-    environment:
+    environment: &api-environment
       FLASK_ENV: ${FLASK_ENV:-development}
       SECRET_KEY: ${SECRET_KEY:-}
       # O Nginx está à frente da API: o IP do cliente vem no X-Forwarded-For (RNF29).
@@ -49,6 +49,26 @@ services:
       MAIL_FROM: ${MAIL_FROM:-Literacia em Saúde <nao-responder@literacia.invalid>}
     volumes:
       - uploads:/srv/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Tarefas diárias (RNF43), com a mesma imagem e configuração da API: a maioridade (D12) e a
+  # eliminação dos dados dos menores sem autorização há mais de 30 dias (RF49). Correm ao
+  # arrancar e depois uma vez por dia.
+  tasks:
+    build: ./backend
+    environment: *api-environment
+    command:
+      - sh
+      - -c
+      - while true; do flask --app wsgi auth maioridade; flask --app wsgi auth eliminar-dados; sleep 86400; done
+    # O healthcheck da imagem é o da API, que este contentor não serve.
+    healthcheck:
+      disable: true
     depends_on:
       db:
         condition: service_healthy
