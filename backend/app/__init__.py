@@ -4,17 +4,29 @@ import os
 
 from flask import Flask
 from werkzeug.middleware.proxy_fix import ProxyFix
+from werkzeug.routing import IntegerConverter
 
 from app.config import CONFIGS
 from app.errors import error_response, register_error_handlers
 from app.extensions import csrf, db, login_manager
 from app.security.csrf import register_csrf_cookie
+from app.validation import reject_nul_in_query
 
 API_PREFIX = "/api/v1"
+BIGINT_MAX = 2**63 - 1
+
+
+class IdConverter(IntegerConverter):
+    """<int:...> nos endereços: um id maior do que um bigint é 404, não um erro na base de dados."""
+
+    def __init__(self, url_map, *args, **kwargs):
+        kwargs.setdefault("max", BIGINT_MAX)
+        super().__init__(url_map, *args, **kwargs)
 
 
 def create_app(config_name: str | None = None, overrides: dict | None = None) -> Flask:
     app = Flask(__name__)
+    app.url_map.converters["int"] = IdConverter
     config_name = config_name or os.environ.get("FLASK_ENV", "production")
     app.config.from_object(CONFIGS[config_name])
     app.config.update(overrides or {})
@@ -30,6 +42,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     csrf.init_app(app)
     login_manager.init_app(app)
     register_error_handlers(app)
+    app.before_request(reject_nul_in_query)
     register_csrf_cookie(app)
     _register_login_manager()
     _register_blueprints(app)
