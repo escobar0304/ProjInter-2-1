@@ -2,6 +2,7 @@
 perguntas e opções, regras de publicação, bloqueio com tentativas, idiomas e auditoria."""
 
 from decimal import Decimal
+from threading import Thread
 
 import pytest
 from sqlalchemy import delete, func, select
@@ -15,12 +16,15 @@ from app.models import (
     ContentStatus,
     Enrollment,
     HealthArea,
+    Permission,
     Question,
     Questionnaire,
     ResourceType,
+    Role,
     TrainingResource,
     TrainingResourceTranslation,
     User,
+    role_permissions,
 )
 
 ADMIN = "/api/v1/admin"
@@ -102,28 +106,47 @@ def _publish(client, questionnaire_id):
     return _send(client, "PATCH", f"/questionnaires/{questionnaire_id}", {"status": "published"})
 
 
+def _add_attempt(questionnaire):
+    """Tentativa do último User criado, com a primeira opção de cada pergunta (sem commit)."""
+    enrollment = Enrollment(
+        user_id=db.session.scalar(select(func.max(User.id))),
+        training_resource_id=questionnaire["training_resource_id"],
+    )
+    db.session.add(enrollment)
+    db.session.flush()
+    attempt = Attempt(
+        enrollment_id=enrollment.id,
+        questionnaire_id=questionnaire["id"],
+        training_resource_id=questionnaire["training_resource_id"],
+        attempt_number=1,
+        score=Decimal("0"),
+    )
+    attempt.answers = [
+        AttemptAnswer(question_id=item["id"], answer_option_id=item["options"][0]["id"])
+        for item in questionnaire["questions"]
+    ]
+    db.session.add(attempt)
+    db.session.flush()
+
+
 def _attempt(app, questionnaire):
-    """Tentativa do último User criado, com a primeira opção de cada pergunta."""
     with app.app_context():
-        user_id = db.session.scalar(select(func.max(User.id)))
-        enrollment = Enrollment(
-            user_id=user_id, training_resource_id=questionnaire["training_resource_id"]
-        )
-        db.session.add(enrollment)
-        db.session.flush()
-        attempt = Attempt(
-            enrollment_id=enrollment.id,
-            questionnaire_id=questionnaire["id"],
-            training_resource_id=questionnaire["training_resource_id"],
-            attempt_number=1,
-            score=Decimal("0"),
-        )
-        attempt.answers = [
-            AttemptAnswer(question_id=item["id"], answer_option_id=item["options"][0]["id"])
-            for item in questionnaire["questions"]
-        ]
-        db.session.add(attempt)
+        _add_attempt(questionnaire)
         db.session.commit()
+
+
+def _send_while_open(client, method, path, body):
+    """Faz o pedido com a transação do teste ainda aberta e confirma que ele fica à espera.
+    Depois grava a transação e devolve a resposta."""
+    responses = []
+    thread = Thread(target=lambda: responses.append(_send(client, method, path, body)))
+    thread.start()
+    thread.join(timeout=0.5)
+    waiting = thread.is_alive()
+    db.session.commit()
+    thread.join(timeout=10)
+    assert waiting, "o pedido não esperou pela outra transação"
+    return responses[0]
 
 
 def _statements(questionnaire):
@@ -167,6 +190,28 @@ def test_registered_user_is_forbidden_in_every_endpoint(login_as, resource_id):
     for method, path in ENDPOINTS:
         response = _send(client, method, path.format(resource=resource_id), {})
         assert response.status_code == 403, (method, path)
+
+
+def test_only_questionnaire_manage_gives_access(app, manager, resource_id):
+    """As outras permissões do Manager, como content.manage, não chegam."""
+    with app.app_context():
+        link = {
+            "role_id": db.session.scalar(select(Role.id).where(Role.code == "manager")),
+            "permission_id": db.session.scalar(
+                select(Permission.id).where(Permission.code == "questionnaire.manage")
+            ),
+        }
+        db.session.execute(delete(role_permissions).filter_by(**link))
+        db.session.commit()
+    try:
+        assert manager.get(f"{ADMIN}/resources/{resource_id}").status_code == 200
+        for method, path in ENDPOINTS:
+            response = _send(manager, method, path.format(resource=resource_id), {})
+            assert response.status_code == 403, (method, path)
+    finally:
+        with app.app_context():
+            db.session.execute(role_permissions.insert().values(**link))
+            db.session.commit()
 
 
 @pytest.mark.parametrize("role", ["manager", "administrator"])
@@ -259,6 +304,50 @@ def test_questionnaire_validation(manager, resource_id, body, field):
     response = _send(manager, "POST", f"/resources/{resource_id}/questionnaires", body)
     assert response.status_code == 422
     assert response.get_json()["field"].startswith(field)
+
+
+def test_simultaneous_creations_do_not_duplicate(app, manager, resource_id):
+    with app.app_context():
+        # Outra pessoa está a criar o mesmo questionário: bloqueou o recurso e ainda não gravou.
+        resource = db.session.scalar(
+            select(TrainingResource)
+            .where(TrainingResource.id == resource_id)
+            .with_for_update(key_share=True)
+        )
+        db.session.add(
+            Questionnaire(
+                training_resource_id=resource_id,
+                type="diagnostic",
+                content_status_id=resource.content_status_id,
+            )
+        )
+        db.session.flush()
+        response = _send_while_open(
+            manager,
+            "POST",
+            f"/resources/{resource_id}/questionnaires",
+            {"type": "diagnostic", "translations": {"pt": {"title": "X"}}},
+        )
+    assert response.status_code == 409
+    assert response.get_json()["code"] == "questionnaire_exists"
+
+
+def test_limits_also_apply_to_changes(manager, resource_id):
+    questionnaire = _add_question(manager, _create(manager, resource_id)["id"])
+    path = f"/questionnaires/{questionnaire['id']}"
+    for value in (0, 11):
+        response = _send(manager, "PATCH", path, {"max_attempts": value})
+        assert response.status_code == 422, value
+        assert response.get_json()["field"] == "max_attempts"
+    response = _send(
+        manager,
+        "PATCH",
+        f"/questions/{questionnaire['questions'][0]['id']}",
+        {"options": [_option(str(number)) for number in range(11)]},
+    )
+    assert response.status_code == 422
+    assert response.get_json()["field"] == "options"
+    assert manager.get(f"{ADMIN}{path}").get_json() == questionnaire
 
 
 def test_unknown_items_return_404(manager):
@@ -441,6 +530,16 @@ def test_publish_requires_valid_questions(manager, resource_id, options, code):
     assert status == "draft"
 
 
+def test_archived_questionnaire_must_be_valid_to_publish(manager, resource_id):
+    questionnaire = _create(manager, resource_id)
+    path = f"/questionnaires/{questionnaire['id']}"
+    assert _send(manager, "PATCH", path, {"status": "archived"}).status_code == 200
+    response = _publish(manager, questionnaire["id"])
+    assert response.status_code == 409
+    assert response.get_json()["code"] == "no_questions"
+    assert manager.get(f"{ADMIN}{path}").get_json()["status"] == "archived"
+
+
 def test_publish_archive_and_reopen(manager, resource_id):
     questionnaire = _add_question(manager, _create(manager, resource_id)["id"])
     assert questionnaire["publish_issues"] == []
@@ -524,6 +623,25 @@ def test_questions_with_attempts_are_locked(manager, answered):
             assert response.get_json()["code"] == "questionnaire_has_attempts"
     after = manager.get(f"{ADMIN}/questionnaires/{answered['id']}").get_json()
     assert after["questions"] == answered["questions"]
+
+
+def test_change_waits_for_an_attempt_being_saved(app, manager, resource_id):
+    questionnaire = _create(manager, resource_id)
+    questionnaire = _add_question(manager, questionnaire["id"])
+    question = questionnaire["questions"][0]
+    options = [
+        _option(item["translations"]["pt"]["text"], correct=index == 0, id=item["id"])
+        for index, item in enumerate(question["options"])
+    ]
+    with app.app_context():
+        _add_attempt(questionnaire)
+        response = _send_while_open(
+            manager, "PATCH", f"/questions/{question['id']}", {"options": options}
+        )
+    assert response.status_code == 409
+    assert response.get_json()["code"] == "questionnaire_has_attempts"
+    after = manager.get(f"{ADMIN}/questionnaires/{questionnaire['id']}").get_json()
+    assert after["questions"] == questionnaire["questions"]
 
 
 def test_questionnaire_with_attempts_is_not_deleted_but_can_be_archived(manager, answered):
