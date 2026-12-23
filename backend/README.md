@@ -58,6 +58,8 @@ app/
   auth/              # registo e consentimento (João Crasto); início de sessão (Diogo Escobar)
   users/             # perfil (Diogo Escobar) e recursos concluídos (Pedro Vale)
   stats/             # indicadores (Pedro Vale)
+  content/           # backoffice e leitura pública dos conteúdos (Diogo Escobar)
+  accounts/          # gestão das contas pelo Administrador (Diogo Escobar)
 tests/               # pytest
 wsgi.py              # ponto de entrada (flask run, gunicorn)
 ```

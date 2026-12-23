@@ -19,7 +19,15 @@ from sqlalchemy import select
 
 from app.auth import emails
 from app.auth.schemas import ConsentDetails
-from app.auth.services import ADULT_AGE, INVALID_TOKEN, _status_id, age_on
+from app.auth.services import (
+    ADULT_AGE,
+    CONSENT_REQUEST_TTL,
+    INVALID_TOKEN,
+    _latest_legal_document,
+    _send_consent_request,
+    _status_id,
+    age_on,
+)
 from app.errors import ApiError
 from app.extensions import db
 from app.models import AuditEvent, LegalDocument, ParentalConsent, User
@@ -108,6 +116,41 @@ def revoke(token: str) -> ConsentDetails:
     return _details(consent)
 
 
+def open_consent(user: User) -> ParentalConsent | None:
+    """O pedido pendente ou aceite do User, se houver (só pode haver um)."""
+    return db.session.scalar(
+        select(ParentalConsent).where(
+            ParentalConsent.user_id == user.id, ParentalConsent.status.in_(OPEN)
+        )
+    )
+
+
+def create_request(user: User, guardian_email: str, now: datetime) -> str:
+    """Novo pedido de consentimento (RF48: o Administrator corrigiu a data de nascimento).
+
+    Quem chama faz o commit e, depois, envia o email com send_request.
+    """
+    token, token_hash = generate_token()
+    db.session.add(
+        ParentalConsent(
+            user_id=user.id,
+            guardian_email=guardian_email,
+            consent_document_id=_latest_legal_document(
+                "parental_consent", user.preferred_language
+            ).id,
+            token_hash=token_hash,
+            status="pending",
+            requested_at=now,
+            expires_at=now + CONSENT_REQUEST_TTL,
+        )
+    )
+    return token
+
+
+def send_request(user: User, guardian_email: str, token: str) -> None:
+    _send_consent_request(user, guardian_email, token)
+
+
 def apply_majority(user: User, today: date | None = None) -> bool:
     """D12: aos 18 anos, o pedido aberto deixa de ter efeito. Devolve True se mudou algo.
 
@@ -115,11 +158,7 @@ def apply_majority(user: User, today: date | None = None) -> bool:
     """
     if age_on(user.birth_date, today or date.today()) < ADULT_AGE:
         return False
-    consent = db.session.scalar(
-        select(ParentalConsent).where(
-            ParentalConsent.user_id == user.id, ParentalConsent.status.in_(OPEN)
-        )
-    )
+    consent = open_consent(user)
     if consent is None:
         return False
 

@@ -1,20 +1,27 @@
 "use client"
 
-import { FolderTree, GraduationCap, HeartPulse, type LucideIcon } from "lucide-react"
+import { FolderTree, GraduationCap, HeartPulse, type LucideIcon, Users } from "lucide-react"
 import Link from "next/link"
 
 import { AdminHeading } from "@/components/admin/admin-shell"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
-import { useAdminCategories, useAdminHealthAreas, useAdminResources } from "@/hooks/use-admin"
+import {
+  useAccounts,
+  useAdminCategories,
+  useAdminHealthAreas,
+  useAdminResources,
+} from "@/hooks/use-admin"
 import { useI18n } from "@/hooks/use-i18n"
 import { useSession } from "@/hooks/use-session"
 
 const noFilters = {}
 
-/** Entrada do backoffice: um atalho por tipo de conteúdo, com os totais. */
+/** Entrada do backoffice: um atalho por tipo de conteúdo (e, para o Administrator, as
+ * contas), com os totais. */
 export function AdminHome() {
-  const { user } = useSession()
+  const { user, isAdministrator } = useSession()
   const { t } = useI18n()
+  const accounts = useAccounts(noFilters, isAdministrator)
   const areas = useAdminHealthAreas()
   const categories = useAdminCategories()
   const resources = useAdminResources(noFilters)
@@ -48,6 +55,17 @@ export function AdminHome() {
         total: count(categories.data),
         icon: FolderTree,
       },
+      ...(isAdministrator
+        ? [
+            {
+              href: "/admin/utilizadores",
+              title: t("Utilizadores"),
+              text: t("As contas da plataforma: perfil de acesso, estado e data de nascimento."),
+              total: accounts.data ? t("{count} contas", { count: accounts.data.total }) : "…",
+              icon: Users,
+            },
+          ]
+        : []),
     ]
 
   return (

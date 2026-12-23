@@ -38,3 +38,25 @@ function ManagerOnly({ children }: { children: ReactNode }) {
     </section>
   )
 }
+
+/**
+ * Gestão das contas (US_C011): só para o Administrator, dentro do backoffice (UC46, UC47).
+ * Como o RequireManager, é só uma ajuda à navegação: a API verifica a permissão user.manage.
+ */
+export function AdministratorOnly({ children }: { children: ReactNode }) {
+  const { isAdministrator } = useSession()
+  const { t } = useI18n()
+  if (isAdministrator) return children
+  return (
+    <section className="grid justify-items-start gap-4">
+      <ShieldAlert className="size-8 text-destructive" aria-hidden="true" />
+      <h1 className="text-2xl font-semibold">{t("Só para administradores")}</h1>
+      <p className="text-muted-foreground">
+        {t("A gestão das contas é feita pelos administradores da plataforma.")}
+      </p>
+      <Button asChild>
+        <Link href="/admin">{t("Voltar à administração")}</Link>
+      </Button>
+    </section>
+  )
+}

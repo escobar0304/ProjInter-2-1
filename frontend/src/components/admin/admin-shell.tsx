@@ -6,20 +6,29 @@ import {
   HeartPulse,
   LayoutDashboard,
   type LucideIcon,
+  Users,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { ReactNode } from "react"
 
 import { useI18n } from "@/hooks/use-i18n"
+import { useSession } from "@/hooks/use-session"
 import type { MessageKey } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
-const adminNav: { href: string; label: MessageKey; icon: LucideIcon }[] = [
+type NavItem = { href: string; label: MessageKey; icon: LucideIcon }
+
+const adminNav: NavItem[] = [
   { href: "/admin", label: "Início", icon: LayoutDashboard },
   { href: "/admin/recursos", label: "Recursos formativos", icon: GraduationCap },
   { href: "/admin/areas-de-saude", label: "Áreas de saúde", icon: HeartPulse },
   { href: "/admin/categorias", label: "Categorias", icon: FolderTree },
+]
+
+/** Só o Administrator gere as contas (US_C011). */
+const administratorNav: NavItem[] = [
+  { href: "/admin/utilizadores", label: "Utilizadores", icon: Users },
 ]
 
 function isActive(pathname: string, href: string) {
@@ -30,6 +39,8 @@ function isActive(pathname: string, href: string) {
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const { t } = useI18n()
+  const { isAdministrator } = useSession()
+  const items = isAdministrator ? [...adminNav, ...administratorNav] : adminNav
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 md:grid-cols-[13rem_1fr] md:gap-10 md:py-12">
       <nav aria-label={t("Administração")} className="min-w-0">
@@ -37,7 +48,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           {t("Administração")}
         </p>
         <ul className="flex gap-1 overflow-x-auto md:grid">
-          {adminNav.map((item) => {
+          {items.map((item) => {
             const active = isActive(pathname, item.href)
             return (
               <li key={item.href} className="shrink-0">
