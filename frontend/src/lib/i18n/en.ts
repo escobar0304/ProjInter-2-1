@@ -521,6 +521,113 @@ export const en = {
   "O email do encarregado de educação tem de ser diferente do email do aluno.":
     "The parent or guardian's email must be different from the student's email.",
   "Indica uma data de nascimento válida.": "Enter a valid date of birth.",
+
+  // Questionários no backoffice (US_C002)
+  Questionários: "Quizzes",
+  "Gerir questionários": "Manage quizzes",
+  "O diagnóstico, antes do conteúdo, e o final, depois do conteúdo.":
+    "The diagnostic quiz, before the content, and the final quiz, after it.",
+  "Questionário de diagnóstico": "Diagnostic quiz",
+  "Questionário final": "Final quiz",
+  Diagnóstico: "Diagnostic",
+  Final: "Final",
+  "O aluno responde antes de ver o conteúdo. Mede o que já sabe.":
+    "Students answer before seeing the content. It measures what they already know.",
+  "O aluno responde depois de ver o conteúdo. Mede o que aprendeu.":
+    "Students answer after seeing the content. It measures what they have learnt.",
+  "Voltar ao recurso": "Back to the resource",
+  "A carregar os questionários…": "Loading quizzes…",
+  "Não foi possível carregar os questionários.": "Could not load the quizzes.",
+  "por criar": "not created",
+  "Criar questionário": "Create quiz",
+  "Questionário criado. Acrescenta agora as perguntas.": "Quiz created. Now add the questions.",
+  "Dados do questionário": "Quiz details",
+  "Máximo de tentativas": "Maximum attempts",
+  "Quantas vezes cada aluno pode responder. Para medir a evolução conta a primeira.":
+    "How many times each student can answer. The first one is used to measure progress.",
+  "1 pergunta": "1 question",
+  "{count} perguntas": "{count} questions",
+  "1 tentativa por aluno": "1 attempt per student",
+  "até {count} tentativas por aluno": "up to {count} attempts per student",
+  "Já há 1 tentativa registada": "There is already 1 recorded attempt",
+  "Já há {count} tentativas registadas": "There are already {count} recorded attempts",
+  "As perguntas e as respostas ficaram bloqueadas, para os resultados continuarem comparáveis. Podes mudar os dados do questionário ou arquivá-lo.":
+    "The questions and answers are locked, so that results stay comparable. You can change the quiz details or archive it.",
+  "Antes de publicar": "Before publishing",
+  Publicar: "Publish",
+  "Publicar «{name}»?": "Publish “{name}”?",
+  "O questionário fica disponível para os alunos inscritos. Depois da primeira resposta, as perguntas deixam de poder ser alteradas.":
+    "The quiz becomes available to enrolled students. After the first answer, the questions can no longer be changed.",
+  "Questionário publicado.": "Quiz published.",
+  "Pré-visualizar": "Preview",
+  "Editar dados": "Edit details",
+  "Passar a rascunho": "Move to draft",
+  "Passar «{name}» a rascunho?": "Move “{name}” to draft?",
+  "Os alunos não o veem até voltares a publicar.":
+    "Students will not see it until you publish it again.",
+  "O questionário voltou a rascunho.": "The quiz is a draft again.",
+  Arquivar: "Archive",
+  "Arquivar «{name}»?": "Archive “{name}”?",
+  "Os alunos deixam de poder responder. Os resultados já registados mantêm-se.":
+    "Students can no longer answer it. Results already recorded are kept.",
+  "Questionário arquivado.": "Quiz archived.",
+  Apagar: "Delete",
+  "Apagar «{name}»?": "Delete “{name}”?",
+  "O questionário, as perguntas e as opções vão ser apagados. Não é possível desfazer.":
+    "The quiz, its questions and its options will be deleted. This cannot be undone.",
+  "Questionário apagado.": "Quiz deleted.",
+  Perguntas: "Questions",
+  Pergunta: "Question",
+  Question: "Question",
+  "Pergunta {n}": "Question {n}",
+  "Pergunta nova": "New question",
+  "Editar pergunta {n}": "Edit question {n}",
+  "Este questionário ainda não tem perguntas.": "This quiz has no questions yet.",
+  "Pergunta guardada.": "Question saved.",
+  "Pergunta acrescentada.": "Question added.",
+  "Pergunta apagada.": "Question deleted.",
+  "Ordem das perguntas atualizada.": "Question order updated.",
+  "Subir a pergunta {n}": "Move question {n} up",
+  "Descer a pergunta {n}": "Move question {n} down",
+  "Apagar a pergunta {n}?": "Delete question {n}?",
+  "A pergunta e as suas opções vão ser apagadas.": "The question and its options will be deleted.",
+  Correta: "Correct",
+  "Com tradução em inglês": "With English translation",
+  "Tradução em inglês incompleta": "Incomplete English translation",
+  "Opções de resposta": "Answer options",
+  "Escreve pelo menos duas opções e assinala a correta.":
+    "Write at least two options and mark the correct one.",
+  "Opção {n}": "Option {n}",
+  "Opção {n}: resposta correta": "Option {n}: correct answer",
+  "Opção {n}: assinalar como correta": "Option {n}: mark as correct",
+  "Texto em português": "Text in Portuguese",
+  "Texto em inglês (opcional)": "Text in English (optional)",
+  "Acrescentar opção": "Add option",
+  "Guardar pergunta": "Save question",
+  "Escreve a pergunta em português.": "Enter the question in Portuguese.",
+  "Escreve a opção em português.": "Enter the option in Portuguese.",
+  "Pré-visualização": "Preview",
+  "É assim que o aluno vê o questionário. As respostas não são gravadas.":
+    "This is how students see the quiz. Answers are not saved.",
+  "Voltar à edição": "Back to editing",
+  "Idioma da pré-visualização": "Preview language",
+  "Pergunta {n} de {total}": "Question {n} of {total}",
+  "O questionário não existe.": "The quiz does not exist.",
+  "A pergunta não existe.": "The question does not exist.",
+  "A opção não pertence a esta pergunta.": "The option does not belong to this question.",
+  "Só uma opção pode ser a correta.": "Only one option can be the correct one.",
+  "Este recurso já tem um questionário deste tipo.":
+    "This resource already has a quiz of this type.",
+  "O questionário precisa de pelo menos uma pergunta.": "The quiz needs at least one question.",
+  "A pergunta {n} precisa de pelo menos duas opções de resposta.":
+    "Question {n} needs at least two answer options.",
+  "A pergunta {n} não tem a resposta correta assinalada.":
+    "Question {n} does not have a correct answer marked.",
+  "Este questionário já tem tentativas: as perguntas e as respostas não podem mudar, para os resultados continuarem comparáveis.":
+    "This quiz already has attempts: the questions and answers cannot change, so that results stay comparable.",
+  "Este questionário já tem tentativas e não pode ser apagado. Arquiva-o em vez disso.":
+    "This quiz already has attempts and cannot be deleted. Archive it instead.",
+
   // Textos que chegam já preenchidos (zod com números) ou da API: traduzidos com tr().
   "Pode ter até {max} caracteres.": "Can have up to {max} characters.",
   "Ocorreu um erro inesperado. Tente novamente.": "Something went wrong. Please try again.",
