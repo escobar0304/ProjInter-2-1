@@ -207,19 +207,26 @@ def create_reference_data(cursor) -> tuple[dict, dict, dict, dict]:
 
 
 def create_legal_documents(cursor) -> dict[str, int]:
-    """Versões fictícias dos textos legais (RNF35), reutilizadas em cada carga."""
+    """Versões fictícias dos textos legais (RNF35), em português e em inglês (D08),
+    reutilizadas em cada carga. Devolve os ids das versões portuguesas."""
     texts = {
-        "privacy_policy": "Política de privacidade fictícia, usada só nos dados sintéticos.",
-        "parental_consent": "Texto do pedido de consentimento fictício, usado só nos dados sintéticos.",
+        ("privacy_policy", "pt"): "Política de privacidade fictícia, usada só nos dados sintéticos.",
+        ("privacy_policy", "en"): "Fictitious privacy policy, used only in the synthetic data.",
+        ("parental_consent", "pt"): (
+            "Texto do pedido de consentimento fictício, usado só nos dados sintéticos."
+        ),
+        ("parental_consent", "en"): (
+            "Fictitious parental consent request, used only in the synthetic data."
+        ),
     }
-    for kind, content in texts.items():
+    for (kind, language), content in texts.items():
         cursor.execute(
             """
             INSERT INTO legal_documents (kind, version, language_code, content)
-            VALUES (%s, %s, 'pt', %s)
+            VALUES (%s, %s, %s, %s)
             ON CONFLICT (kind, version, language_code) DO NOTHING
             """,
-            (kind, LEGAL_VERSION, content),
+            (kind, LEGAL_VERSION, language, content),
         )
     cursor.execute(
         "SELECT kind, id FROM legal_documents WHERE version = %s AND language_code = 'pt'",

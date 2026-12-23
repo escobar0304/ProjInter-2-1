@@ -140,5 +140,5 @@ A suite do backend passa de 193 para 221 testes. O CI já existente cobre tudo, 
 
 - **Notícias e agenda:** os textos são mocks em português, à espera da API da biblioteca.
 - **RF49:** eliminar os dados do menor 30 dias depois de uma revogação, e o pedido de eliminação imediata pelo encarregado. Fica para depois da Sprint C.
-- **Texto legal em inglês:** os dados de exemplo só têm o texto do consentimento em português. Se não houver versão em inglês, o encarregado vê a portuguesa.
+- ~~**Texto legal em inglês.**~~ Os dados de exemplo passaram a ter a política de privacidade e o consentimento também em inglês ([`C019-Consentimento-Ingles.md`](C019-Consentimento-Ingles.md)).
 - **Agendamento:** o comando `flask auth maioridade` não está agendado no Docker Compose. A regra já se aplica no login e nos links.
