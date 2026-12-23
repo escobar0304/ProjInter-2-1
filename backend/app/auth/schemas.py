@@ -137,6 +137,8 @@ class ConsentDetails(BaseModel):
     expires_at: datetime
     decided_at: datetime | None
     revoked_at: datetime | None
+    # RF49: data em que os dados do Minor são eliminados, se não houver um pedido novo.
+    erase_at: datetime | None
     language: LanguageCode
     document_version: str
     document: str
