@@ -525,6 +525,14 @@ export const en = {
   // Questionários no backoffice (US_C002)
   Questionários: "Quizzes",
   "Gerir questionários": "Manage quizzes",
+  "ainda não existe": "not created yet",
+  "Faltam os questionários publicados": "The published quizzes are missing",
+  "Falta o questionário de diagnóstico publicado": "The published diagnostic quiz is missing",
+  "Falta o questionário final publicado": "The published final quiz is missing",
+  "O recurso já está publicado: os alunos inscritos não vão conseguir medir o que aprenderam até os dois questionários estarem publicados.":
+    "The resource is already published: enrolled students cannot measure what they learned until both quizzes are published.",
+  "Publica os dois questionários antes de publicar o recurso.":
+    "Publish both quizzes before publishing the resource.",
   "O diagnóstico, antes do conteúdo, e o final, depois do conteúdo.":
     "The diagnostic quiz, before the content, and the final quiz, after it.",
   "Questionário de diagnóstico": "Diagnostic quiz",

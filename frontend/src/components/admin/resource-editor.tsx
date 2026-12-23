@@ -24,10 +24,12 @@ import {
   TextField,
 } from "@/components/admin/fields"
 import { StatusBadge } from "@/components/admin/status-badge"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useAdminForm } from "@/hooks/use-admin-form"
 import { useI18n } from "@/hooks/use-i18n"
+import { useQuestionnaires } from "@/hooks/use-questionnaires"
 import {
   useAddMaterial,
   useAdminHealthAreas,
@@ -50,6 +52,7 @@ import {
   type Resource,
 } from "@/lib/admin"
 import { ApiError } from "@/lib/api"
+import { QUESTIONNAIRE_TYPES } from "@/lib/questionnaires"
 
 /**
  * Criar e editar um recurso formativo (UC32, RF26): dados e textos, níveis e
@@ -82,7 +85,7 @@ export function ResourceEditor() {
       <ResourceDetails key={resource.data.id} resource={resource.data} />
       <LevelsSection resource={resource.data} />
       <MaterialsSection resource={resource.data} />
-      <QuestionnairesLink resourceId={resource.data.id} />
+      <QuestionnairesLink resource={resource.data} />
     </div>
   )
 }
@@ -568,8 +571,17 @@ function MaterialsSection({ resource }: { resource: Resource }) {
 
 // --- Questionários (US_C002) ---------------------------------------------------------------
 
-function QuestionnairesLink({ resourceId }: { resourceId: number }) {
+/**
+ * Ligação para os questionários, com o estado de cada um. Um recurso pode ser publicado sem
+ * questionários, mas o editor avisa: sem eles, o aluno não faz o diagnóstico nem o final.
+ */
+function QuestionnairesLink({ resource }: { resource: Resource }) {
   const { t } = useI18n()
+  const questionnaires = useQuestionnaires(resource.id)
+  const missing = QUESTIONNAIRE_TYPES.filter(
+    (type) =>
+      !questionnaires.data?.some((item) => item.type === type.value && item.status === "published"),
+  )
   return (
     <Card>
       <CardHeader className="flex flex-wrap items-center justify-between gap-3">
@@ -577,16 +589,53 @@ function QuestionnairesLink({ resourceId }: { resourceId: number }) {
           <h2>{t("Questionários")}</h2>
         </CardTitle>
         <Button size="sm" asChild>
-          <Link href={`/admin/recursos/questionarios?id=${resourceId}`}>
+          <Link href={`/admin/recursos/questionarios?id=${resource.id}`}>
             <ClipboardList aria-hidden="true" />
             {t("Gerir questionários")}
           </Link>
         </Button>
       </CardHeader>
-      <CardContent>
+      <CardContent className="grid gap-3">
         <p className="text-sm text-muted-foreground">
           {t("O diagnóstico, antes do conteúdo, e o final, depois do conteúdo.")}
         </p>
+        {questionnaires.data ? (
+          <ul className="grid gap-1 text-sm">
+            {QUESTIONNAIRE_TYPES.map((type) => {
+              const item = questionnaires.data.find((entry) => entry.type === type.value)
+              return (
+                <li key={type.value} className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{t(type.short)}:</span>
+                  {item ? (
+                    <StatusBadge status={item.status} />
+                  ) : (
+                    <span>{t("ainda não existe")}</span>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        ) : null}
+        {questionnaires.data && missing.length > 0 ? (
+          <Alert variant="warning" role="note">
+            <AlertTitle>
+              {missing.length === 2
+                ? t("Faltam os questionários publicados")
+                : missing[0].value === "diagnostic"
+                  ? t("Falta o questionário de diagnóstico publicado")
+                  : t("Falta o questionário final publicado")}
+            </AlertTitle>
+            <AlertDescription>
+              <p>
+                {resource.status === "published"
+                  ? t(
+                      "O recurso já está publicado: os alunos inscritos não vão conseguir medir o que aprenderam até os dois questionários estarem publicados.",
+                    )
+                  : t("Publica os dois questionários antes de publicar o recurso.")}
+              </p>
+            </AlertDescription>
+          </Alert>
+        ) : null}
       </CardContent>
     </Card>
   )
