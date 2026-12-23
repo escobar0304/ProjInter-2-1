@@ -60,7 +60,7 @@ Cada questionário traz ainda:
   | `no_correct_option` | `questions.1.options` | A pergunta 2 não tem a resposta correta assinalada. |
 
 - **Rascunho:** pode ficar incompleto. As regras só se aplicam ao publicar.
-- **Com tentativas:** as perguntas, as opções, a ordem e a resposta correta ficam bloqueadas, em qualquer estado (`409 questionnaire_has_attempts`). O questionário também não se apaga: arquiva-se.
+- **Com tentativas:** as perguntas, as opções, a ordem e a resposta correta ficam bloqueadas, em qualquer estado (`409 questionnaire_has_attempts`); só os textos se corrigem. O questionário também não se apaga: arquiva-se.
 - **Auditoria:** cada alteração fica em `audit_events`, com o autor (RNF34). As ações são `questionnaire.create`, `update`, `publish`, `unpublish`, `archive` e `delete`, e `question.create`, `update` e `delete`. Os textos não ficam na auditoria.
 
 ### Página `/admin/recursos/questionarios?id=<recurso>`
@@ -73,7 +73,7 @@ Abre-se com «Gerir questionários», no editor do recurso. Tem um separador par
 - **Confirmação** antes de publicar, passar a rascunho, arquivar e apagar.
 - **Erros da API** junto do campo, por exemplo na opção em causa.
 - **Pré-visualização** como no protótipo (US_B001): uma pergunta de cada vez, sem a resposta correta, em português ou em inglês. Nada é gravado.
-- **Com tentativas,** a página explica o bloqueio e esconde as ações das perguntas. Se um aluno responder enquanto o Manager edita, a API recusa e a página passa a mostrar o bloqueio.
+- **Com tentativas,** a página explica o bloqueio e cada pergunta só tem «Corrigir textos». Se um aluno responder enquanto o Manager edita, a API recusa e a página passa a mostrar o bloqueio.
 - **Duas pessoas a editar ao mesmo tempo:** se a pergunta, a opção ou o questionário já não existir, ou se o questionário já tiver sido criado, a página diz o que aconteceu e mostra os dados atuais.
 - **Teclado:** depois de cada ação, o foco vai para o elemento seguinte e não se perde (RNF04).
 
@@ -101,13 +101,13 @@ Corri os fluxos com o Playwright, contra a API e os dados de exemplo: criar o di
 ## Decisões
 
 - **Um questionário publicado e ainda sem tentativas pode ser editado,** desde que continue válido. Uma alteração que o deixe incompleto é recusada com `409` e nada fica gravado.
-- **Com tentativas, o título, a descrição, o máximo de tentativas e o estado continuam editáveis.** Não mudam as classificações. O modelo de domínio só proíbe mudar as perguntas e as respostas corretas.
+- **Com tentativas, o título, a descrição, o máximo de tentativas e o estado continuam editáveis,** e também os textos das perguntas e das opções (ver a decisão abaixo). Não mudam as classificações. O modelo de domínio só proíbe mudar as perguntas e as respostas corretas.
 - **O máximo de tentativas escolhe-se no editor,** de 1 a 10, com 2 por omissão (D01, D04).
 - **As opções gravam-se com a pergunta,** sem endpoints próprios. A resposta correta muda de uma opção para outra num só pedido, sem passar por um estado inválido.
 - **As posições são sempre seguidas,** a começar em 1, para a US_C004 mostrar «Pergunta 3 de 10». Cada pergunta tem no máximo 10 opções.
 - **A verificação das tentativas resiste a pedidos simultâneos.** Cada alteração bloqueia a linha do questionário, de que uma tentativa nova também precisa.
 
-### Para decidir em equipa: versão nova de um questionário com tentativas
+### Decidido em equipa: versão nova de um questionário com tentativas
 
 O ponto 3 da issue fala em «criar uma versão nova ou arquivar». O `schema.sql` só permite um diagnóstico e um final por recurso (`UNIQUE (training_resource_id, type)`), e um arquivado também conta. Por isso, hoje um questionário com tentativas pode ser arquivado, mas não substituído. O schema e os modelos não foram alterados. As opções são:
 
@@ -117,7 +117,7 @@ O ponto 3 da issue fala em «criar uma versão nova ou arquivar». O `schema.sql
 | **B. Corrigir só gralhas** | Com tentativas, os textos passam a ser editáveis; as opções, a ordem e a resposta correta continuam bloqueadas. | Não muda o schema. Resolve o caso mais comum. | O sistema não distingue uma gralha de uma mudança de sentido: fica à responsabilidade do Manager, com registo na auditoria. |
 | **C. Manter o bloqueio** | Nada. | Já está feito e é o mais seguro para as métricas. | Uma pergunta errada só se resolve arquivando o questionário, e o recurso fica sem ele. |
 
-A e B podem combinar-se. Também falta decidir se, na opção B, se pode acrescentar a tradução em inglês a um questionário já respondido.
+**A equipa escolheu a opção B**, por esta ser a última sprint e não obrigar a mudar o schema. Com tentativas, também se pode acrescentar ou corrigir a tradução em inglês. Está feita em [`C002-Corrigir-Textos.md`](C002-Corrigir-Textos.md).
 
 ## Para as US seguintes
 
@@ -140,7 +140,7 @@ A e B podem combinar-se. Também falta decidir se, na opção B, se pode acresce
 
 ## Pendente
 
-- **Versão nova de um questionário com tentativas:** à espera da decisão da equipa (tabela acima).
-- **Publicar um recurso sem questionários:** a US_C001 permite-o. Falta decidir se o recurso deve exigir os dois questionários publicados.
-- **Pedidos fora do normal em toda a API:** um texto com o carácter nulo (`\u0000`) ou um id maior do que um `bigint` dá `500` em vez de `422` ou `404`. Já acontecia nos outros módulos, porque a validação dos textos e os ids nos URL são comuns, por isso não foi corrigido só aqui.
+- ~~**Versão nova de um questionário com tentativas.**~~ A equipa escolheu corrigir só os textos: ver [`C002-Corrigir-Textos.md`](C002-Corrigir-Textos.md).
+- ~~**Publicar um recurso sem questionários.**~~ A equipa decidiu não bloquear e avisar no editor do recurso (branch `feature/C001-Aviso-Questionarios`).
+- ~~**Pedidos fora do normal em toda a API.**~~ Corrigido nas partes comuns da API (branch `feature/C002-Pedidos-Invalidos`).
 - **Testes do frontend:** entram na US_C013.

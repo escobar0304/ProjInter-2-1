@@ -193,8 +193,8 @@ def _check_no_attempts(questionnaire: Questionnaire, message: str) -> None:
 def _check_questions_editable(questionnaire: Questionnaire) -> None:
     _check_no_attempts(
         questionnaire,
-        "Este questionário já tem tentativas: as perguntas e as respostas não podem mudar, "
-        "para os resultados continuarem comparáveis.",
+        "Este questionário já tem tentativas: não podes acrescentar nem apagar perguntas, "
+        "para os resultados continuarem comparáveis. Só os textos se podem corrigir.",
     )
 
 
@@ -395,9 +395,48 @@ def create_question(
     return _finish_questions(questionnaire)
 
 
+def _check_texts_only(question: Question, payload: schemas.QuestionUpdate) -> None:
+    """Com tentativas, só os textos mudam: a ordem, as opções e a correta ficam iguais."""
+    same_position = payload.position is None or payload.position == question.position
+    same_options = payload.options is None or [
+        (value.id, value.is_correct) for value in payload.options
+    ] == [(option.id, option.is_correct) for option in question.options]
+    if not (same_position and same_options):
+        raise ApiError(
+            409,
+            "questionnaire_has_attempts",
+            "Este questionário já tem tentativas: só podes corrigir os textos. A ordem, as "
+            "opções e a resposta correta não podem mudar, para os resultados continuarem "
+            "comparáveis.",
+        )
+
+
 def update_question(question_id: int, payload: schemas.QuestionUpdate) -> schemas.Questionnaire:
     questionnaire, question = _lock_by_question(question_id)
-    _check_questions_editable(questionnaire)
+    answered = _attempt_count(questionnaire.id) > 0
+    if answered:
+        _check_texts_only(question, payload)
+        if payload.options is not None:
+            for option, value in zip(question.options, payload.options, strict=True):
+                _apply_translations(
+                    option.translations,
+                    AnswerOptionTranslation,
+                    {"answer_option_id": option.id},
+                    value.translations,
+                )
+        _apply_translations(
+            question.translations,
+            QuestionTranslation,
+            {"question_id": question.id},
+            payload.translations,
+        )
+        _audit(
+            "question.text_fix",
+            "question",
+            question.id,
+            {"questionnaire_id": questionnaire.id, "fields": sorted(payload.model_fields_set)},
+        )
+        return _finish_questions(questionnaire)
     _apply_translations(
         question.translations,
         QuestionTranslation,

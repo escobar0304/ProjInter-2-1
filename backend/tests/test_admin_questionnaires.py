@@ -607,9 +607,10 @@ def test_questions_with_attempts_are_locked(manager, answered):
         for index, item in enumerate(answered["questions"][0]["options"])
     ]
     changes = [
-        ("PATCH", path, {"translations": {"pt": {"statement": "Outra"}}}),
         ("PATCH", path, {"options": options}),  # outra resposta correta
         ("PATCH", path, {"options": []}),
+        ("PATCH", path, {"options": options[::-1]}),  # outra ordem
+        ("PATCH", path, {"options": [*options, _option("Nova")]}),
         ("PATCH", path, {"position": 2}),
         ("DELETE", path, None),
         ("POST", f"/questionnaires/{answered['id']}/questions", _question_body()),
@@ -669,6 +670,59 @@ def test_texts_and_max_attempts_stay_editable_with_attempts(manager, answered):
     assert updated["max_attempts"] == 1
     assert updated["translations"]["en"]["title"] == "Sleep"
     assert updated["questions"] == answered["questions"]
+
+
+def _same_options(question, **texts):
+    """As opções da pergunta, iguais (id e correta), com os textos dados por posição."""
+    return [
+        _option(
+            texts.get(f"o{index}", item["translations"]["pt"]["text"]),
+            correct=item["is_correct"],
+            id=item["id"],
+        )
+        for index, item in enumerate(question["options"])
+    ]
+
+
+def test_texts_can_be_fixed_with_attempts(app, manager, answered):
+    question = answered["questions"][0]
+    response = _send(
+        manager,
+        "PATCH",
+        f"/questions/{question['id']}",
+        {
+            "position": question["position"],
+            "translations": {
+                "pt": {"statement": "Primeira, sem gralha"},
+                "en": {"statement": "First"},
+            },
+            "options": _same_options(question, o0="Cinco horas"),
+        },
+    )
+    assert response.status_code == 200
+    fixed = response.get_json()["questions"][0]
+    assert fixed["translations"]["pt"]["statement"] == "Primeira, sem gralha"
+    assert fixed["translations"]["en"]["statement"] == "First"
+    assert fixed["options"][0]["translations"]["pt"]["text"] == "Cinco horas"
+    # Os ids, a ordem e a resposta correta não mudaram.
+    assert [(o["id"], o["position"], o["is_correct"]) for o in fixed["options"]] == [
+        (o["id"], o["position"], o["is_correct"]) for o in question["options"]
+    ]
+    with app.app_context():
+        actions = db.session.scalars(
+            select(AuditEvent.action).where(
+                AuditEvent.target_type == "question", AuditEvent.target_id == question["id"]
+            )
+        ).all()
+        assert "question.text_fix" in actions
+
+
+def test_text_fix_with_attempts_keeps_the_portuguese_text(manager, answered):
+    question = answered["questions"][0]
+    response = _send(
+        manager, "PATCH", f"/questions/{question['id']}", {"translations": {"pt": None}}
+    )
+    assert response.status_code == 422
 
 
 def test_attempts_only_lock_their_questionnaire(manager, answered):

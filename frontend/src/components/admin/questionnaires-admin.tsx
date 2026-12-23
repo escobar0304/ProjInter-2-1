@@ -326,7 +326,7 @@ function Summary({
           <AlertDescription>
             <p>
               {t(
-                "As perguntas e as respostas ficaram bloqueadas, para os resultados continuarem comparáveis. Podes mudar os dados do questionário ou arquivá-lo.",
+                "A ordem das perguntas, as opções e as respostas corretas ficaram bloqueadas, para os resultados continuarem comparáveis. Podes corrigir os textos das perguntas, mudar os dados do questionário ou arquivá-lo.",
               )}
             </p>
           </AlertDescription>
@@ -642,9 +642,14 @@ function QuestionsSection({
       <QuestionForm
         questionnaire={questionnaire}
         question={question}
+        textsOnly={locked}
         onDone={() => {
           setMessage({
-            text: question ? t("Pergunta guardada.") : t("Pergunta acrescentada."),
+            text: locked
+              ? t("Textos corrigidos.")
+              : question
+                ? t("Pergunta guardada.")
+                : t("Pergunta acrescentada."),
             error: false,
           })
           close(back)
@@ -699,14 +704,28 @@ function QuestionsSection({
           <ol className="grid gap-3">
             {questions.map((question, index) => (
               <li key={question.id}>
-                {editing === question.id && !locked ? (
+                {editing === question.id ? (
                   form(question)
                 ) : (
                   <QuestionItem
                     question={question}
                     issue={issues.find((item) => item.question_id === question.id)?.message}
                     actions={
-                      locked ? null : (
+                      locked ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={busy}
+                          onClick={() => open(question.id)}
+                        >
+                          <Pencil aria-hidden="true" />
+                          {t("Corrigir textos")}
+                          <span className="sr-only">
+                            {" "}
+                            {t("Pergunta {n}", { n: question.position })}
+                          </span>
+                        </Button>
+                      ) : (
                         <>
                           <Button
                             variant="ghost"

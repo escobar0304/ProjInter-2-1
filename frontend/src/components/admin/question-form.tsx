@@ -23,6 +23,8 @@ import {
 /**
  * Criar ou editar uma pergunta com as suas opções e a resposta correta, num só pedido.
  * Num rascunho, a pergunta pode ficar incompleta: a API só a exige completa para publicar.
+ * Num questionário com tentativas (textsOnly), só se corrigem os textos: as opções, a ordem
+ * e a resposta correta ficam como estão.
  */
 export function QuestionForm({
   questionnaire,
@@ -31,9 +33,11 @@ export function QuestionForm({
   onLocked,
   onMissing,
   onCancel,
+  textsOnly = false,
 }: {
   questionnaire: Questionnaire
   question?: Question
+  textsOnly?: boolean
   onDone: (saved: Questionnaire) => void
   /** A API recusou porque, entretanto, um aluno respondeu ao questionário. */
   onLocked: (message: string) => void
@@ -48,7 +52,11 @@ export function QuestionForm({
   const [message, setMessage] = useState("")
   const [created, setCreated] = useState(0)
   const prefix = `pergunta-${questionnaire.id}-${question?.id ?? "nova"}`
-  const title = question ? t("Editar pergunta {n}", { n: question.position }) : t("Pergunta nova")
+  const title = textsOnly
+    ? t("Corrigir os textos da pergunta {n}", { n: question?.position ?? 1 })
+    : question
+      ? t("Editar pergunta {n}", { n: question.position })
+      : t("Pergunta nova")
 
   useEffect(() => {
     document.getElementById(`${prefix}-statement_pt`)?.focus()
@@ -145,7 +153,11 @@ export function QuestionForm({
         <FormField
           id={`${prefix}-options`}
           error={errors.options}
-          help={t("Escreve pelo menos duas opções e assinala a correta.")}
+          help={
+            textsOnly
+              ? t("Só podes corrigir os textos. As opções e a resposta correta ficam como estão.")
+              : t("Escreve pelo menos duas opções e assinala a correta.")
+          }
         >
           {({ id, "aria-describedby": describedBy }) => (
             <fieldset
@@ -171,23 +183,28 @@ export function QuestionForm({
                           name={`${prefix}-correta`}
                           className="size-4 accent-primary"
                           checked={correct}
+                          disabled={textsOnly}
                           onChange={() => change({ correct: option.key })}
                         />
                         {correct
                           ? t("Opção {n}: resposta correta", { n: index + 1 })
-                          : t("Opção {n}: assinalar como correta", { n: index + 1 })}
+                          : textsOnly
+                            ? t("Opção {n}", { n: index + 1 })
+                            : t("Opção {n}: assinalar como correta", { n: index + 1 })}
                       </label>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="text-destructive"
-                        onClick={() => removeOption(option.key)}
-                      >
-                        <Trash2 aria-hidden="true" />
-                        {t("Remover")}
-                        <span className="sr-only"> {t("Opção {n}", { n: index + 1 })}</span>
-                      </Button>
+                      {textsOnly ? null : (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive"
+                          onClick={() => removeOption(option.key)}
+                        >
+                          <Trash2 aria-hidden="true" />
+                          {t("Remover")}
+                          <span className="sr-only"> {t("Opção {n}", { n: index + 1 })}</span>
+                        </Button>
+                      )}
                     </div>
                     <div className="grid gap-3 lg:grid-cols-2">
                       <TextField
@@ -211,7 +228,7 @@ export function QuestionForm({
             </fieldset>
           )}
         </FormField>
-        <div>
+        <div hidden={textsOnly}>
           <Button
             id={`${prefix}-acrescentar`}
             type="button"

@@ -559,8 +559,13 @@ export const en = {
   "até {count} tentativas por aluno": "up to {count} attempts per student",
   "Já há 1 tentativa registada": "There is already 1 recorded attempt",
   "Já há {count} tentativas registadas": "There are already {count} recorded attempts",
-  "As perguntas e as respostas ficaram bloqueadas, para os resultados continuarem comparáveis. Podes mudar os dados do questionário ou arquivá-lo.":
-    "The questions and answers are locked, so that results stay comparable. You can change the quiz details or archive it.",
+  "A ordem das perguntas, as opções e as respostas corretas ficaram bloqueadas, para os resultados continuarem comparáveis. Podes corrigir os textos das perguntas, mudar os dados do questionário ou arquivá-lo.":
+    "The order of the questions, the options and the correct answers are locked, so that results stay comparable. You can fix the wording of the questions, change the quiz details or archive it.",
+  "Corrigir os textos da pergunta {n}": "Fix the wording of question {n}",
+  "Só podes corrigir os textos. As opções e a resposta correta ficam como estão.":
+    "You can only fix the wording. The options and the correct answer stay as they are.",
+  "Textos corrigidos.": "Wording fixed.",
+  "Corrigir textos": "Fix wording",
   "Antes de publicar": "Before publishing",
   Publicar: "Publish",
   "Publicar «{name}»?": "Publish “{name}”?",
@@ -634,8 +639,10 @@ export const en = {
     "Question {n} needs at least two answer options.",
   "A pergunta {n} não tem a resposta correta assinalada.":
     "Question {n} does not have a correct answer marked.",
-  "Este questionário já tem tentativas: as perguntas e as respostas não podem mudar, para os resultados continuarem comparáveis.":
-    "This quiz already has attempts: the questions and answers cannot change, so that results stay comparable.",
+  "Este questionário já tem tentativas: não podes acrescentar nem apagar perguntas, para os resultados continuarem comparáveis. Só os textos se podem corrigir.":
+    "This quiz already has attempts: you cannot add or delete questions, so that results stay comparable. Only the wording can be fixed.",
+  "Este questionário já tem tentativas: só podes corrigir os textos. A ordem, as opções e a resposta correta não podem mudar, para os resultados continuarem comparáveis.":
+    "This quiz already has attempts: you can only fix the wording. The order, the options and the correct answer cannot change, so that results stay comparable.",
   "Este questionário já tem tentativas e não pode ser apagado. Arquiva-o em vez disso.":
     "This quiz already has attempts and cannot be deleted. Archive it instead.",
 
