@@ -6,6 +6,7 @@ Os detalhes técnicos ficam só no log do servidor; o utilizador vê uma mensage
 from flask import Flask, jsonify
 from flask_wtf.csrf import CSRFError
 from pydantic import ValidationError
+from sqlalchemy.exc import DataError
 from werkzeug.exceptions import HTTPException
 
 
@@ -58,6 +59,15 @@ def register_error_handlers(app: Flask) -> None:
         first = error.errors()[0]
         field = ".".join(str(part) for part in first["loc"]) or None
         return error_response(422, "validation_error", "Há dados inválidos no pedido.", field)
+
+    @app.errorhandler(DataError)
+    def handle_data_error(error: DataError):
+        # Um valor que a base de dados não aceita (ex.: um número maior do que um bigint).
+        from app.extensions import db
+
+        db.session.rollback()
+        app.logger.warning("Valor recusado pela base de dados: %s", error.orig)
+        return error_response(422, "validation_error", "Há dados inválidos no pedido.")
 
     @app.errorhandler(CSRFError)
     def handle_csrf_error(error: CSRFError):
