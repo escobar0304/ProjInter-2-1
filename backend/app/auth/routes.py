@@ -89,6 +89,14 @@ def consent_revoke():
     return consent.revoke(payload.token).model_dump(mode="json")
 
 
+@bp.post("/consent/erase")
+def consent_erase():
+    """RF49: depois de revogar, o Guardian pede a eliminação imediata dos dados do Minor."""
+    payload = parse_body(TokenRequest)
+    consent.erase(payload.token)
+    return "", 204
+
+
 # --- Recuperação da palavra-passe (US_C019) -------------------------------------------
 
 
