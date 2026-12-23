@@ -60,6 +60,7 @@ app/
   stats/             # indicadores (Pedro Vale)
   content/           # backoffice e leitura pública dos conteúdos (Diogo Escobar)
   accounts/          # gestão das contas pelo Administrador (Diogo Escobar)
+  questionnaires/    # questionários de diagnóstico e final no backoffice (João Crasto)
 tests/               # pytest
 wsgi.py              # ponto de entrada (flask run, gunicorn)
 ```

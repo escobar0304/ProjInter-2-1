@@ -42,7 +42,7 @@ O plano está no [quadro do GitHub Projects](https://github.com/users/escobar030
 | US | Descrição | Prioridade | Issue | Responsável |
 |---|---|---|---|---|
 | US_C001 | Área de administração: recursos formativos, áreas de saúde e categorias | P1 | [#92](https://github.com/escobar0304/ProjInter-2-1/issues/92) | Diogo Escobar |
-| US_C002 | Gestão dos questionários de diagnóstico e final | P1 | [#93](https://github.com/escobar0304/ProjInter-2-1/issues/93) | João Crasto |
+| US_C002 | [Gestão dos questionários de diagnóstico e final](C002-Admin-Questionarios.md) | P1 | [#93](https://github.com/escobar0304/ProjInter-2-1/issues/93) | João Crasto |
 | US_C003 | Inscrição num recurso formativo e acesso ao conteúdo | P1 | [#94](https://github.com/escobar0304/ProjInter-2-1/issues/94) | Pedro Vale |
 | US_C004 | Responder aos questionários de diagnóstico e final | P1 | [#95](https://github.com/escobar0304/ProjInter-2-1/issues/95) | João Crasto |
 | US_C005 | Correção automática, classificação e registo dos resultados | P1 | [#96](https://github.com/escobar0304/ProjInter-2-1/issues/96) | Diogo Escobar |

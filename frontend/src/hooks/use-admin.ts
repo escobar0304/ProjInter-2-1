@@ -54,7 +54,7 @@ function useOnSessionLost() {
   }
 }
 
-function useAdminMutation<TArgs, TResult>(
+export function useAdminMutation<TArgs, TResult>(
   mutationFn: (args: TArgs) => Promise<TResult>,
   invalidate: readonly (readonly unknown[])[],
   onSuccess?: (result: TResult) => void,
