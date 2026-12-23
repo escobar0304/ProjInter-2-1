@@ -68,7 +68,7 @@ wsgi.py              # ponto de entrada (flask run, gunicorn)
 
 - **Um módulo por área.** Cada módulo tem `routes.py` (endpoints), `services.py` (regras de negócio e transações) e `schemas.py` (pydantic). As rotas validam o pedido com `parse_body()` e chamam o serviço; as regras não ficam nas rotas.
 - **O `schema.sql` é a fonte de verdade.** Os modelos só mapeiam as tabelas: nunca se usa `db.create_all()`. Para mudar a base de dados, muda-se primeiro o `schema.sql` e depois o modelo. O teste `test_models_schema.py` falha se ficarem diferentes.
-- **Erros:** `raise ApiError(status, código, mensagem, campo)`. Chegam ao frontend no formato comum do ADR-0005. Nunca se devolvem detalhes técnicos ao utilizador.
+- **Erros:** `raise ApiError(status, código, mensagem, campo)`. Chegam ao frontend no formato comum do ADR-0005. Nunca se devolvem detalhes técnicos ao utilizador. Os pedidos fora do normal tratam-se num só sítio: um id no endereço maior do que um `bigint` dá `404`; um texto com o carácter nulo (no corpo ou no endereço) ou um número que a base de dados não aceita dá `422`.
 - **Permissões verificadas na API** em todos os pedidos (RNF24): `@login_required` quando basta ter sessão, e `@permission_required("<código>")` (de `app.security.permissions`) quando é preciso uma permissão do Role, por exemplo `indicator.view` nas estatísticas.
 - **Palavras-passe e tokens:** `app.security.passwords` e `app.security.tokens`. Só os hashes vão para a base de dados.
 - **Testes:** cada endpoint tem testes em `tests/`, com os casos válidos e os inválidos. A fixture `login_as("manager")` devolve um cliente com sessão iniciada por um User com esse Role.
