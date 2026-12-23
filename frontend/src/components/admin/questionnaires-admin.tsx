@@ -104,7 +104,7 @@ function ResourceQuestionnaires({ resource }: { resource: Resource }) {
       <AdminHeading title={t("Questionários")} description={name} />
       {questionnaires.isPending ? (
         <p role="status">{t("A carregar os questionários…")}</p>
-      ) : questionnaires.isError ? (
+      ) : !questionnaires.data ? (
         <div role="alert" className="grid justify-items-start gap-3">
           <p>{t("Não foi possível carregar os questionários.")}</p>
           <Button variant="outline" onClick={() => questionnaires.refetch()}>
@@ -161,6 +161,10 @@ function ResourceQuestionnaires({ resource }: { resource: Resource }) {
 type Message = { text: string; error: boolean }
 const noMessage: Message = { text: "", error: false }
 
+/** Id de um elemento do cartão do questionário, para lhe dar o foco. */
+const cardElement = (type: QuestionnaireType["value"], name: string) =>
+  `questionario-${type}-${name}`
+
 function QuestionnaireSection({
   resource,
   type,
@@ -173,6 +177,23 @@ function QuestionnaireSection({
   const { t } = useI18n()
   const [view, setView] = useState<"questions" | "details" | "preview">("questions")
   const [message, setMessage] = useState(noMessage)
+
+  function open(next: "details" | "preview") {
+    setMessage(noMessage)
+    setView(next)
+    focusLater(cardElement(type.value, next === "details" ? "title_pt" : "voltar"))
+  }
+
+  function close(focus: string) {
+    setView("questions")
+    focusLater(focus)
+  }
+
+  /** O questionário foi criado ou apagado por outra pessoa: o formulário deixa de servir. */
+  function onOutdated(text: string) {
+    setMessage({ text, error: true })
+    setView("questions")
+  }
 
   if (!questionnaire) {
     return (
@@ -189,23 +210,19 @@ function QuestionnaireSection({
             <DetailsForm
               resource={resource}
               type={type}
-              onDone={() => {
-                setView("questions")
+              onDone={(saved) => {
                 setMessage({
                   text: t("Questionário criado. Acrescenta agora as perguntas."),
                   error: false,
                 })
+                close(newQuestionElement(saved.id))
               }}
-              onCancel={() => setView("questions")}
+              onOutdated={onOutdated}
+              onCancel={() => close(cardElement(type.value, "criar"))}
             />
           ) : (
             <div>
-              <Button
-                onClick={() => {
-                  setMessage(noMessage)
-                  setView("details")
-                }}
-              >
+              <Button id={cardElement(type.value, "criar")} onClick={() => open("details")}>
                 <Plus aria-hidden="true" />
                 {t("Criar questionário")}
                 <span className="sr-only">: {t(type.short)}</span>
@@ -225,7 +242,8 @@ function QuestionnaireSection({
         <QuestionnairePreview
           resource={resource}
           questionnaire={questionnaire}
-          onClose={() => setView("questions")}
+          backId={cardElement(type.value, "voltar")}
+          onClose={() => close(cardElement(type.value, "pre-visualizar"))}
         />
       ) : null}
       {/* Fica montado durante a pré-visualização, para não perder uma pergunta por guardar. */}
@@ -244,10 +262,11 @@ function QuestionnaireSection({
                 type={type}
                 questionnaire={questionnaire}
                 onDone={() => {
-                  setView("questions")
                   setMessage({ text: t("Alterações guardadas."), error: false })
+                  close(cardElement(type.value, "editar"))
                 }}
-                onCancel={() => setView("questions")}
+                onOutdated={onOutdated}
+                onCancel={() => close(cardElement(type.value, "editar"))}
               />
             ) : (
               <>
@@ -257,20 +276,18 @@ function QuestionnaireSection({
                   type={type}
                   questionnaire={questionnaire}
                   onMessage={setMessage}
-                  onEdit={() => {
-                    setMessage(noMessage)
-                    setView("details")
-                  }}
-                  onPreview={() => {
-                    setMessage(noMessage)
-                    setView("preview")
-                  }}
+                  onEdit={() => open("details")}
+                  onPreview={() => open("preview")}
                 />
               </>
             )}
           </CardContent>
         </Card>
-        <QuestionsSection key={questionnaire.id} questionnaire={questionnaire} />
+        <QuestionsSection
+          key={questionnaire.id}
+          questionnaire={questionnaire}
+          onCardMessage={setMessage}
+        />
       </div>
     </>
   )
@@ -364,7 +381,11 @@ function Actions({
   function change(next: Questionnaire["status"], text: string) {
     setStatus.mutate(
       { id, status: next },
-      { onSuccess: () => onMessage({ text, error: false }), onError },
+      {
+        onSuccess: () => onMessage({ text, error: false }),
+        onError,
+        onSettled: () => focusLater(cardElement(type.value, "editar")),
+      },
     )
   }
 
@@ -398,11 +419,17 @@ function Actions({
           trigger={publishButton}
         />
       )}
-      <Button size="sm" variant="outline" disabled={questions.length === 0} onClick={onPreview}>
+      <Button
+        id={cardElement(type.value, "pre-visualizar")}
+        size="sm"
+        variant="outline"
+        disabled={questions.length === 0}
+        onClick={onPreview}
+      >
         <Eye aria-hidden="true" />
         {t("Pré-visualizar")}
       </Button>
-      <Button size="sm" variant="outline" onClick={onEdit}>
+      <Button id={cardElement(type.value, "editar")} size="sm" variant="outline" onClick={onEdit}>
         <Pencil aria-hidden="true" />
         {t("Editar dados")}
       </Button>
@@ -447,7 +474,10 @@ function Actions({
           confirmLabel={t("Apagar")}
           onConfirm={() =>
             remove.mutate(id, {
-              onSuccess: () => onMessage({ text: t("Questionário apagado."), error: false }),
+              onSuccess: () => {
+                onMessage({ text: t("Questionário apagado."), error: false })
+                focusLater(cardElement(type.value, "criar"))
+              },
               onError,
             })
           }
@@ -468,12 +498,15 @@ function DetailsForm({
   type,
   questionnaire,
   onDone,
+  onOutdated,
   onCancel,
 }: {
   resource: Resource
   type: QuestionnaireType
   questionnaire?: Questionnaire
-  onDone: () => void
+  onDone: (saved: Questionnaire) => void
+  /** A API recusou porque o questionário já foi criado, ou apagado, por outra pessoa. */
+  onOutdated: (message: string) => void
   onCancel: () => void
 }) {
   const { t } = useI18n()
@@ -488,7 +521,19 @@ function DetailsForm({
     event.preventDefault()
     const values = form.validate()
     if (!values) return
-    save.mutate({ values, id: questionnaire?.id }, { onSuccess: onDone, onError: form.fail })
+    save.mutate(
+      { values, id: questionnaire?.id },
+      {
+        onSuccess: onDone,
+        onError: (error) => {
+          const outdated =
+            error instanceof ApiError &&
+            (error.status === 404 || error.code === "questionnaire_exists")
+          if (outdated) onOutdated(error.message)
+          else form.fail(error)
+        },
+      },
+    )
   }
 
   return (
@@ -527,7 +572,13 @@ function DetailsForm({
               ? t("Guardar alterações")
               : t("Criar questionário")}
         </Button>
-        <Button type="button" size="sm" variant="outline" onClick={onCancel}>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={save.isPending}
+          onClick={onCancel}
+        >
           {t("Cancelar")}
         </Button>
       </div>
@@ -540,14 +591,23 @@ function DetailsForm({
 const questionElement = (questionId: number) => `pergunta-${questionId}`
 const newQuestionElement = (questionnaireId: number) => `pergunta-nova-${questionnaireId}`
 
-function QuestionsSection({ questionnaire }: { questionnaire: Questionnaire }) {
+function QuestionsSection({
+  questionnaire,
+  onCardMessage,
+}: {
+  questionnaire: Questionnaire
+  /** Mensagem do cartão do questionário, por cima das perguntas. */
+  onCardMessage: (message: Message) => void
+}) {
   const { t, tr } = useI18n()
-  const [editing, setEditing] = useState<number | "new" | null>(null)
+  const [target, setTarget] = useState<number | "new" | null>(null)
   const [message, setMessage] = useState(noMessage)
   const move = useMoveQuestion(questionnaire.training_resource_id)
   const remove = useRemoveQuestion(questionnaire.training_resource_id)
   const { questions, publish_issues: issues } = questionnaire
   const locked = questionnaire.attempt_count > 0
+  // Se a pergunta em edição foi apagada entretanto, já não há nada em edição.
+  const editing = target === "new" || questions.some((item) => item.id === target) ? target : null
   const busy = move.isPending || remove.isPending || editing !== null
 
   function onError(error: unknown) {
@@ -560,13 +620,19 @@ function QuestionsSection({ questionnaire }: { questionnaire: Questionnaire }) {
     })
   }
 
-  function open(target: number | "new") {
+  /** Antes de cada ação: o que as mensagens anteriores dizem pode deixar de ser verdade. */
+  function clearMessages() {
     setMessage(noMessage)
-    setEditing(target)
+    onCardMessage(noMessage)
+  }
+
+  function open(next: number | "new") {
+    clearMessages()
+    setTarget(next)
   }
 
   function close(focus: string) {
-    setEditing(null)
+    setTarget(null)
     focusLater(focus)
   }
 
@@ -585,7 +651,13 @@ function QuestionsSection({ questionnaire }: { questionnaire: Questionnaire }) {
         }}
         onLocked={(text) => {
           setMessage({ text: tr(text), error: true })
-          setEditing(null)
+          setTarget(null)
+        }}
+        onMissing={(text) => {
+          // Numa pergunta nova, o que falta é o questionário, e este cartão vai desaparecer.
+          const show = question ? setMessage : onCardMessage
+          show({ text: tr(text), error: true })
+          close(newQuestionElement(questionnaire.id))
         }}
         onCancel={() => close(back)}
       />
@@ -593,14 +665,24 @@ function QuestionsSection({ questionnaire }: { questionnaire: Questionnaire }) {
   }
 
   function moveBy(question: Question, offset: -1 | 1) {
-    setMessage(noMessage)
+    clearMessages()
     move.mutate(
       { id: question.id, position: question.position + offset },
       {
         onSuccess: () => setMessage({ text: t("Ordem das perguntas atualizada."), error: false }),
         onError,
+        onSettled: () => focusLater(questionElement(question.id)),
       },
     )
+  }
+
+  function removeOne(question: Question) {
+    clearMessages()
+    remove.mutate(question.id, {
+      onSuccess: () => setMessage({ text: t("Pergunta apagada."), error: false }),
+      onError,
+      onSettled: () => focusLater(newQuestionElement(questionnaire.id)),
+    })
   }
 
   return (
@@ -665,13 +747,7 @@ function QuestionsSection({ questionnaire }: { questionnaire: Questionnaire }) {
                             title={t("Apagar a pergunta {n}?", { n: question.position })}
                             description={t("A pergunta e as suas opções vão ser apagadas.")}
                             confirmLabel={t("Apagar")}
-                            onConfirm={() =>
-                              remove.mutate(question.id, {
-                                onSuccess: () =>
-                                  setMessage({ text: t("Pergunta apagada."), error: false }),
-                                onError,
-                              })
-                            }
+                            onConfirm={() => removeOne(question)}
                             trigger={
                               <Button
                                 variant="ghost"

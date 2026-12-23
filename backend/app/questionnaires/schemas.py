@@ -1,8 +1,8 @@
 """Pedidos e respostas do módulo questionnaires (pydantic).
 
 Os textos seguem o módulo content: vêm por idioma, em "translations", com o português
-obrigatório e o inglês opcional. Num PATCH, só os campos enviados mudam; numa tradução,
-null remove esse idioma (o português não se remove).
+obrigatório e o inglês opcional. Num PATCH, só os campos enviados mudam. Uma tradução
+enviada substitui a desse idioma por inteiro, e null remove-a (o português não se remove).
 """
 
 from typing import Literal

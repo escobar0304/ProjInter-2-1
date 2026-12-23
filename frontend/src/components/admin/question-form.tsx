@@ -29,6 +29,7 @@ export function QuestionForm({
   question,
   onDone,
   onLocked,
+  onMissing,
   onCancel,
 }: {
   questionnaire: Questionnaire
@@ -36,6 +37,8 @@ export function QuestionForm({
   onDone: (saved: Questionnaire) => void
   /** A API recusou porque, entretanto, um aluno respondeu ao questionário. */
   onLocked: (message: string) => void
+  /** A pergunta, ou o questionário, foi apagado entretanto por outra pessoa. */
+  onMissing: (message: string) => void
   onCancel: () => void
 }) {
   const { t } = useI18n()
@@ -103,6 +106,8 @@ export function QuestionForm({
             showErrors({}, msg("Não foi possível guardar. Tenta novamente."))
           } else if (hasAttemptsError(error)) {
             onLocked(error.message)
+          } else if (error.status === 404) {
+            onMissing(error.message)
           } else {
             const field = questionFieldFromApi(error.field)
             showErrors(field ? { [field]: error.message } : {}, error.message)
@@ -225,7 +230,13 @@ export function QuestionForm({
         <Button type="submit" size="sm" disabled={save.isPending}>
           {save.isPending ? t("A guardar…") : t("Guardar pergunta")}
         </Button>
-        <Button type="button" size="sm" variant="outline" onClick={onCancel}>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={save.isPending}
+          onClick={onCancel}
+        >
           {t("Cancelar")}
         </Button>
       </div>
@@ -233,7 +244,15 @@ export function QuestionForm({
   )
 }
 
-/** Põe o foco num elemento que só existe (ou só fica ativo) depois do próximo render. */
-export function focusLater(id: string) {
-  window.setTimeout(() => document.getElementById(id)?.focus(), 0)
+/**
+ * Põe o foco num elemento que só existe (ou só fica ativo) depois do próximo render. Depois de
+ * um pedido, o render pode demorar um pouco mais, por isso tenta algumas vezes.
+ */
+export function focusLater(id: string, attempts = 20) {
+  window.setTimeout(() => {
+    const element = document.getElementById(id)
+    element?.focus()
+    const focused = element !== null && document.activeElement === element
+    if (!focused && attempts > 1) focusLater(id, attempts - 1)
+  }, 0)
 }

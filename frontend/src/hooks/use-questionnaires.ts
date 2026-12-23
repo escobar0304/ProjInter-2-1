@@ -30,6 +30,14 @@ export function useQuestionnaires(resourceId: number) {
   })
 }
 
+/** A API recusou porque os dados mudaram desde que a página os carregou. */
+const isOutdated = (error: unknown) =>
+  error instanceof ApiError &&
+  (error.status === 404 ||
+    error.status === 409 ||
+    // Uma opção da pergunta foi apagada por outra pessoa.
+    /^options\.\d+\.id$/.test(error.field ?? ""))
+
 /**
  * Alteração a um questionário. Em caso de sucesso, atualiza a cache sem novo pedido. Se a API
  * recusar porque os dados mudaram entretanto (ex.: já há tentativas), volta a pedir a lista.
@@ -46,9 +54,7 @@ function useListMutation<TArgs, TResult>(
       try {
         return await mutationFn(args)
       } catch (error) {
-        if (error instanceof ApiError && (error.status === 404 || error.status === 409)) {
-          queryClient.invalidateQueries({ queryKey })
-        }
+        if (isOutdated(error)) queryClient.invalidateQueries({ queryKey })
         throw error
       }
     },

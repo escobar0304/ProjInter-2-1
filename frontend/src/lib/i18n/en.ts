@@ -614,7 +614,10 @@ export const en = {
   "Pergunta {n} de {total}": "Question {n} of {total}",
   "O questionário não existe.": "The quiz does not exist.",
   "A pergunta não existe.": "The question does not exist.",
-  "A opção não pertence a esta pergunta.": "The option does not belong to this question.",
+  "Uma das opções já não existe. Cancela e volta a abrir a pergunta.":
+    "One of the options no longer exists. Cancel and open the question again.",
+  "Escreve o título em inglês ou apaga a descrição.":
+    "Enter the title in English or delete the description.",
   "Só uma opção pode ser a correta.": "Only one option can be the correct one.",
   "Este recurso já tem um questionário deste tipo.":
     "This resource already has a quiz of this type.",

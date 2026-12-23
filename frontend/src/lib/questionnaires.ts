@@ -92,13 +92,19 @@ const required = (max: number, message: string) =>
   z.string().trim().min(1, message).max(max, `Pode ter até ${max} caracteres.`)
 const optional = (max: number) => z.string().trim().max(max, `Pode ter até ${max} caracteres.`)
 
-export const questionnaireFormSchema = z.object({
-  title_pt: required(150, msg("Escreve o título em português.")),
-  description_pt: z.string().trim(),
-  title_en: optional(150),
-  description_en: z.string().trim(),
-  max_attempts: z.string(),
-})
+export const questionnaireFormSchema = z
+  .object({
+    title_pt: required(150, msg("Escreve o título em português.")),
+    description_pt: z.string().trim(),
+    title_en: optional(150),
+    description_en: z.string().trim(),
+    max_attempts: z.string(),
+  })
+  // Sem título não há tradução: a descrição em inglês perdia-se sem aviso.
+  .refine((values) => values.title_en !== "" || values.description_en === "", {
+    path: ["title_en"],
+    message: msg("Escreve o título em inglês ou apaga a descrição."),
+  })
 
 export const questionFormSchema = z.object({
   statement_pt: required(1000, msg("Escreve a pergunta em português.")),

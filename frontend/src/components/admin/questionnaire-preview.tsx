@@ -25,10 +25,13 @@ function pick<T>(translations: { pt?: T; en?: T }, language: Language) {
 export function QuestionnairePreview({
   resource,
   questionnaire,
+  backId,
   onClose,
 }: {
   resource: Resource
   questionnaire: Questionnaire
+  /** Id do botão «Voltar à edição», que recebe o foco ao abrir. */
+  backId: string
   onClose: () => void
 }) {
   const { t, language: interfaceLanguage } = useI18n()
@@ -56,7 +59,7 @@ export function QuestionnairePreview({
         </AlertDescription>
       </Alert>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button variant="outline" size="sm" onClick={onClose}>
+        <Button variant="outline" size="sm" id={backId} onClick={onClose}>
           <ArrowLeft aria-hidden="true" />
           {t("Voltar à edição")}
         </Button>
@@ -84,7 +87,10 @@ export function QuestionnairePreview({
             {heading.text?.title}
           </h3>
           {heading.text?.description ? (
-            <p className="mt-2 text-muted-foreground" lang={heading.lang}>
+            <p
+              className="mt-2 break-words whitespace-pre-line text-muted-foreground"
+              lang={heading.lang}
+            >
               {heading.text.description}
             </p>
           ) : null}

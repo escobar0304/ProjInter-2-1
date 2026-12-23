@@ -335,7 +335,7 @@ def _save_options(question: Question, values: list[schemas.OptionInput]) -> None
             raise ApiError(
                 422,
                 "validation_error",
-                "A opção não pertence a esta pergunta.",
+                "Uma das opções já não existe. Cancela e volta a abrir a pergunta.",
                 field=f"options.{index}.id",
             )
         seen.add(value.id)
