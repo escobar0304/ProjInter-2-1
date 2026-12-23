@@ -37,7 +37,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
 
 
 def _register_blueprints(app: Flask) -> None:
-    from app import accounts, auth, content, health, stats, users
+    from app import accounts, auth, content, health, questionnaires, stats, users
 
     app.register_blueprint(health.bp, url_prefix=API_PREFIX)
     app.register_blueprint(auth.bp, url_prefix=f"{API_PREFIX}/auth")
@@ -46,6 +46,7 @@ def _register_blueprints(app: Flask) -> None:
     app.register_blueprint(content.bp, url_prefix=API_PREFIX)
     app.register_blueprint(content.admin_bp, url_prefix=f"{API_PREFIX}/admin")
     app.register_blueprint(accounts.admin_bp, url_prefix=f"{API_PREFIX}/admin")
+    app.register_blueprint(questionnaires.admin_bp, url_prefix=f"{API_PREFIX}/admin")
 
 
 def _register_login_manager() -> None:
