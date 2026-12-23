@@ -1,0 +1,17 @@
+# Fins de linha LF em todos os sistemas, também no Windows: o Prettier, o ruff e os scripts
+# de shell esperam LF. Sem isto, um clone no Windows (core.autocrlf=true) passa os ficheiros
+# para CRLF e o `npm run format:check` falha em ficheiros que não mudaram.
+* text=auto eol=lf
+
+# Ficheiros binários: nunca converter.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.pptx binary
+*.docx binary
+*.xlsx binary
