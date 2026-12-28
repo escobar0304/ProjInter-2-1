@@ -1,6 +1,8 @@
 """Endpoints do módulo questionnaires. Ver o docstring do módulo."""
 
-from app.questionnaires import admin_bp, schemas, services
+from flask_login import login_required
+
+from app.questionnaires import admin_bp, bp, schemas, services
 from app.security.permissions import permission_required
 from app.validation import parse_body
 
@@ -57,3 +59,12 @@ def update_question(question_id: int):
 @permission_required(MANAGE)
 def remove_question(question_id: int):
     return services.remove_question(question_id).model_dump(mode="json")
+
+
+# --- Leitura pelo aluno (US_C004) -------------------------------------------------------
+
+
+@bp.get("/questionnaires/<int:questionnaire_id>")
+@login_required
+def questionnaire_to_answer(questionnaire_id: int):
+    return services.questionnaire_to_answer(questionnaire_id).model_dump(mode="json")
