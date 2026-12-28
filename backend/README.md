@@ -62,6 +62,7 @@ app/
   accounts/          # gestão das contas pelo Administrador (Diogo Escobar)
   questionnaires/    # questionários de diagnóstico e final no backoffice (João Crasto)
   attempts/          # submissão e correção dos questionários (Diogo Escobar)
+  exports/           # exportação dos meus resultados em CSV (Diogo Escobar)
 tests/               # pytest
 wsgi.py              # ponto de entrada (flask run, gunicorn)
 ```
