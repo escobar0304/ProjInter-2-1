@@ -23,6 +23,10 @@ export function useSession() {
     queryFn: getSession,
     staleTime: 5 * 60_000,
     retry: false,
+    // Com um User em cache, o regresso da rede não volta a perguntar: se a sessão tivesse
+    // expirado, o RequireSession fechava a página e perdia-se o que estava a ser escrito
+    // (US_C004). O pedido seguinte à API diz que a sessão terminou.
+    refetchOnReconnect: (query) => !query.state.data,
   })
 
   const user: SessionUser | null = query.data ?? null
