@@ -24,6 +24,8 @@ export const consentDetailsSchema = z.object({
   expires_at: z.iso.datetime({ offset: true }),
   decided_at: z.iso.datetime({ offset: true }).nullable(),
   revoked_at: z.iso.datetime({ offset: true }).nullable(),
+  /** RF49: quando os dados do Minor são eliminados, se não houver um pedido novo. */
+  erase_at: z.iso.datetime({ offset: true }).nullable(),
   language: z.enum(["pt", "en"]),
   document_version: z.string(),
   document: z.string(),
@@ -38,6 +40,7 @@ export const CONSENT_ERROR_CODES = {
   expired: "consent_expired",
   notActive: "consent_not_active",
   adult: "user_is_adult",
+  notRevoked: "consent_not_revoked",
 } as const
 
 async function post<T extends z.ZodType>(path: string, schema: T, body: unknown) {
@@ -56,6 +59,9 @@ export const lookupRevocation = (token: string) =>
 
 export const revokeConsent = (token: string) =>
   post("/auth/consent/revoke", consentDetailsSchema, { token })
+
+/** RF49: depois de revogar, o Guardian elimina já os dados do Minor. O link deixa de existir. */
+export const eraseConsentData = (token: string) => post("/auth/consent/erase", z.null(), { token })
 
 // ---------------------------------------------------------------------------
 // Recuperação da palavra-passe (UC08)

@@ -9,13 +9,17 @@ O Guardian não tem conta (D11): decide através dos links que recebe por email.
 - Maioridade (D12): aos 18 anos (D02) a conta deixa de depender do consentimento. O pedido
   aberto passa a expired e o User e o Guardian são avisados. Aplica-se no início de
   sessão, nos links do Guardian e no comando diário `flask auth maioridade`.
+- Eliminação (RF49, RNF43): 30 dias depois de uma revogação ou de uma recusa, sem um pedido
+  novo, a conta e todos os dados do Minor são eliminados pelo comando diário
+  `flask auth eliminar-dados`. Depois de revogar, o Guardian pode pedir a eliminação imediata
+  no mesmo link.
 
 Cada decisão fica em audit_events, com a data e hora (RF04, RNF34).
 """
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 
 from app.auth import emails
 from app.auth.schemas import ConsentDetails
@@ -34,10 +38,20 @@ from app.models import AuditEvent, LegalDocument, ParentalConsent, User
 from app.security.tokens import generate_token, hash_token
 
 OPEN = ("pending", "accepted")
+# Dados guardados depois de uma revogação ou recusa, para o caso de haver um pedido novo
+# (RF49; docs/seguranca/consentimento-direitos.md, secção 4). O estado da conta é o que a
+# decisão lhe deu: se o Administrador a reativou, não se elimina.
+RETENTION = timedelta(days=30)
+WITHDRAWN = {"revoked": "suspended", "refused": "deactivated"}
 
 ALREADY_DECIDED = (409, "consent_already_decided", "Este pedido já foi respondido.")
 EXPIRED = (410, "consent_expired", "Este pedido expirou e já não pode ser respondido.")
 NOT_ACTIVE = (409, "consent_not_active", "Esta autorização já não está ativa.")
+NOT_REVOKED = (
+    409,
+    "consent_not_revoked",
+    "Para eliminar os dados, retire primeiro a autorização.",
+)
 ADULT = (
     409,
     "user_is_adult",
@@ -114,6 +128,40 @@ def revoke(token: str) -> ConsentDetails:
     db.session.commit()
     emails.send("consent_revoked", user)
     return _details(consent)
+
+
+def erase(token: str) -> None:
+    """RF49: depois de revogar, o Guardian pede a eliminação imediata dos dados do Minor."""
+    consent = _by_token(ParentalConsent.revocation_token_hash, token, lock=True)
+    _refresh(consent)
+    user = _user(consent)
+    if consent.status != "revoked" or _is_adult(user) or not _withdrawn(consent, user):
+        db.session.commit()
+        raise ApiError(*(ADULT if _is_adult(user) else NOT_REVOKED))
+    _erase(user, consent, "guardian")
+    db.session.commit()
+
+
+def erase_expired(now: datetime | None = None) -> int:
+    """Comando diário (RNF43): elimina os Minors com a autorização revogada ou recusada há mais
+    de 30 dias e sem um pedido novo. Devolve quantas contas foram eliminadas."""
+    cutoff = (now or datetime.now(UTC)) - RETENTION
+    latest = select(func.max(ParentalConsent.id)).group_by(ParentalConsent.user_id)
+    consents = db.session.scalars(
+        select(ParentalConsent).where(
+            ParentalConsent.id.in_(latest),
+            ((ParentalConsent.status == "revoked") & (ParentalConsent.revoked_at <= cutoff))
+            | ((ParentalConsent.status == "refused") & (ParentalConsent.decided_at <= cutoff)),
+        )
+    ).all()
+    erased = 0
+    for consent in consents:
+        user = _user(consent)
+        if _withdrawn(consent, user):
+            _erase(user, consent, "system")
+            erased += 1
+    db.session.commit()
+    return erased
 
 
 def open_consent(user: User) -> ParentalConsent | None:
@@ -224,11 +272,25 @@ def _set_status(user: User, code: str, now: datetime) -> None:
     db.session.refresh(user, ["account_status"])
 
 
-def _audit(action: str, consent: ParentalConsent, now: datetime) -> None:
+def _withdrawn(consent: ParentalConsent, user: User) -> bool:
+    """A conta continua no estado em que a revogação ou a recusa a deixou."""
+    return user.account_status.code == WITHDRAWN.get(consent.status)
+
+
+def _erase(user: User, consent: ParentalConsent, actor: str) -> None:
+    """Elimina o User. A base de dados apaga em cascata os pedidos de consentimento, os tokens,
+    as inscrições, as tentativas, os badges e os certificados. Fica só o registo de auditoria,
+    sem dados pessoais (RNF34)."""
+    _audit("consent.erase", consent, datetime.now(UTC), actor)
+    db.session.execute(delete(User).where(User.id == user.id))
+    db.session.expunge(user)
+
+
+def _audit(action: str, consent: ParentalConsent, now: datetime, actor: str = "") -> None:
     db.session.add(
         AuditEvent(
             occurred_at=now,
-            actor_type="system" if action == "consent.majority" else "guardian",
+            actor_type=actor or ("system" if action == "consent.majority" else "guardian"),
             action=action,
             target_type="parental_consent",
             target_id=consent.id,
@@ -247,7 +309,18 @@ def _details(consent: ParentalConsent) -> ConsentDetails:
         expires_at=consent.expires_at,
         decided_at=consent.decided_at,
         revoked_at=consent.revoked_at,
+        erase_at=_erase_at(consent),
         language=document.language_code,
         document_version=document.version,
         document=document.content,
     )
+
+
+def _erase_at(consent: ParentalConsent) -> datetime | None:
+    """Quando os dados são eliminados, se não houver um pedido novo (RF49)."""
+    withdrawn_at = {"revoked": consent.revoked_at, "refused": consent.decided_at}.get(
+        consent.status
+    )
+    if withdrawn_at is None or not _withdrawn(consent, _user(consent)):
+        return None
+    return withdrawn_at + RETENTION

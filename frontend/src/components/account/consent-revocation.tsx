@@ -1,6 +1,6 @@
 "use client"
 
-import { LoaderCircle, ShieldOff } from "lucide-react"
+import { LoaderCircle, ShieldOff, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 
@@ -8,7 +8,7 @@ import { ConfirmDialog } from "@/components/admin/confirm-dialog"
 import { LinkResult, formatDateTime } from "@/components/account/link-result"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { useRevocation, useRevokeConsent } from "@/hooks/use-account"
+import { useEraseConsentData, useRevocation, useRevokeConsent } from "@/hooks/use-account"
 import { useI18n } from "@/hooks/use-i18n"
 import { CONSENT_ERROR_CODES, type ConsentDetails } from "@/lib/account"
 import { ApiError } from "@/lib/api"
@@ -17,6 +17,8 @@ import { ApiError } from "@/lib/api"
  * Retirar a autorização (UC06, RF45): o link do email que o Guardian recebe depois de aceitar
  * abre /consentimento/revogar?token=... Retirar a autorização suspende a conta do Minor.
  * Quando o aluno faz 18 anos, o link deixa de funcionar (D12).
+ * Depois de retirar a autorização, os dados são eliminados ao fim de 30 dias, ou logo, se o
+ * Guardian o pedir (RF49).
  */
 export function ConsentRevocation() {
   const token = useSearchParams().get("token")
@@ -64,7 +66,7 @@ export function ConsentRevocation() {
   if (revocation.data.status === "accepted") {
     return <ActiveConsent token={token} details={revocation.data} />
   }
-  return <RevocationOutcome details={revocation.data} />
+  return <RevocationOutcome token={token} details={revocation.data} />
 }
 
 function ActiveConsent({ token, details }: { token: string; details: ConsentDetails }) {
@@ -122,7 +124,7 @@ function ActiveConsent({ token, details }: { token: string; details: ConsentDeta
   )
 }
 
-function RevocationOutcome({ details }: { details: ConsentDetails }) {
+function RevocationOutcome({ token, details }: { token: string; details: ConsentDetails }) {
   const { t, locale } = useI18n()
   const name = details.minor_name
   const home = (
@@ -140,6 +142,7 @@ function RevocationOutcome({ details }: { details: ConsentDetails }) {
             name,
           })}
         </p>
+        {details.erase_at ? <EraseData token={token} details={details} /> : null}
       </LinkResult>
     )
   }
@@ -156,5 +159,60 @@ function RevocationOutcome({ details }: { details: ConsentDetails }) {
     <LinkResult tone="warning" title={t("Autorização inativa")} actions={home}>
       <p>{t("Esta autorização já não está ativa.")}</p>
     </LinkResult>
+  )
+}
+
+/** RF49: os dados ficam guardados 30 dias, para o caso de haver um pedido novo, ou saem já. */
+function EraseData({ token, details }: { token: string; details: ConsentDetails }) {
+  const { t, tr, locale } = useI18n()
+  const erase = useEraseConsentData(token)
+  const name = details.minor_name
+
+  if (erase.isSuccess) {
+    return (
+      <Alert>
+        <AlertDescription>{t("Os dados de {name} foram eliminados.", { name })}</AlertDescription>
+      </Alert>
+    )
+  }
+  return (
+    <>
+      <p>
+        {t(
+          "Os dados de {name} são eliminados a {date}, se não houver uma nova autorização. Pode eliminá-los já.",
+          { name, date: formatDateTime(details.erase_at ?? details.requested_at, locale) },
+        )}
+      </p>
+      <div>
+        <ConfirmDialog
+          title={t("Eliminar os dados agora?")}
+          description={t(
+            "A conta de {name} e todos os seus dados (inscrições, resultados e certificados) são eliminados. Não é possível recuperá-los.",
+            { name },
+          )}
+          confirmLabel={t("Eliminar os dados")}
+          onConfirm={() => erase.mutate()}
+          trigger={
+            <Button size="lg" variant="destructive" className="h-11" disabled={erase.isPending}>
+              {erase.isPending ? (
+                <LoaderCircle className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Trash2 aria-hidden="true" />
+              )}
+              {t("Eliminar os dados agora")}
+            </Button>
+          }
+        />
+      </div>
+      {erase.isError ? (
+        <Alert variant="destructive">
+          <AlertDescription>
+            {erase.error instanceof ApiError
+              ? tr(erase.error.message)
+              : t("Não foi possível eliminar os dados. Tenta novamente.")}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+    </>
   )
 }

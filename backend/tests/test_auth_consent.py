@@ -1,4 +1,4 @@
-"""Consentimento parental (US_C019): UC05, UC06, RF04, RF45 e D12 (maioridade)."""
+"""Consentimento parental (US_C019): UC05, UC06, RF04, RF45, RF49 e D12 (maioridade)."""
 
 import logging
 from datetime import UTC, date, datetime, timedelta
@@ -7,7 +7,8 @@ import pytest
 from sqlalchemy import delete, select, update
 
 from app import create_app
-from app.auth.consent import apply_majority_to_all
+from app.auth.consent import RETENTION, apply_majority_to_all, erase_expired
+from app.auth.services import _status_id
 from app.extensions import db
 from app.models import AuditEvent, LegalDocument, ParentalConsent, User
 
@@ -301,3 +302,117 @@ def test_daily_command_applies_majority(app, caplog_info):
     )
     output = result.test_cli_runner().invoke(args=["auth", "maioridade"]).output
     assert "Contas atualizadas: 0" in output
+
+
+# --- Eliminação dos dados (RF49, RNF43) ---------------------------------------------
+
+
+def _minor_exists(app):
+    with app.app_context():
+        return db.session.scalar(select(User).where(User.email == MINOR)) is not None
+
+
+def _days_later(days):
+    return datetime.now(UTC) + timedelta(days=days)
+
+
+def _erase_events(app):
+    with app.app_context():
+        return [
+            (event.actor_type, event.details)
+            for event in db.session.scalars(
+                select(AuditEvent).where(AuditEvent.action == "consent.erase")
+            )
+        ]
+
+
+def test_revoked_data_is_erased_after_30_days(app, caplog_info):
+    client, revocation = _accepted(app, caplog_info)
+    _post(client, "/consent/revoke", {"token": revocation})
+    lookup = _post(client, "/consent/revocation/lookup", {"token": revocation}).get_json()
+    revoked_at = datetime.fromisoformat(lookup["revoked_at"])
+    assert datetime.fromisoformat(lookup["erase_at"]) == revoked_at + RETENTION
+    user_id = _consent(app).user_id
+
+    with app.app_context():
+        assert erase_expired(_days_later(29)) == 0
+    assert _minor_exists(app)
+    with app.app_context():
+        assert erase_expired(_days_later(31)) == 1
+        assert erase_expired(_days_later(31)) == 0
+        assert db.session.scalar(select(ParentalConsent)) is None
+    assert not _minor_exists(app)
+    # O registo de auditoria fica, só com o id.
+    assert _erase_events(app) == [("system", {"user_id": user_id})]
+    response = _post(client, "/consent/revocation/lookup", {"token": revocation})
+    assert response.status_code == 400
+
+
+def test_refused_data_is_erased_after_30_days(app, caplog_info):
+    client, token = _register_minor(app, caplog_info)
+    _post(client, "/consent/decide", {"token": token, "decision": "refuse"})
+    assert _post(client, "/consent/lookup", {"token": token}).get_json()["erase_at"]
+    with app.app_context():
+        assert erase_expired(_days_later(31)) == 1
+    assert not _minor_exists(app)
+
+
+def test_a_new_request_or_a_reactivated_account_is_not_erased(app, caplog_info):
+    client, revocation = _accepted(app, caplog_info)
+    _post(client, "/consent/revoke", {"token": revocation})
+    # O Administrador reativou a conta (US_C011): já não está suspensa.
+    with app.app_context():
+        user = db.session.scalar(select(User).where(User.email == MINOR))
+        user.account_status_id = _status_id("active")
+        db.session.commit()
+    lookup = _post(client, "/consent/revocation/lookup", {"token": revocation}).get_json()
+    assert lookup["erase_at"] is None
+    with app.app_context():
+        assert erase_expired(_days_later(31)) == 0
+    assert _minor_exists(app)
+
+
+def test_accepted_or_pending_consent_is_never_erased(app, caplog_info):
+    _accepted(app, caplog_info)
+    with app.app_context():
+        assert erase_expired(_days_later(365)) == 0
+    assert _minor_exists(app)
+
+
+def test_guardian_can_erase_right_after_revoking(app, caplog_info):
+    client, revocation = _accepted(app, caplog_info)
+    # Antes de revogar, não pode.
+    response = _post(client, "/consent/erase", {"token": revocation})
+    assert response.status_code == 409
+    assert response.get_json()["code"] == "consent_not_revoked"
+    assert _minor_exists(app)
+
+    _post(client, "/consent/revoke", {"token": revocation})
+    assert _post(client, "/consent/erase", {"token": revocation}).status_code == 204
+    assert not _minor_exists(app)
+    assert [actor for actor, _ in _erase_events(app)] == ["guardian"]
+    # O link deixa de existir.
+    assert _post(client, "/consent/erase", {"token": revocation}).status_code == 400
+
+
+def test_guardian_cannot_erase_after_18(app, caplog_info):
+    client, revocation = _accepted(app, caplog_info)
+    _post(client, "/consent/revoke", {"token": revocation})
+    _make_adult(app)
+    response = _post(client, "/consent/erase", {"token": revocation})
+    assert response.status_code == 409
+    assert response.get_json()["code"] == "user_is_adult"
+    assert _minor_exists(app)
+
+
+def test_request_link_cannot_erase(app, caplog_info):
+    client, token = _register_minor(app, caplog_info)
+    assert _post(client, "/consent/erase", {"token": token}).status_code == 400
+
+
+def test_daily_erase_command(app):
+    result = create_app(
+        "testing", {"SQLALCHEMY_DATABASE_URI": app.config["SQLALCHEMY_DATABASE_URI"]}
+    )
+    output = result.test_cli_runner().invoke(args=["auth", "eliminar-dados"]).output
+    assert "Contas eliminadas: 0" in output
