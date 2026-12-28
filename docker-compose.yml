@@ -38,6 +38,7 @@ services:
       SECRET_KEY: ${SECRET_KEY:-}
       # O Nginx está à frente da API: o IP do cliente vem no X-Forwarded-For (RNF29).
       TRUSTED_PROXIES: "1"
+      UPLOADS_ACCEL_REDIRECT: "true"
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-plataforma}:${POSTGRES_PASSWORD:-plataforma-dev}@db:5432/${POSTGRES_DB:-plataforma}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
       # Emails (US_C019): por omissão vão para o Mailpit (http://localhost:8025).
