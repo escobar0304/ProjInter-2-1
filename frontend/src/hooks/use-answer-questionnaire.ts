@@ -102,6 +102,12 @@ export function useSubmitAttempt(questionnaire: QuestionnaireToAnswer) {
         return { result: resultFromAttempt(saved, mine, questionnaire), repeated: conflict }
       }
     },
+    // O diagnóstico abre o conteúdo e o final conclui o recurso: a página do recurso e as
+    // inscrições (US_C003) não podem mostrar o que tinham em cache.
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["training-resource", questionnaire.resource.id] })
+      queryClient.invalidateQueries({ queryKey: ["my-enrollments"] })
+    },
   })
 }
 

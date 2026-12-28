@@ -26,7 +26,7 @@ export const publicNav: NavItem[] = [
 ]
 
 /** Página de um recurso: inscrição, níveis e materiais (US_C003). */
-export const resourcePath = (resourceId: number) => `/recursos/detalhe?id=${resourceId}`
+export const resourcePath = (resourceId: number) => `/recursos/ver?id=${resourceId}`
 
 /** Responder a um questionário (US_C004). */
 export const questionnairePath = (questionnaireId: number) =>

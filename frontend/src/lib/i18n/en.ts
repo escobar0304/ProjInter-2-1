@@ -673,7 +673,6 @@ export const en = {
     "Enrol in the resource to answer the quiz.",
   "Ir para o recurso": "Go to the resource",
   "Falta o diagnóstico": "The diagnostic quiz comes first",
-  "Responde primeiro ao questionário de diagnóstico.": "Answer the diagnostic quiz first.",
   "Responder ao diagnóstico": "Answer the diagnostic quiz",
   "Falta ver o conteúdo": "See the content first",
   "Vê o conteúdo do recurso antes do questionário final.":
