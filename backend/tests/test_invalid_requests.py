@@ -54,7 +54,7 @@ def test_nul_character_in_query_is_rejected(login_as):
     ("url", "status"),
     [
         (f"/api/v1/admin/users?page={2**63}", 422),
-        (f"/api/v1/resources?health_area_id={2**63}", 404),
+        (f"/api/v1/resources?health_area_id={2**63}", 422),
         (f"/api/v1/admin/resources?health_area_id={2**63}", 422),
     ],
 )
