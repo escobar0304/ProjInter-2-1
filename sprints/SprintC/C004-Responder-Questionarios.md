@@ -66,11 +66,12 @@ Segue os ecrãs 08 e 09 do protótipo (US_B001). Pede sessão: sem ela, vai para
 - **Pré-visualização do backoffice (US_C002):** usa agora o mesmo cartão da pergunta que a página do aluno, para as duas não ficarem diferentes.
 - **`RequireSession`:** guarda também os parâmetros do endereço. Sem isso, depois do login, a página abria sem o `?id=`.
 - **`useSession`:** com sessão, deixa de voltar a perguntar quem é o utilizador quando a rede regressa. Se a sessão tivesse expirado, a página fechava-se e as respostas perdiam-se.
+- **Página do recurso (US_C003):** depois de uma submissão, a página do recurso e a lista das inscrições voltam a ser pedidas à API. Sem isso, o conteúdo continuava fechado durante um minuto depois do diagnóstico.
 - **`lib/navigation.ts`:** os endereços do recurso (US_C003), do questionário e da evolução (US_C007), num só sítio.
 
 ## Testes e CI
 
-`backend/tests/test_questionnaires_answer.py` tem 20 testes novos, e a suite do backend passa de 333 para 353. Cobrem:
+`backend/tests/test_questionnaires_answer.py` tem 20 testes novos, e a suite do backend passa de 351 para 371. Cobrem:
 
 - `401` sem sessão e `404` para rascunhos, arquivados, recursos por publicar e ids que não existem;
 - a ordem das perguntas e das opções, os dois idiomas e o `diagnostic_id`;
@@ -81,8 +82,9 @@ O CI já corre estes testes, sem passos novos. Os testes da submissão estão na
 
 ### Verificação no browser
 
-Corri doze fluxos com o Playwright, contra a API e o site estático, com as inscrições criadas na base de dados:
+Corri treze fluxos com o Playwright, contra a API e o site estático:
 
+- com as páginas da US_C003, o percurso completo sem recarregar a página: inscrição, diagnóstico, conteúdo, final e regresso ao recurso;
 - o percurso do diagnóstico ao final, com o diagnóstico respondido só com o teclado;
 - dois separadores, falha da rede antes e depois de gravar, e sessão terminada, também com a rede a cair e a voltar;
 - alterações a meio: uma pergunta mudada, uma acrescentada, o máximo de tentativas reduzido e o conteúdo que volta a faltar;
@@ -101,9 +103,8 @@ Passaram todos, sem erros na consola, sem problemas no axe (WCAG 2.1 A e AA) e s
 
 ## Para as US seguintes
 
-- **US_C003 (Pedro Vale):** a página do recurso fica em `/recursos/detalhe?id=<recurso>`, como no ADR-0006. Para abrir um questionário, usar `questionnairePath(id)`, de `lib/navigation.ts`. O critério «o conteúdo só abre depois do diagnóstico» é da API dos conteúdos (`403`, ponto 3 da issue #94).
 - **US_C007 (Pedro Vale):** o resultado liga a `/evolucao?recurso=<recurso>`. Se o endereço mudar, basta alterar `progressPath`.
-- **US_C013:** os doze fluxos acima são a base dos testes com Playwright.
+- **US_C013:** os treze fluxos acima são a base dos testes com Playwright.
 
 ## Como verificar
 
@@ -114,23 +115,14 @@ Passaram todos, sem erros na consola, sem problemas no axe (WCAG 2.1 A e AA) e s
    ```
 
 2. `docker compose up --build`, entrar em <http://localhost:8080/entrar> como `ana.silva@exemplo.invalid` (palavra-passe `Literacia2026`).
-3. Abrir <http://localhost:8080/questionarios/responder?id=1>: sem inscrição, a página diz o que falta.
-4. Enquanto a US_C003 não estiver na `main`, criar a inscrição na base de dados:
-
-   ```bash
-   docker compose exec db psql -U plataforma -d plataforma -c \
-     "INSERT INTO enrollments (user_id, training_resource_id)
-      SELECT u.id, q.training_resource_id FROM users u, questionnaires q
-      WHERE u.email = 'ana.silva@exemplo.invalid' AND q.id = 1"
-   ```
-
-5. Atualizar a página, responder, saltar uma pergunta de propósito, rever e submeter.
-6. Abrir <http://localhost:8080/questionarios/responder?id=2>: o final pede para ver o conteúdo.
+3. Abrir <http://localhost:8080/questionarios/responder?id=1>: sem inscrição, a página diz o que falta e liga ao recurso.
+4. Carregar em «Inscrever-me» e depois em «Questionário de diagnóstico». Responder, saltar uma pergunta de propósito, rever e submeter.
+5. No resultado, «Ver o conteúdo» volta ao recurso, já com o conteúdo aberto.
+6. Abrir <http://localhost:8080/questionarios/responder?id=2> antes de ver o conteúdo: o final diz o que falta. Depois de ver os níveis ou o conteúdo, já se pode responder.
 7. No separador «Network» do browser, confirmar que nenhuma resposta tem `is_correct`.
 
 ## Pendente
 
-- **Ligações ao recurso e à evolução:** dão a página 404 até a US_C003 e a US_C007 entrarem na `main`.
-- **«O conteúdo só abre depois do diagnóstico»:** a parte do conteúdo depende da US_C003.
+- **Ligação à evolução:** dá a página 404 até a US_C007 entrar na `main`.
 - **Badge e certificado no resultado:** na US_C008.
 - **Testes automáticos do frontend:** na US_C013.
