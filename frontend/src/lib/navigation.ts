@@ -1,4 +1,11 @@
-import { BookOpen, CalendarDays, HeartPulse, House, type LucideIcon } from "lucide-react"
+import {
+  BookOpen,
+  CalendarDays,
+  GraduationCap,
+  HeartPulse,
+  House,
+  type LucideIcon,
+} from "lucide-react"
 
 import type { MessageKey } from "@/lib/i18n"
 
@@ -15,4 +22,5 @@ export const publicNav: NavItem[] = [
   { href: "/areas-de-saude", label: "Áreas de saúde", icon: HeartPulse },
   { href: "/noticias", label: "Notícias", icon: BookOpen },
   { href: "/agenda", label: "Agenda", icon: CalendarDays },
+  { href: "/recursos", label: "Formação", icon: GraduationCap },
 ]
