@@ -94,10 +94,12 @@ export function AttemptResult({
           {t("Tiveste {score}", { score: score(result.score) })}
         </h1>
         <p>
-          {t("Acertaste {correct} de {total} perguntas.", {
-            correct: result.correct,
-            total: result.total,
-          })}
+          {result.total === 1
+            ? t("Acertaste {correct} de 1 pergunta.", { correct: result.correct })
+            : t("Acertaste {correct} de {total} perguntas.", {
+                correct: result.correct,
+                total: result.total,
+              })}
         </p>
         <p className="text-sm break-words">
           <span lang={name.lang}>{name.text?.name}</span>
@@ -121,7 +123,8 @@ export function AttemptResult({
                 <span>
                   {t("Tentativa {n} de {total}", {
                     n: attempt.attempt_number,
-                    total: questionnaire.max_attempts,
+                    // O máximo atual: o Manager pode tê-lo mudado desde que a página abriu.
+                    total: attempts.length + result.attempts_left,
                   })}
                   <span className="block text-sm text-muted-foreground">
                     <time dateTime={attempt.submitted_at}>{date(attempt.submitted_at)}</time>

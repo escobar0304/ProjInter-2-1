@@ -76,7 +76,7 @@ export function QuestionCard({
           <legend
             id={legendId}
             tabIndex={-1}
-            className="mb-4 text-lg font-semibold break-words whitespace-pre-line"
+            className="mb-4 scroll-mt-20 text-lg font-semibold break-words whitespace-pre-line"
             lang={statement.lang}
           >
             {statement.text?.statement}

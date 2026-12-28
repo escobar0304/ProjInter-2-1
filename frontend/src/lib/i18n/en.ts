@@ -717,6 +717,10 @@ export const en = {
     "This attempt had already been submitted. This is the result that was saved.",
   "Tiveste {score}": "You scored {score}",
   "Acertaste {correct} de {total} perguntas.": "You got {correct} out of {total} questions right.",
+  "Acertaste {correct} de 1 pergunta.": "You got {correct} out of 1 question right.",
+  "As respostas que enviaste não ficaram gravadas.": "The answers you sent were not saved.",
+  "Esta tentativa já foi submetida. Atualiza a página para veres o resultado.":
+    "This attempt has already been submitted. Refresh the page to see the result.",
   "As tuas tentativas": "Your attempts",
   "Já não tens mais tentativas.": "You have no attempts left.",
   "Ainda tens 1 tentativa.": "You have 1 attempt left.",

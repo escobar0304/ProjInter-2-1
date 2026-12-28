@@ -1,12 +1,13 @@
 "use client"
 
-import { Lock } from "lucide-react"
+import { Lock, TriangleAlert } from "lucide-react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useState } from "react"
 
 import { AnswerForm } from "@/components/questionnaires/answer-form"
 import { AttemptResult } from "@/components/questionnaires/attempt-result"
+import { Alert, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -129,20 +130,35 @@ function Attempt({
           questionnaire={questionnaire}
           result={resultFromAttempt(last, mine, questionnaire)}
           attempts={mine.attempts}
-          notice={t("Já usaste todas as tentativas deste questionário.")}
+          notice={[
+            submit.isError ? t("As respostas que enviaste não ficaram gravadas.") : "",
+            t("Já usaste todas as tentativas deste questionário."),
+          ]
+            .join(" ")
+            .trim()}
         />
       )
     }
-    return <Blocked questionnaire={questionnaire} reason={mine.blocked_reason} />
+    return (
+      <Blocked
+        questionnaire={questionnaire}
+        reason={mine.blocked_reason}
+        refused={submit.isError}
+      />
+    )
   }
   const attemptNumber = mine.attempts.length + 1
   return (
     <div className="grid gap-6">
-      <Heading questionnaire={questionnaire} attemptNumber={attemptNumber} />
+      <Heading
+        questionnaire={questionnaire}
+        attempt={{ n: attemptNumber, total: mine.max_attempts }}
+      />
       <AnswerForm
         key={round}
         questionnaire={questionnaire}
         attemptNumber={attemptNumber}
+        maxAttempts={mine.max_attempts}
         pending={submit.isPending}
         error={submit.error}
         focusOnOpen={round > 0}
@@ -154,10 +170,11 @@ function Attempt({
 
 function Heading({
   questionnaire,
-  attemptNumber,
+  attempt,
 }: {
   questionnaire: QuestionnaireToAnswer
-  attemptNumber?: number
+  /** Só quando se vai responder. */
+  attempt?: { n: number; total: number }
 }) {
   const { t, language } = useI18n()
   const name = pick(questionnaire.resource.translations, language)
@@ -171,7 +188,7 @@ function Heading({
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl" lang={lang}>
         {text?.title ?? (diagnostic ? t("Questionário de diagnóstico") : t("Questionário final"))}
       </h1>
-      {attemptNumber ? (
+      {attempt ? (
         <>
           {text?.description ? (
             <p className="whitespace-pre-line text-muted-foreground" lang={lang}>
@@ -186,12 +203,7 @@ function Heading({
                 : t("Serve para medir o que aprendeste com o conteúdo.")}
             </p>
           )}
-          <p className="text-sm font-medium">
-            {t("Tentativa {n} de {total}", {
-              n: attemptNumber,
-              total: questionnaire.max_attempts,
-            })}
-          </p>
+          <p className="text-sm font-medium">{t("Tentativa {n} de {total}", attempt)}</p>
         </>
       ) : null}
     </div>
@@ -228,9 +240,12 @@ const BLOCKED = {
 function Blocked({
   questionnaire,
   reason,
+  refused,
 }: {
   questionnaire: QuestionnaireToAnswer
   reason: NonNullable<MyAttempts["blocked_reason"]>
+  /** Deixou de poder responder a meio: a API recusou as respostas que enviou. */
+  refused: boolean
 }) {
   const { t } = useI18n()
   const { title, text, action } = BLOCKED[reason]
@@ -241,6 +256,12 @@ function Blocked({
   return (
     <div className="grid gap-6">
       <Heading questionnaire={questionnaire} />
+      {refused ? (
+        <Alert variant="warning">
+          <TriangleAlert aria-hidden="true" />
+          <AlertTitle>{t("As respostas que enviaste não ficaram gravadas.")}</AlertTitle>
+        </Alert>
+      ) : null}
       <Card role="status">
         <CardContent className="grid justify-items-start gap-4">
           <h2 className="flex items-center gap-2 text-lg font-semibold">

@@ -23,6 +23,8 @@ import { pick } from "@/lib/i18n/pick"
 
 const STEP_ID = "questionario-passo"
 const ERROR_ID = "questionario-erro"
+/** Não é o número de perguntas, porque o Manager pode acrescentar uma entretanto. */
+const REVIEW = Infinity
 
 /**
  * As perguntas, uma de cada vez, e no fim a revisão das respostas, com a confirmação antes de
@@ -31,6 +33,7 @@ const ERROR_ID = "questionario-erro"
 export function AnswerForm({
   questionnaire,
   attemptNumber,
+  maxAttempts,
   pending,
   error,
   focusOnOpen = false,
@@ -38,6 +41,7 @@ export function AnswerForm({
 }: {
   questionnaire: QuestionnaireToAnswer
   attemptNumber: number
+  maxAttempts: number
   pending: boolean
   error: unknown
   /** Ao responder outra vez, o foco começa na primeira pergunta. */
@@ -47,7 +51,7 @@ export function AnswerForm({
   const { t, tr, language } = useI18n()
   const { questions } = questionnaire
   const [answers, setAnswers] = useState<Answers>({})
-  // De 0 ao número de perguntas; o último passo é a revisão.
+  // O índice da pergunta, ou REVIEW na revisão.
   const [step, setStep] = useState(0)
   const [showMissing, setShowMissing] = useState(false)
   const [reviewed, setReviewed] = useState(false)
@@ -77,8 +81,9 @@ export function AnswerForm({
 
   function next(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (nextStep === questions.length) setReviewed(true)
-    setStep(nextStep)
+    const review = nextStep === questions.length
+    if (review) setReviewed(true)
+    setStep(review ? REVIEW : nextStep)
   }
 
   function goToMissing() {
@@ -143,7 +148,11 @@ export function AnswerForm({
   return (
     <div className="grid gap-5">
       <div>
-        <h2 id={STEP_ID} tabIndex={-1} className="text-2xl font-semibold tracking-tight">
+        <h2
+          id={STEP_ID}
+          tabIndex={-1}
+          className="scroll-mt-20 text-2xl font-semibold tracking-tight"
+        >
           {t("Revê as tuas respostas")}
         </h2>
         <p className="mt-2 text-muted-foreground">
@@ -203,6 +212,9 @@ export function AnswerForm({
           </ol>
         </CardContent>
       </Card>
+      <p role="status" className="sr-only">
+        {pending ? t("A enviar…") : ""}
+      </p>
       {error && !pending ? <SubmitError error={error} t={t} tr={tr} /> : null}
       <div className="flex flex-wrap justify-end gap-3">
         {missing.length > 0 ? (
@@ -225,7 +237,7 @@ export function AnswerForm({
             title={t("Submeter as respostas?")}
             description={t(
               "A tentativa {n} de {total} fica gravada e já não podes mudar as respostas.",
-              { n: attemptNumber, total: questionnaire.max_attempts },
+              { n: attemptNumber, total: maxAttempts },
             )}
             confirmLabel={t("Submeter")}
             destructive={false}
