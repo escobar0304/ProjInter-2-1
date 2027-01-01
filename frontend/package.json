@@ -8,6 +8,7 @@
     "preview": "npx serve@14 out",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.mjs\"",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
