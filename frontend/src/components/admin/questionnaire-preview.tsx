@@ -3,20 +3,14 @@
 import { ArrowLeft, ArrowRight, Eye } from "lucide-react"
 import { useState } from "react"
 
+import { QuestionCard, QuestionProgress } from "@/components/questionnaires/question-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { useI18n } from "@/hooks/use-i18n"
 import type { Resource } from "@/lib/admin"
 import { LANGUAGES, LOCALES, translate, type Language, type TFunction } from "@/lib/i18n"
+import { pick } from "@/lib/i18n/pick"
 import type { Questionnaire } from "@/lib/questionnaires"
-import { cn } from "@/lib/utils"
-
-/** Texto no idioma pedido ou, se não houver tradução, em português (como a API pública). */
-function pick<T>(translations: { pt?: T; en?: T }, language: Language) {
-  const found = translations[language] ? language : "pt"
-  return { text: translations[found], lang: LOCALES[found] }
-}
 
 /**
  * O questionário como o aluno o vê: uma pergunta de cada vez, sem a resposta correta, em
@@ -45,8 +39,6 @@ export function QuestionnairePreview({
   const question = questions[Math.min(index, questions.length - 1)]
   const name = pick(resource.translations, language)
   const heading = pick(questionnaire.translations, language)
-  const statement = pick(question.translations, language)
-  const percent = Math.round(((index + 1) / questions.length) * 100)
   const last = index === questions.length - 1
 
   return (
@@ -95,53 +87,14 @@ export function QuestionnairePreview({
             </p>
           ) : null}
         </div>
-        <div className="grid gap-2">
-          <div className="flex justify-between text-sm">
-            <span className="font-medium" aria-live="polite">
-              {student("Pergunta {n} de {total}", { n: index + 1, total: questions.length })}
-            </span>
-            <span className="text-muted-foreground">{percent}%</span>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
-          </div>
-        </div>
-        <Card>
-          <CardContent>
-            <fieldset className="grid min-w-0 gap-3">
-              <legend
-                className="mb-4 text-lg font-semibold break-words whitespace-pre-line"
-                lang={statement.lang}
-              >
-                {statement.text?.statement}
-              </legend>
-              {question.options.map((option) => {
-                const text = pick(option.translations, language)
-                const chosen = answers[question.id] === option.id
-                return (
-                  <label
-                    key={option.id}
-                    className={cn(
-                      "flex items-center gap-3 rounded-md border p-3",
-                      chosen && "border-primary bg-secondary text-secondary-foreground",
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name={`previsao-${question.id}`}
-                      className="size-4 shrink-0 accent-primary"
-                      checked={chosen}
-                      onChange={() => setAnswers({ ...answers, [question.id]: option.id })}
-                    />
-                    <span className="min-w-0 break-words" lang={text.lang}>
-                      {text.text?.text}
-                    </span>
-                  </label>
-                )
-              })}
-            </fieldset>
-          </CardContent>
-        </Card>
+        <QuestionProgress position={index + 1} total={questions.length} language={language} />
+        <QuestionCard
+          key={question.id}
+          question={question}
+          language={language}
+          chosen={answers[question.id]}
+          onChoose={(optionId) => setAnswers({ ...answers, [question.id]: optionId })}
+        />
         <div className="flex justify-between gap-3">
           <Button variant="outline" disabled={index === 0} onClick={() => setIndex(index - 1)}>
             <ArrowLeft aria-hidden="true" />

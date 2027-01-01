@@ -10,6 +10,7 @@ import {
   lookupRevocation,
   requestPasswordReset,
   revokeConsent,
+  eraseConsentData,
   type ConsentDetails,
 } from "@/lib/account"
 
@@ -53,6 +54,11 @@ export function useRevokeConsent(token: string) {
       queryClient.setQueryData<ConsentDetails>(["consent-revocation", token], details),
     onError: () => queryClient.invalidateQueries({ queryKey: ["consent-revocation", token] }),
   })
+}
+
+/** RF49: a eliminação imediata. Depois dela, a página mostra o resultado sem voltar a pedir o link. */
+export function useEraseConsentData(token: string) {
+  return useMutation({ mutationFn: () => eraseConsentData(token) })
 }
 
 export function useRequestPasswordReset() {

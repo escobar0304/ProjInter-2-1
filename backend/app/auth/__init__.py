@@ -23,3 +23,12 @@ def majority_command():
     from app.auth.consent import apply_majority_to_all
 
     print(f"Contas atualizadas: {apply_majority_to_all()}")
+
+
+@bp.cli.command("eliminar-dados")
+def erase_command():
+    """RF49, RNF43: elimina os Minors com a autorização retirada ou recusada há mais de 30 dias
+    (correr uma vez por dia)."""
+    from app.auth.consent import erase_expired
+
+    print(f"Contas eliminadas: {erase_expired()}")

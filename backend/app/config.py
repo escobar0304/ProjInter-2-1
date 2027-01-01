@@ -35,6 +35,10 @@ class Config:
     # Endereço do site, para os links dos emails (verificação, consentimento, recuperação).
     PUBLIC_URL = os.environ.get("PUBLIC_URL", "http://localhost:8080")
 
+    # O volume privado é partilhado com o Nginx no Docker (ADR-0004).
+    UPLOADS_ROOT = os.environ.get("UPLOADS_ROOT", "/srv/uploads")
+    UPLOADS_ACCEL_REDIRECT = os.environ.get("UPLOADS_ACCEL_REDIRECT", "false").lower() == "true"
+
     # Emails (US_C019). Sem SMTP_HOST, os emails só são escritos no log (app/email.py).
     # As credenciais vêm sempre do ambiente (.env), nunca do repositório.
     SMTP_HOST = os.environ.get("SMTP_HOST", "")

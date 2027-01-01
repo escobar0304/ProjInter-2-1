@@ -139,6 +139,6 @@ A suite do backend passa de 193 para 221 testes. O CI já existente cobre tudo, 
 ## Pendente
 
 - **Notícias e agenda:** os textos são mocks em português, à espera da API da biblioteca.
-- **RF49:** eliminar os dados do menor 30 dias depois de uma revogação, e o pedido de eliminação imediata pelo encarregado. Fica para depois da Sprint C.
-- **Texto legal em inglês:** os dados de exemplo só têm o texto do consentimento em português. Se não houver versão em inglês, o encarregado vê a portuguesa.
-- **Agendamento:** o comando `flask auth maioridade` não está agendado no Docker Compose. A regra já se aplica no login e nos links.
+- ~~**RF49.**~~ A eliminação dos dados 30 dias depois de uma revogação, e a eliminação imediata pelo encarregado, estão feitas ([`C019-Eliminacao-Dados.md`](C019-Eliminacao-Dados.md)).
+- ~~**Texto legal em inglês.**~~ Os dados de exemplo passaram a ter a política de privacidade e o consentimento também em inglês ([`C019-Consentimento-Ingles.md`](C019-Consentimento-Ingles.md)).
+- ~~**Agendamento.**~~ O serviço `tasks` do Docker Compose corre `flask auth maioridade` e `flask auth eliminar-dados` todos os dias ([`C019-Eliminacao-Dados.md`](C019-Eliminacao-Dados.md)).

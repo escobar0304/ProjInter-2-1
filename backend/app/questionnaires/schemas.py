@@ -111,3 +111,42 @@ class Questionnaire(BaseModel):
 class Removal(BaseModel):
     id: int
     result: Literal["deleted"] = "deleted"
+
+
+# --- Leitura pelo aluno (US_C004) -------------------------------------------------------
+#
+# Modelos próprios, em vez dos do backoffice com um campo a menos: assim, um campo novo no
+# backoffice não chega ao aluno por engano. Nenhum diz qual é a opção correta (T27 do STRIDE).
+
+
+class ResourceName(BaseModel):
+    name: str
+
+
+class ResourceSummary(BaseModel):
+    id: int
+    translations: dict[LanguageCode, ResourceName]
+
+
+class OptionToAnswer(BaseModel):
+    id: int
+    position: int
+    translations: dict[LanguageCode, OptionText]
+
+
+class QuestionToAnswer(BaseModel):
+    id: int
+    position: int
+    translations: dict[LanguageCode, QuestionText]
+    options: list[OptionToAnswer]
+
+
+class QuestionnaireToAnswer(BaseModel):
+    id: int
+    type: QuestionnaireType
+    max_attempts: int
+    resource: ResourceSummary
+    # Diagnóstico publicado do mesmo recurso, para a página do final poder ligar a ele.
+    diagnostic_id: int | None
+    translations: dict[LanguageCode, QuestionnaireText]
+    questions: list[QuestionToAnswer]

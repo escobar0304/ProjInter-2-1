@@ -202,7 +202,7 @@ Enquanto não houver resposta do cliente, a equipa usa os pressupostos registado
 | D11 | O encarregado de educação precisa de conta própria, ou basta responder pelo link do email? | §2, RF04, RF45 |
 | D12 | O que acontece aos dados de um menor quando o consentimento é revogado, e quando o menor faz 18 anos? | RF45, RF49 |
 
-Na Sprint C, a equipa fechou D02 e D12 para implementar a US_C019 (ver o [glossário](../uml/glossario.md#3-pressupostos)): a idade-limite é 18 anos e, aos 18 anos, o encarregado de educação deixa de ter papel na conta. A eliminação dos dados 30 dias depois de uma revogação (RF49) continua por implementar.
+Na Sprint C, a equipa fechou D02 e D12 para implementar a US_C019 (ver o [glossário](../uml/glossario.md#3-pressupostos)): a idade-limite é 18 anos e, aos 18 anos, o encarregado de educação deixa de ter papel na conta. A eliminação dos dados 30 dias depois de uma revogação (RF49) foi implementada a seguir, com a tarefa diária do RNF43.
 
 ## 7. Alterações face ao levantamento fornecido (§C)
 

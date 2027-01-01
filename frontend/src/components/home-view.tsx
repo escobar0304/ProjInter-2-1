@@ -16,6 +16,7 @@ const descriptions: Record<string, MessageKey> = {
   "/areas-de-saude": "Os temas da formação, da alimentação à saúde mental.",
   "/noticias": "Novidades e publicações da biblioteca virtual.",
   "/agenda": "Os próximos workshops e webinars.",
+  "/recursos": "Workshops e webinars, com os níveis e os materiais de apoio.",
 }
 
 /** Página inicial (US_B007), no idioma da interface. */

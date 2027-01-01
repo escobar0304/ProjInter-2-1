@@ -61,6 +61,7 @@ def _register_blueprints(app: Flask) -> None:
         stats,
         users,
     )
+    from app.enrollments import bp as enrollments_bp
 
     app.register_blueprint(health.bp, url_prefix=API_PREFIX)
     app.register_blueprint(attempts.bp, url_prefix=API_PREFIX)
@@ -69,8 +70,10 @@ def _register_blueprints(app: Flask) -> None:
     app.register_blueprint(exports.bp, url_prefix=f"{API_PREFIX}/users")
     app.register_blueprint(stats.bp, url_prefix=f"{API_PREFIX}/stats")
     app.register_blueprint(content.bp, url_prefix=API_PREFIX)
+    app.register_blueprint(enrollments_bp, url_prefix=API_PREFIX)
     app.register_blueprint(content.admin_bp, url_prefix=f"{API_PREFIX}/admin")
     app.register_blueprint(accounts.admin_bp, url_prefix=f"{API_PREFIX}/admin")
+    app.register_blueprint(questionnaires.bp, url_prefix=API_PREFIX)
     app.register_blueprint(questionnaires.admin_bp, url_prefix=f"{API_PREFIX}/admin")
 
 
