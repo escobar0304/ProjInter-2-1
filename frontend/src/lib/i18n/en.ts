@@ -24,6 +24,10 @@ export const en = {
   "Voltar ao início": "Back to home",
   Notícia: "News item",
   Notícias: "News",
+  "Exportar CSV": "Export CSV",
+  "Os meus resultados": "My results",
+  "Descarrega as tuas tentativas e respostas num ficheiro CSV, que abre no Excel ou noutra folha de cálculo. A coluna «Correta» só fica preenchida quando já não tens tentativas desse questionário.":
+    "Download your attempts and answers as a CSV file, which opens in Excel or another spreadsheet. The “Correct” column is only filled in once you have no attempts left for that questionnaire.",
   "O meu perfil": "My profile",
   "Palavra-passe nova": "New password",
   "Recuperar a palavra-passe": "Reset your password",

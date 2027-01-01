@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button"
 import { ProfileForm } from "@/components/profile/profile-form"
+import { ResultsExport } from "@/components/profile/results-export"
 import { useI18n } from "@/hooks/use-i18n"
 import { useProfile } from "@/hooks/use-profile"
 
@@ -21,7 +22,12 @@ export function ProfileView() {
         </div>
       )}
       {/* Mudar o idioma no cabeçalho também muda o perfil: o formulário recomeça com ele. */}
-      {data && <ProfileForm key={`${data.id}-${data.preferred_language}`} profile={data} />}
+      {data && (
+        <div className="grid gap-8">
+          <ProfileForm key={`${data.id}-${data.preferred_language}`} profile={data} />
+          <ResultsExport />
+        </div>
+      )}
     </section>
   )
 }
