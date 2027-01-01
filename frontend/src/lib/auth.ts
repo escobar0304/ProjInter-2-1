@@ -299,14 +299,3 @@ export function initials(name: string): string {
   const last = parts.length > 1 ? parts[parts.length - 1][0] : ""
   return (first + last).toUpperCase()
 }
-
-/**
- * Endereço para onde voltar depois do login. Só aceita caminhos internos,
- * para o parâmetro não servir para redirecionar para outro site.
- */
-export function safeNextPath(value: string | null): string | null {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
-    return null
-  }
-  return value
-}
