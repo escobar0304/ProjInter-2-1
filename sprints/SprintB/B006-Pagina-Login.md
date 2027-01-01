@@ -53,7 +53,7 @@ Para proteger uma página reservada, criar um `layout.tsx` na pasta da rota, com
 - **Sem cookies no frontend.** O cookie da sessão é `HttpOnly` e o frontend nunca o lê: pergunta à API quem é o User (`/auth/me`). Não se usam Server Actions, Route Handlers nem `cookies()` (ADR-0006).
 - **Contrato dos endpoints**, que a US_B011 segue: `POST /api/v1/auth/login` com `{ email, password }`, resposta `{ user }`; `POST /api/v1/auth/logout` com resposta 204; `GET /api/v1/auth/me` com `{ user }` ou 401. O `user` tem `id`, `name`, `email`, `role` e `preferred_language`.
 - **Mensagem genérica para credenciais erradas.** O motivo de uma conta não ativa só é dado quando a palavra-passe está certa, por isso não se revela se o email existe.
-- **Regresso seguro depois do login.** O parâmetro `proximo` só aceita caminhos internos (começados por `/` e não por `//`), para não servir para redirecionar para outro site.
+- **Regresso seguro depois do login.** O parâmetro `proximo` só aceita caminhos internos (começados por `/` e não por `//`), para não servir para redirecionar para outro site. Na Sprint C, o valor passou a ser interpretado como um URL, tal como o browser o faz: antes, um tab ou uma mudança de linha a seguir à primeira `/` (`/%09/site.pt`) passava a verificação e o browser abria outro site. A função está em `src/lib/safe-next-path.ts`, com testes em `frontend/tests/` (`npm test`, também no CI).
 - **«Sair» numa página reservada volta ao início**, em vez de abrir outra vez o login.
 - **No fim da sessão, a cache dos pedidos é apagada**, para não ficarem dados pessoais do User anterior no browser.
 
