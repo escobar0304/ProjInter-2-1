@@ -467,3 +467,60 @@ def remove_question(question_id: int) -> schemas.Questionnaire:
     _set_positions(remaining)
     _audit("question.delete", "question", question_id, {"questionnaire_id": questionnaire.id})
     return _finish_questions(questionnaire)
+
+
+# --- Leitura pelo aluno (US_C004) -------------------------------------------------------
+
+
+def questionnaire_to_answer(questionnaire_id: int) -> schemas.QuestionnaireToAnswer:
+    """Questionário publicado de um recurso publicado, sem a opção correta; 404 nos outros
+    casos. Se o aluno pode responder agora, diz o módulo attempts (US_C005)."""
+    published = _status_ids()["published"]
+    questionnaire = db.session.scalar(
+        _full(
+            select(Questionnaire)
+            .join(TrainingResource, TrainingResource.id == Questionnaire.training_resource_id)
+            .where(
+                Questionnaire.id == questionnaire_id,
+                Questionnaire.content_status_id == published,
+                TrainingResource.content_status_id == published,
+            )
+        )
+    )
+    if questionnaire is None:
+        raise _not_found()
+    resource = db.session.get(TrainingResource, questionnaire.training_resource_id)
+    diagnostic_id = db.session.scalar(
+        select(Questionnaire.id).where(
+            Questionnaire.training_resource_id == resource.id,
+            Questionnaire.type == "diagnostic",
+            Questionnaire.content_status_id == published,
+        )
+    )
+    return schemas.QuestionnaireToAnswer(
+        id=questionnaire.id,
+        type=questionnaire.type,
+        max_attempts=questionnaire.max_attempts,
+        resource=schemas.ResourceSummary(
+            id=resource.id,
+            translations=_texts(resource.translations, schemas.ResourceName),
+        ),
+        diagnostic_id=diagnostic_id,
+        translations=_texts(questionnaire.translations, schemas.QuestionnaireText),
+        questions=[
+            schemas.QuestionToAnswer(
+                id=question.id,
+                position=question.position,
+                translations=_texts(question.translations, schemas.QuestionText),
+                options=[
+                    schemas.OptionToAnswer(
+                        id=option.id,
+                        position=option.position,
+                        translations=_texts(option.translations, schemas.OptionText),
+                    )
+                    for option in question.options
+                ],
+            )
+            for question in questionnaire.questions
+        ],
+    )

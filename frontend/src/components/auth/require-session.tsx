@@ -22,7 +22,9 @@ export function RequireSession({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === "authenticated") hadSession.current = true
     if (status !== "guest") return
-    router.replace(hadSession.current ? "/" : `/entrar?proximo=${encodeURIComponent(pathname)}`)
+    // Com os parâmetros do endereço (ex.: ?id=), para voltar ao mesmo questionário (US_C004).
+    const next = pathname + window.location.search
+    router.replace(hadSession.current ? "/" : `/entrar?proximo=${encodeURIComponent(next)}`)
   }, [status, router, pathname])
 
   if (status !== "authenticated") {

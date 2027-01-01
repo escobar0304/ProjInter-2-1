@@ -656,6 +656,80 @@ export const en = {
   "Este questionário já tem tentativas e não pode ser apagado. Arquiva-o em vez disso.":
     "This quiz already has attempts and cannot be deleted. Archive it instead.",
 
+  // Responder aos questionários (US_C004)
+  "Responder ao questionário": "Answer the quiz",
+  "A carregar o questionário…": "Loading the quiz…",
+  "Não foi possível carregar o questionário.": "Could not load the quiz.",
+  "Questionário não encontrado": "Quiz not found",
+  "Este questionário não existe ou já não está disponível.":
+    "This quiz does not exist or is no longer available.",
+  "Serve para medir o que já sabes, antes de veres o conteúdo. Não conta para o badge.":
+    "It measures what you already know, before you see the content. It does not count towards the badge.",
+  "Serve para medir o que aprendeste com o conteúdo.":
+    "It measures what you learnt from the content.",
+  "Tentativa {n} de {total}": "Attempt {n} of {total}",
+  "Falta a inscrição": "You are not enrolled yet",
+  "Inscreve-te no recurso para responder ao questionário.":
+    "Enrol in the resource to answer the quiz.",
+  "Ir para o recurso": "Go to the resource",
+  "Falta o diagnóstico": "The diagnostic quiz comes first",
+  "Responder ao diagnóstico": "Answer the diagnostic quiz",
+  "Falta ver o conteúdo": "See the content first",
+  "Vê o conteúdo do recurso antes do questionário final.":
+    "Go through the resource's content before the final quiz.",
+  "Ver o conteúdo": "See the content",
+  "Já usaste todas as tentativas deste questionário.":
+    "You have used all your attempts for this quiz.",
+  "Esta pergunta ainda não está toda traduzida.": "This question is not fully translated yet.",
+  "Escolhe uma resposta.": "Choose an answer.",
+  "As respostas só ficam gravadas no fim": "Your answers are only saved at the end",
+  "Se saíres antes de submeter, esta tentativa não conta.":
+    "If you leave before submitting, this attempt does not count.",
+  "Rever respostas": "Review answers",
+  "Revê as tuas respostas": "Review your answers",
+  "Respondeste a todas as perguntas. Podes mudar uma resposta antes de submeter.":
+    "You have answered every question. You can change an answer before submitting.",
+  "Falta responder a 1 pergunta.": "1 question is still unanswered.",
+  "Falta responder a {count} perguntas.": "{count} questions are still unanswered.",
+  "Sem resposta": "No answer",
+  Mudar: "Change",
+  Responder: "Answer",
+  "Mudar a resposta da pergunta {n}": "Change the answer to question {n}",
+  "Responder à pergunta {n}": "Answer question {n}",
+  "Responder ao que falta": "Answer what is missing",
+  "Submeter respostas": "Submit answers",
+  "Submeter as respostas?": "Submit your answers?",
+  "A tentativa {n} de {total} fica gravada e já não podes mudar as respostas.":
+    "Attempt {n} of {total} will be saved and you can no longer change your answers.",
+  Submeter: "Submit",
+  "Não foi possível submeter as respostas": "Could not submit your answers",
+  "A tua sessão terminou": "Your session has ended",
+  "As tuas respostas continuam aqui. Entra noutro separador e volta para as submeter.":
+    "Your answers are still here. Log in on another tab and come back to submit them.",
+  "Entrar (abre noutro separador)": "Log in (opens in another tab)",
+  "Não conseguimos confirmar se ficaram gravadas. Verifica a ligação à internet e submete outra vez: não ficam gravadas duas vezes.":
+    "We could not confirm whether they were saved. Check your internet connection and submit again: they will not be saved twice.",
+  "Este questionário já não está disponível.": "This quiz is no longer available.",
+  "As perguntas mudaram entretanto. Confirma as respostas e submete outra vez.":
+    "The questions have changed in the meantime. Check your answers and submit again.",
+  "Esta tentativa já tinha sido submetida. Este é o resultado que ficou gravado.":
+    "This attempt had already been submitted. This is the result that was saved.",
+  "Tiveste {score}": "You scored {score}",
+  "Acertaste {correct} de {total} perguntas.": "You got {correct} out of {total} questions right.",
+  "Acertaste {correct} de 1 pergunta.": "You got {correct} out of 1 question right.",
+  "As respostas que enviaste não ficaram gravadas.": "The answers you sent were not saved.",
+  "Esta tentativa já foi submetida. Atualiza a página para veres o resultado.":
+    "This attempt has already been submitted. Refresh the page to see the result.",
+  "As tuas tentativas": "Your attempts",
+  "Já não tens mais tentativas.": "You have no attempts left.",
+  "Ainda tens 1 tentativa.": "You have 1 attempt left.",
+  "Ainda tens {count} tentativas.": "You have {count} attempts left.",
+  "Para medir a tua evolução conta a primeira.":
+    "Your first attempt is the one used to measure progress.",
+  "Concluíste este recurso.": "You have completed this resource.",
+  "Ver a minha evolução": "See my progress",
+  "Responder outra vez": "Answer again",
+
   // Textos que chegam já preenchidos (zod com números) ou da API: traduzidos com tr().
   "Pode ter até {max} caracteres.": "Can have up to {max} characters.",
   "Ocorreu um erro inesperado. Tente novamente.": "Something went wrong. Please try again.",
