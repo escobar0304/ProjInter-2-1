@@ -12,6 +12,7 @@ Aplicação web da Plataforma de Literacia em Saúde para Jovens, em React com [
 | lucide-react                                 | Ícones                                                       |
 | TanStack Query                               | Pedidos à API, cache e estados de carregamento               |
 | zod                                          | Validação das respostas da API e dos formulários             |
+| Playwright                                   | Testes funcionais de ponta a ponta no browser (US_C013)      |
 
 ## Arrancar
 
@@ -38,6 +39,7 @@ API_URL=http://localhost:8000 npm run dev
 | `npm run lint`      | ESLint                                   |
 | `npm run typecheck` | Verificação de tipos (TypeScript)        |
 | `npm test`          | Testes unitários (`tests/`, com o Node)  |
+| `npm run test:e2e`  | Testes funcionais no browser (`e2e/`)    |
 | `npm run format`    | Formata o código com o Prettier          |
 
 ## Estrutura
@@ -59,6 +61,17 @@ src/
     navigation.ts       # links da navegação
     utils.ts            # cn() para juntar classes Tailwind
 ```
+
+## Testes funcionais
+
+Os testes de `e2e/` (US_C013) fazem o percurso do aluno no Chromium, contra a aplicação já a correr com os dados de exemplo. Com o `docker compose up` ativo na raiz do repositório:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+Por omissão usam <http://localhost:8080>; para outro endereço, `E2E_BASE_URL`. Cada teste cria o seu recurso pela API do backoffice, por isso podem repetir-se na mesma base de dados. Os casos estão no [plano de testes](../docs/testes/plano-testes-funcionais.md).
 
 ## Regras
 
