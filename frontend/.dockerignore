@@ -3,3 +3,8 @@ node_modules/
 out/
 .env
 .env.*
+# Testes funcionais (US_C013): correm fora da imagem.
+e2e/
+playwright.config.ts
+test-results/
+playwright-report/
