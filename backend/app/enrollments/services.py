@@ -238,10 +238,34 @@ def enroll(user_id: int, resource_id: int) -> tuple[schemas.Enrollment, bool]:
     return result, created
 
 
+def _first_score(questionnaire_type: str):
+    """Classificação da primeira tentativa, a que conta para a evolução (US_C009).
+
+    Não depende do estado do questionário: arquivá-lo não apaga o histórico do aluno.
+    """
+    return (
+        select(Attempt.score)
+        .join(Questionnaire, Questionnaire.id == Attempt.questionnaire_id)
+        .where(
+            Attempt.enrollment_id == Enrollment.id,
+            Attempt.attempt_number == 1,
+            Questionnaire.type == questionnaire_type,
+        )
+        .correlate(Enrollment)
+        .scalar_subquery()
+    )
+
+
 def list_mine(user_id: int, language: str) -> list[schemas.MyEnrollment]:
     published = _published_id()
     query = (
-        select(Enrollment, TrainingResource, HealthArea.content_status_id)
+        select(
+            Enrollment,
+            TrainingResource,
+            HealthArea.content_status_id,
+            _first_score("diagnostic"),
+            _first_score("final"),
+        )
         .join_from(Enrollment, TrainingResource)
         .join_from(TrainingResource, HealthArea)
         .where(Enrollment.user_id == user_id)
@@ -249,7 +273,7 @@ def list_mine(user_id: int, language: str) -> list[schemas.MyEnrollment]:
         .order_by(Enrollment.enrolled_at.desc(), Enrollment.id.desc())
     )
     result = []
-    for enrollment, resource, area_status in db.session.execute(query):
+    for enrollment, resource, area_status, diagnostic, final in db.session.execute(query):
         translation = _translation(resource.translations, language)
         result.append(
             schemas.MyEnrollment(
@@ -259,6 +283,8 @@ def list_mine(user_id: int, language: str) -> list[schemas.MyEnrollment]:
                     area_status == resource.content_status_id == published
                     and translation is not None
                 ),
+                diagnostic_score=diagnostic,
+                final_score=final,
             )
         )
     return result

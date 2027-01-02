@@ -25,6 +25,9 @@ export const publicNav: NavItem[] = [
   { href: "/recursos", label: "Formação", icon: GraduationCap },
 ]
 
+/** «Os meus recursos»: o histórico de inscrições e classificações (US_C009). */
+export const myResourcesPath = "/os-meus-recursos"
+
 /** Página de um recurso: inscrição, níveis e materiais (US_C003). */
 export const resourcePath = (resourceId: number) => `/recursos/ver?id=${resourceId}`
 

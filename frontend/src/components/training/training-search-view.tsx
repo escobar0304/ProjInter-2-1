@@ -15,7 +15,7 @@ import type { MessageKey } from "@/lib/i18n"
 import type { EnrollmentStatus, ResourceFilters } from "@/lib/training"
 
 const EMPTY_FILTERS: ResourceFilters = { q: "", health_area_id: "", type: "", level: "" }
-const STATUS_LABELS: Record<EnrollmentStatus, MessageKey> = {
+export const STATUS_LABELS: Record<EnrollmentStatus, MessageKey> = {
   not_started: "Por iniciar",
   in_progress: "Em curso",
   completed: "Concluído",

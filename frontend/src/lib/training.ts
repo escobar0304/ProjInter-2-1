@@ -24,6 +24,9 @@ const enrollmentSchema = z.object({
 const myEnrollmentSchema = enrollmentSchema.extend({
   resource_name: z.string().nullable(),
   resource_available: z.boolean(),
+  // Primeira tentativa de cada questionário (US_C009). O Decimal da API chega como texto.
+  diagnostic_score: z.coerce.number().nullable(),
+  final_score: z.coerce.number().nullable(),
 })
 
 const resourcePageSchema = z.object({
@@ -77,6 +80,7 @@ export type ResourceFilters = {
 export type ResourceDetail = z.infer<typeof resourceDetailSchema>
 export type TrainingLevel = z.infer<typeof levelSchema>
 export type TrainingContent = z.infer<typeof contentSchema>
+export type MyEnrollment = z.infer<typeof myEnrollmentSchema>
 export type EnrollmentStatus = z.infer<typeof enrollmentSchema>["status"]
 
 export function searchResources(

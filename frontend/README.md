@@ -50,6 +50,7 @@ src/
     layout/             # cabeçalho, rodapé e outros blocos do layout
     account/            # consentimento parental e recuperação da palavra-passe (US_C019)
     questionnaires/     # responder aos questionários (US_C004)
+    history/            # «Os meus recursos»: inscrições e classificações (US_C009)
     providers.tsx       # TanStack Query e idioma da interface
   hooks/                # hooks com queries (ex.: use-api-health.ts) e use-i18n.tsx
   lib/

@@ -49,7 +49,7 @@ O plano está no [quadro do GitHub Projects](https://github.com/users/escobar030
 | US_C006 | Cálculo das métricas de progresso de aprendizagem | P1 | [#97](https://github.com/escobar0304/ProjInter-2-1/issues/97) | Pedro Vale |
 | US_C007 | Gráfico da evolução: diagnóstico vs final | P1 | [#98](https://github.com/escobar0304/ProjInter-2-1/issues/98) | Pedro Vale |
 | US_C008 | Badge e certificado de cada recurso concluído | P2 | [#99](https://github.com/escobar0304/ProjInter-2-1/issues/99) | Pedro Vale |
-| US_C009 | Histórico de inscrições e classificações | P2 | [#100](https://github.com/escobar0304/ProjInter-2-1/issues/100) | João Crasto |
+| US_C009 | [Histórico de inscrições e classificações](C009-Historico.md) | P2 | [#100](https://github.com/escobar0304/ProjInter-2-1/issues/100) | João Crasto |
 | US_C010 | Dashboard do Manager com indicadores de utilização | P3 | [#101](https://github.com/escobar0304/ProjInter-2-1/issues/101) | Pedro Vale |
 | US_C011 | Área restrita do Administrador: gestão de utilizadores | P3 | [#102](https://github.com/escobar0304/ProjInter-2-1/issues/102) | Diogo Escobar |
 | US_C012 | Testes do módulo de correção e das métricas (Python) | P3 | [#103](https://github.com/escobar0304/ProjInter-2-1/issues/103) | Pedro Vale |
