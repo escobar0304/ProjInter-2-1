@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | User Story | US_C009 ([issue #100](https://github.com/escobar0304/ProjInter-2-1/issues/100)) |
-| Requisitos | UC22, UC23 (RF15) |
+| Requisitos | UC22 (RF15), UC23 (RF22) |
 | Branch | `feature/C009-Historico` |
 | Responsável | João Crasto |
 
@@ -38,7 +38,13 @@ A página está em português e inglês.
 
 ### Menu da sessão
 
-«Os meus recursos» aparece no cabeçalho e no menu lateral. No cabeçalho, mostra só o ícone quando o texto não cabe: abaixo de 1280 px, ou com a ligação da administração.
+«Os meus recursos» aparece no cabeçalho e no menu lateral. No cabeçalho, depende do espaço:
+
+| Largura | Aluno | Manager e Administrador |
+|---|---|---|
+| Até 1023 px | Menu lateral | Menu lateral |
+| 1024 a 1279 px | Só o ícone | Sem ligação |
+| A partir de 1280 px | O texto | Só o ícone |
 
 O cabeçalho já transbordava entre 768 e 1023 px. Agora, até 1023 px aparece o menu lateral que já existia no telemóvel.
 
@@ -61,11 +67,11 @@ No browser (Chromium), com os dados de exemplo, confirmei:
 - cada filtro, a página sem inscrições e os dois idiomas;
 - o erro da API, com «Tentar novamente», e a sessão que termina com a página aberta;
 - o axe (WCAG 2.1 A e AA) sem problemas na lista e na página sem inscrições;
-- sem scroll horizontal a 375 px, e o cabeçalho sem transbordo de 768 a 1280 px, com um aluno e com um Manager.
+- sem scroll horizontal a 375 px, e o cabeçalho sem scroll horizontal de 768 a 1280 px, com nomes de vários tamanhos nos três perfis.
 
 ## Decisões
 
-- **Primeira tentativa,** porque é a que conta para medir a evolução. A página di-lo no topo. Todas as tentativas continuam na página do questionário e no CSV.
+- **Primeira tentativa,** porque é a que conta para medir a evolução. A página di-lo no topo. Todas as tentativas estão no CSV.
 - **Estado do questionário ignorado:** as classificações são do aluno e não desaparecem quando o Manager arquiva o questionário.
 - **Filtro no browser:** a API já devolve todas as inscrições do aluno.
 - **Mesma cache da lista de `/recursos`:** uma inscrição ou um questionário submetido atualiza as duas.
@@ -85,5 +91,6 @@ No browser (Chromium), com os dados de exemplo, confirmei:
 
 ## Pendente
 
+- **Cabeçalho das contas de gestão:** entre 1024 e 1279 px não cabe a ligação a «Os meus recursos». A página abre pelo endereço.
 - **Ligação à evolução:** dá a página 404 até a US_C007 (Pedro Vale) entrar na `main`.
 - **Testes automáticos da página:** na US_C013.
