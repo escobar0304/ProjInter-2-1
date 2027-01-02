@@ -1,6 +1,6 @@
 "use client"
 
-import { LayoutDashboard, LogIn, LogOut, Menu, UserRound } from "lucide-react"
+import { LayoutDashboard, LibraryBig, LogIn, LogOut, Menu, UserRound } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 
@@ -19,7 +19,7 @@ import {
 import { useI18n } from "@/hooks/use-i18n"
 import { useLogout, useSession } from "@/hooks/use-session"
 import { initials } from "@/lib/auth"
-import { publicNav } from "@/lib/navigation"
+import { myResourcesPath, publicNav } from "@/lib/navigation"
 import { cn } from "@/lib/utils"
 
 function isActive(pathname: string, href: string) {
@@ -58,7 +58,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
         <SiteLogo />
 
-        <nav aria-label={t("Navegação principal")} className="hidden md:block">
+        <nav aria-label={t("Navegação principal")} className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {publicNav.map((item) => {
               const active = isActive(pathname, item.href)
@@ -81,7 +81,7 @@ export function SiteHeader() {
         </nav>
 
         {/* Ações da sessão (US_B006). Enquanto se pergunta à API, o espaço fica reservado. */}
-        <div className="ml-auto hidden items-center gap-2 md:flex">
+        <div className="ml-auto hidden items-center gap-2 lg:flex">
           <LanguageSwitcher className="mr-1" />
           {status === "loading" ? <div className="h-9 w-44" aria-hidden="true" /> : null}
           {status === "guest" ? (
@@ -111,6 +111,20 @@ export function SiteHeader() {
                   </Link>
                 </Button>
               ) : null}
+              {/* Histórico (US_C009): só o ícone quando o texto não cabe (menos de 1280 px ou com
+                  a ligação da administração). */}
+              <Button variant="ghost" asChild>
+                <Link
+                  href={myResourcesPath}
+                  aria-current={isActive(pathname, myResourcesPath) ? "page" : undefined}
+                  title={t("Os meus recursos")}
+                >
+                  <LibraryBig aria-hidden="true" />
+                  <span className={cn("sr-only", !isManager && "xl:not-sr-only")}>
+                    {t("Os meus recursos")}
+                  </span>
+                </Link>
+              </Button>
               <Button variant="ghost" asChild className="gap-2 pl-1.5">
                 <Link
                   href="/perfil"
@@ -130,7 +144,7 @@ export function SiteHeader() {
         </div>
 
         {/* Navegação em ecrãs pequenos (RNF01) */}
-        <div className="ml-auto flex items-center gap-1 md:hidden">
+        <div className="ml-auto flex items-center gap-1 lg:hidden">
           <LanguageSwitcher className="mr-1" />
           {status === "authenticated" && user ? (
             <Link
@@ -194,6 +208,14 @@ export function SiteHeader() {
                         </Button>
                       </SheetClose>
                     ) : null}
+                    <SheetClose asChild>
+                      <Button variant="outline" asChild>
+                        <Link href={myResourcesPath}>
+                          <LibraryBig aria-hidden="true" />
+                          {t("Os meus recursos")}
+                        </Link>
+                      </Button>
+                    </SheetClose>
                     <SheetClose asChild>
                       <Button variant="outline" asChild>
                         <Link href="/perfil">
