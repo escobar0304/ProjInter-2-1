@@ -52,7 +52,7 @@ O plano está no [quadro do GitHub Projects](https://github.com/users/escobar030
 | US_C009 | [Histórico de inscrições e classificações](C009-Historico.md) | P2 | [#100](https://github.com/escobar0304/ProjInter-2-1/issues/100) | João Crasto |
 | US_C010 | Dashboard do Manager com indicadores de utilização | P3 | [#101](https://github.com/escobar0304/ProjInter-2-1/issues/101) | Pedro Vale |
 | US_C011 | Área restrita do Administrador: gestão de utilizadores | P3 | [#102](https://github.com/escobar0304/ProjInter-2-1/issues/102) | Diogo Escobar |
-| US_C012 | Testes do módulo de correção e das métricas (Python) | P3 | [#103](https://github.com/escobar0304/ProjInter-2-1/issues/103) | Diogo Escobar |
+| US_C012 | [Testes do módulo de correção e das métricas (Python)](C012-Testes-Metricas.md) | P3 | [#103](https://github.com/escobar0304/ProjInter-2-1/issues/103) | Diogo Escobar |
 | US_C013 | Testes funcionais: inscrição, questionários e resultados | P3 | [#104](https://github.com/escobar0304/ProjInter-2-1/issues/104) | João Crasto |
 | US_C014 | Exportação dos meus resultados em CSV | P4 | [#105](https://github.com/escobar0304/ProjInter-2-1/issues/105) | Diogo Escobar |
 | US_C015 | Apresentação final da Sprint Review C | P1 | [#106](https://github.com/escobar0304/ProjInter-2-1/issues/106) | Diogo Escobar |
