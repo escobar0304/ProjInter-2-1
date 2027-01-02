@@ -1,6 +1,7 @@
 """Parâmetros e respostas do catálogo e das inscrições."""
 
 from datetime import datetime
+from decimal import Decimal
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
@@ -50,6 +51,9 @@ class Enrollment(BaseModel):
 class MyEnrollment(Enrollment):
     resource_name: str | None
     resource_available: bool
+    # Classificação da primeira tentativa de cada questionário (US_C009); None: sem tentativas.
+    diagnostic_score: Decimal | None
+    final_score: Decimal | None
 
 
 class LevelSummary(BaseModel):
