@@ -111,15 +111,19 @@ export function SiteHeader() {
                   </Link>
                 </Button>
               ) : null}
-              {/* Histórico (US_C009): só o ícone quando o texto não cabe (menos de 1280 px ou com
-                  a ligação da administração). */}
-              <Button variant="ghost" asChild>
+              {/* Histórico (US_C009): o texto a partir de 1280 px e só o ícone abaixo disso. Com a
+                  ligação da administração há menos espaço: só o ícone, a partir de 1280 px. */}
+              <Button
+                variant="ghost"
+                asChild
+                className={isManager ? "hidden xl:inline-flex" : undefined}
+              >
                 <Link
                   href={myResourcesPath}
                   aria-current={isActive(pathname, myResourcesPath) ? "page" : undefined}
                   title={t("Os meus recursos")}
                 >
-                  <LibraryBig aria-hidden="true" />
+                  <LibraryBig aria-hidden="true" className={isManager ? undefined : "xl:hidden"} />
                   <span className={cn("sr-only", !isManager && "xl:not-sr-only")}>
                     {t("Os meus recursos")}
                   </span>

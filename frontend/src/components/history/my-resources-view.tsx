@@ -134,7 +134,7 @@ function History({ enrollments }: { enrollments: MyEnrollment[] }) {
   )
 }
 
-/** «Os meus recursos» (US_C009, UC22, UC23, RF15): inscrições, estado e classificações. */
+/** «Os meus recursos» (US_C009, UC22 e UC23, RF15 e RF22): inscrições, estado e classificações. */
 export function MyResourcesView() {
   const { t } = useI18n()
   const { data, isPending, isError, refetch } = useEnrollmentHistory()
