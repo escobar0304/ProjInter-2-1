@@ -37,6 +37,7 @@ API_URL=http://localhost:8000 npm run dev
 | `npm run preview`   | Serve a pasta `out/` para testar o build |
 | `npm run lint`      | ESLint                                   |
 | `npm run typecheck` | Verificação de tipos (TypeScript)        |
+| `npm test`          | Testes unitários (`tests/`, com o Node)  |
 | `npm run format`    | Formata o código com o Prettier          |
 
 ## Estrutura

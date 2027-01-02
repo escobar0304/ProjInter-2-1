@@ -14,7 +14,8 @@ import { Input } from "@/components/ui/input"
 import { useI18n } from "@/hooks/use-i18n"
 import { useLogin, useLogout, useSession } from "@/hooks/use-session"
 import { ApiError } from "@/lib/api"
-import { LOGIN_ERROR_CODES, loginFormSchema, safeNextPath, type LoginFormValues } from "@/lib/auth"
+import { LOGIN_ERROR_CODES, loginFormSchema, type LoginFormValues } from "@/lib/auth"
+import { safeNextPath } from "@/lib/safe-next-path"
 import type { TFunction } from "@/lib/i18n"
 
 type Feedback = { variant: "destructive" | "warning"; title: string; text: string }

@@ -294,6 +294,8 @@ jobs:
         run: npm run lint
       - name: Tipos (TypeScript)
         run: npm run typecheck
+      - name: Testes unitários
+        run: npm test
       - name: Formatação (Prettier)
         run: npm run format:check
       - name: Build
