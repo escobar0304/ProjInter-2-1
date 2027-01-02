@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Resultados do Playwright (US_C013):
+    "test-results/**",
+    "playwright-report/**",
   ]),
 ])
 
