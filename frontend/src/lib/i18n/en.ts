@@ -734,6 +734,19 @@ export const en = {
   "Ver a minha evolução": "See my progress",
   "Responder outra vez": "Answer again",
 
+  // Os meus recursos (US_C009)
+  "Os meus recursos": "My resources",
+  "Os recursos em que te inscreveste, com a classificação da primeira tentativa de cada questionário.":
+    "The resources you enrolled in, with the score of your first attempt at each quiz.",
+  "Não foi possível carregar os teus recursos.": "Could not load your resources.",
+  "Ver os recursos formativos": "See the training resources",
+  "Filtrar por estado": "Filter by status",
+  "Não tens recursos neste estado.": "You have no resources with this status.",
+  "Inscrição em {date}": "Enrolled on {date}",
+  "Conclusão em {date}": "Completed on {date}",
+  "Sem classificação": "No score yet",
+  "Ver o recurso": "See the resource",
+
   // Textos que chegam já preenchidos (zod com números) ou da API: traduzidos com tr().
   "Pode ter até {max} caracteres.": "Can have up to {max} characters.",
   "Ocorreu um erro inesperado. Tente novamente.": "Something went wrong. Please try again.",
