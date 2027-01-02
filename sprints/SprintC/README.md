@@ -46,13 +46,13 @@ O plano está no [quadro do GitHub Projects](https://github.com/users/escobar030
 | US_C003 | [Inscrição num recurso formativo e acesso ao conteúdo](C003-Inscricao-Recursos.md) | P1 | [#94](https://github.com/escobar0304/ProjInter-2-1/issues/94) | Pedro Vale |
 | US_C004 | [Responder aos questionários de diagnóstico e final](C004-Responder-Questionarios.md) | P1 | [#95](https://github.com/escobar0304/ProjInter-2-1/issues/95) | João Crasto |
 | US_C005 | Correção automática, classificação e registo dos resultados | P1 | [#96](https://github.com/escobar0304/ProjInter-2-1/issues/96) | Diogo Escobar |
-| US_C006 | Cálculo das métricas de progresso de aprendizagem | P1 | [#97](https://github.com/escobar0304/ProjInter-2-1/issues/97) | Pedro Vale |
+| US_C006 | [Cálculo das métricas de progresso de aprendizagem](C006-Metricas-Aprendizagem.md) | P1 | [#97](https://github.com/escobar0304/ProjInter-2-1/issues/97) | Diogo Escobar |
 | US_C007 | Gráfico da evolução: diagnóstico vs final | P1 | [#98](https://github.com/escobar0304/ProjInter-2-1/issues/98) | Pedro Vale |
 | US_C008 | Badge e certificado de cada recurso concluído | P2 | [#99](https://github.com/escobar0304/ProjInter-2-1/issues/99) | Pedro Vale |
 | US_C009 | [Histórico de inscrições e classificações](C009-Historico.md) | P2 | [#100](https://github.com/escobar0304/ProjInter-2-1/issues/100) | João Crasto |
 | US_C010 | Dashboard do Manager com indicadores de utilização | P3 | [#101](https://github.com/escobar0304/ProjInter-2-1/issues/101) | Pedro Vale |
 | US_C011 | Área restrita do Administrador: gestão de utilizadores | P3 | [#102](https://github.com/escobar0304/ProjInter-2-1/issues/102) | Diogo Escobar |
-| US_C012 | Testes do módulo de correção e das métricas (Python) | P3 | [#103](https://github.com/escobar0304/ProjInter-2-1/issues/103) | Pedro Vale |
+| US_C012 | Testes do módulo de correção e das métricas (Python) | P3 | [#103](https://github.com/escobar0304/ProjInter-2-1/issues/103) | Diogo Escobar |
 | US_C013 | Testes funcionais: inscrição, questionários e resultados | P3 | [#104](https://github.com/escobar0304/ProjInter-2-1/issues/104) | João Crasto |
 | US_C014 | Exportação dos meus resultados em CSV | P4 | [#105](https://github.com/escobar0304/ProjInter-2-1/issues/105) | Diogo Escobar |
 | US_C015 | Apresentação final da Sprint Review C | P1 | [#106](https://github.com/escobar0304/ProjInter-2-1/issues/106) | Diogo Escobar |

@@ -63,6 +63,7 @@ app/
   questionnaires/    # questionários de diagnóstico e final: backoffice e leitura pelo aluno (João Crasto)
   attempts/          # submissão e correção dos questionários (Diogo Escobar)
   exports/           # exportação dos meus resultados em CSV (Diogo Escobar)
+  metrics/           # métricas de aprendizagem: ganhos e estatísticas (Diogo Escobar)
 tests/               # pytest
 wsgi.py              # ponto de entrada (flask run, gunicorn)
 ```
