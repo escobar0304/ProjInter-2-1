@@ -342,3 +342,44 @@ jobs:
       - name: Parar e apagar o ambiente
         if: always()
         run: docker compose down --volumes
+
+  e2e:
+    name: Testes funcionais (Playwright)
+    needs: changes
+    if: needs.changes.outputs.docker == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Construir e arrancar o ambiente
+        run: docker compose up --build --detach --wait --wait-timeout 300
+      - name: Instalar as dependências e o browser
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps --only-shell chromium
+      - name: Percurso do aluno no browser (US_C013)
+        working-directory: frontend
+        run: npm run test:e2e
+      - name: Registos dos serviços
+        if: failure()
+        run: docker compose logs
+      # O relatório tem a captura de ecrã e os passos de cada teste que falhou.
+      - name: Guardar o relatório do Playwright
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: relatorio-playwright
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Parar e apagar o ambiente
+        if: always()
+        run: docker compose down --volumes
