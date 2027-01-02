@@ -154,6 +154,8 @@ jobs:
           assert counts == (67, 67, 67, 0), counts
           print("67 badges e 67 certificados válidos após duas cargas.")
           PY
+      - name: Comparar a correção e as métricas com os dados sintéticos (US_C012)
+        run: '"$RUNNER_TEMP/a016-venv/bin/python" docs/testes/comparar_dados_sinteticos.py'
       - name: Verificar os dados de exemplo
         run: |
           "$RUNNER_TEMP/a016-venv/bin/python" database/seed/dados_exemplo.py
@@ -218,7 +220,8 @@ jobs:
           fi
           changed=$(git diff --name-only "$BASE_SHA"...HEAD)
           # O backend é testado contra o schema, por isso uma alteração ao schema também conta.
-          if echo "$changed" | grep -qE '^(backend/|database/schema\.sql|\.github/workflows/)'; then
+          # Os casos conhecidos da US_C012 estão em docs/testes/ e correm nos testes do backend.
+          if echo "$changed" | grep -qE '^(backend/|database/schema\.sql|docs/testes/|\.github/workflows/)'; then
             echo "backend=true" >> "$GITHUB_OUTPUT"
           else
             echo "backend=false" >> "$GITHUB_OUTPUT"
